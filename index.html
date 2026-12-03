@@ -15,6 +15,8 @@
 /* ============================================================
    Jobbin v31.6
    - Projects: group running jobs under one project code.
+   - One job panel with Details, Updates, Files and History tabs.
+   - The side panel can be dragged wider or narrower; it remembers its width.
    - Linked directory records and job activity history.
    - Shared side panel, appearance controls and editable statuses.
    - Quote Request and Reactive tracks; cancellation reasons.
@@ -223,7 +225,7 @@ a{ color:inherit; }
    squeezes the list instead of covering it, so you can work down a list with
    it open. Width is one stored number, which is how resize lands in V31.5.2
    without rework. Deliberately thin: open/close, a title, a content slot. ---- */
-.pshell{ background:var(--surface); min-width:0; overflow:hidden; display:flex; flex-direction:column; }
+.pshell{ background:var(--surface); min-width:0; overflow:hidden; display:flex; flex-direction:column; position:relative; }
 .app.panel-open .pshell{ border-left:1px solid var(--line); }
 .pshell-inner{ width:var(--panel-w,400px); height:100%; display:flex; flex-direction:column; min-height:0; }
 .pshell-head{ display:flex; align-items:center; gap:10px; padding:19px 20px; border-bottom:1px solid var(--line); flex:0 0 auto; }
@@ -557,6 +559,48 @@ button.pchip:hover{ background:var(--green-soft); }
 .pj-row em{ font-style:normal; font-weight:650; }
 .pj-warn{ background:var(--amber-soft); border:1px solid var(--amber); color:var(--ink-2); border-radius:var(--r-sm); padding:7px 10px; font-size:0.8rem; margin:8px 0; }
 .pj-hint{ font-size:0.76rem; color:var(--ink-3); margin-top:3px; }
+/* ---- Job panel (V31.6): one slide-out for every way into a job. Tabs on
+   top, an action first on Details, read-only facts underneath. ---- */
+.pshell-grip{ position:absolute; left:0; top:0; bottom:0; width:10px; z-index:5; cursor:col-resize; touch-action:none; background:transparent; }
+.pshell-grip::after{ content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--accent); opacity:0; transition:opacity .15s; }
+.pshell-grip:hover::after, .pshell-grip:focus-visible::after, .app.resizing .pshell-grip::after{ opacity:.75; }
+.pshell-grip:focus-visible{ outline:none; }
+.app.resizing, .app.resizing .pshell{ transition:none !important; }
+body.resizing-panel{ cursor:col-resize; user-select:none; -webkit-user-select:none; }
+@media (max-width:880px){ .pshell-grip{ display:none; } }
+.pn-sub{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.8rem; color:var(--ink-3); margin-top:14px; }
+.pn-tabs{ display:flex; gap:2px; border-bottom:1px solid var(--line); margin:12px -20px 0; padding:0 14px; position:sticky; top:-6px; background:var(--surface); z-index:2; }
+.pn-tab{ display:inline-flex; align-items:center; gap:6px; padding:10px 10px 9px; font-size:0.84rem; font-weight:600; color:var(--ink-3); border-bottom:2px solid transparent; margin-bottom:-1px; }
+.pn-tab:hover{ color:var(--ink); }
+.pn-tab.on{ color:var(--accent-deep); border-bottom-color:var(--accent); }
+.pn-n{ font-size:0.7rem; font-weight:700; min-width:19px; text-align:center; padding:0 6px; border-radius:20px; background:var(--surface-2); color:var(--ink-3); font-variant-numeric:tabular-nums; }
+.pn-tab.on .pn-n{ background:var(--accent-soft); color:var(--accent-deep); }
+.pn-pane{ padding-top:18px; }
+.pn-act{ border:1.5px solid var(--accent-line); background:var(--accent-soft); border-radius:var(--r-md); padding:16px 16px 14px; margin-bottom:20px; }
+.pn-act.quiet{ border-color:var(--line); background:var(--surface-2); }
+.pn-act.warn{ border-color:var(--amber); background:var(--amber-soft); }
+.pn-act-k{ font-size:0.66rem; font-weight:700; text-transform:uppercase; letter-spacing:0.09em; color:var(--ink-3); }
+.pn-act h3{ font-size:1.02rem; font-weight:650; margin:4px 0 2px; letter-spacing:-0.01em; }
+.pn-act p{ font-size:0.82rem; color:var(--ink-2); }
+.pn-big{ width:100%; justify-content:center; padding:11px 14px; margin-top:13px; font-size:0.92rem; }
+.pn-link{ display:block; margin:9px auto 0; font-size:0.78rem; font-weight:600; color:var(--ink-2); text-decoration:underline; }
+.pn-rows{ display:grid; grid-template-columns:104px minmax(0,1fr); gap:9px 14px; font-size:0.86rem; }
+.pn-rows dt{ color:var(--ink-3); font-size:0.78rem; font-weight:600; padding-top:1px; }
+.pn-rows dd{ margin:0; overflow-wrap:anywhere; }
+.pn-rows dd.late{ color:var(--red); font-weight:650; }
+.pn-h{ font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--ink-3); margin:22px 0 9px; }
+.pn-foot{ margin-top:22px; display:flex; gap:8px; }
+.pn-empty{ text-align:center; padding:34px 14px 20px; color:var(--ink-3); }
+.pn-empty .ic{ width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background:var(--surface-2); display:grid; place-items:center; margin:0 auto 12px; color:var(--accent); }
+.pn-empty h3{ font-size:0.95rem; color:var(--ink); font-weight:620; margin-bottom:4px; }
+.pn-empty p{ font-size:0.82rem; max-width:34ch; margin:0 auto; }
+.pn-file{ padding:10px 0; border-top:1px solid var(--line-soft); }
+.pn-file:first-child{ border-top:0; }
+.pn-fmeta{ font-size:0.72rem; color:var(--ink-3); margin-top:5px; }
+.pn-fmeta button{ font-weight:650; color:var(--accent); }
+.pn-fmeta button:hover{ text-decoration:underline; }
+.pn-hist .ev-run{ padding-left:0; }
+tbody tr.pn-on, tbody tr.pn-on:hover{ background:var(--surface-2); box-shadow:inset 3px 0 0 var(--accent); }
 .col-act{ text-align:right; width:44px; }
 .row-del{ width:28px; height:28px; border-radius:7px; display:inline-grid; place-items:center; color:var(--red); transition:background .12s; }
 .row-del:hover{ background:var(--red-soft); }
@@ -2291,23 +2335,68 @@ function closeScrimModal(scrim,modal){ $('#'+scrim).classList.remove('show'); $(
    controls. Nothing about what goes inside lives here. Re-calling with the
    same key just swaps the content, which is how tabs work later. ---- */
 var PANEL_KEY=null;
-function panelWidth(){ var w=+getPref('panelWidth',400); return (w>=320&&w<=720)?w:400; }
+var PANEL_MIN=320;
+function panelMax(){ return Math.max(PANEL_MIN,Math.min(1200,window.innerWidth-480)); }
+function clampPanelWidth(w){ w=Math.round(+w); if(!(w>0))w=400; return Math.max(PANEL_MIN,Math.min(panelMax(),w)); }
+function panelWidth(){ return clampPanelWidth(getPref('panelWidth',400)); }
+/* Drag the left edge to resize. The width is one stored number. Double-click
+   the edge to put it back to the default, or use the arrow keys when it has
+   focus. */
+function setPanelWidth(w,store){
+  var app=$('.app'); w=clampPanelWidth(w);
+  if(app)app.style.setProperty('--panel-w',w+'px');
+  var g=$('#pShellGrip'); if(g)g.setAttribute('aria-valuenow',String(w));
+  if(store)setPref('panelWidth',w);
+  return w;
+}
+function bindPanelGrip(){
+  var g=$('#pShellGrip'), app=$('.app'); if(!g||!app)return;
+  var drag=null;
+  g.addEventListener('pointerdown',function(e){
+    if(e.button!==undefined&&e.button!==0)return;
+    drag={x:e.clientX,w:panelWidth()};
+    try{ g.setPointerCapture(e.pointerId); }catch(x){}
+    app.classList.add('resizing'); document.body.classList.add('resizing-panel');
+    e.preventDefault();
+  });
+  g.addEventListener('pointermove',function(e){
+    if(!drag)return;
+    setPanelWidth(drag.w+(drag.x-e.clientX),false);
+  });
+  function end(e){
+    if(!drag)return; drag=null;
+    app.classList.remove('resizing'); document.body.classList.remove('resizing-panel');
+    try{ g.releasePointerCapture(e.pointerId); }catch(x){}
+    setPanelWidth(parseFloat(app.style.getPropertyValue('--panel-w'))||400,true);
+  }
+  g.addEventListener('pointerup',end); g.addEventListener('pointercancel',end);
+  g.addEventListener('dblclick',function(){ setPanelWidth(400,true); });
+  g.addEventListener('keydown',function(e){
+    var step=e.shiftKey?80:24, w=panelWidth();
+    if(e.key==='ArrowLeft'){ setPanelWidth(w+step,true); e.preventDefault(); }
+    else if(e.key==='ArrowRight'){ setPanelWidth(w-step,true); e.preventDefault(); }
+    else if(e.key==='Home'||e.key==='Enter'){ setPanelWidth(400,true); e.preventDefault(); }
+  });
+}
+window.addEventListener('resize',function(){ var app=$('.app'); if(app&&app.classList.contains('panel-open'))setPanelWidth(panelWidth(),false); });
 function panelCurrent(){ return PANEL_KEY; }
 function openPanel(key,title,bodyHtml,onMount){
   var el=$('#pShell'), app=$('.app'); if(!el||!app) return;
   PANEL_KEY=key||'panel';
   app.style.setProperty('--panel-w',panelWidth()+'px');
-  el.innerHTML='<div class="pshell-inner"><div class="pshell-head"><h2 id="pShellTitle">'+esc(title)+'</h2><button class="icon-btn" id="pShellClose" title="Close" aria-label="Close panel"><i data-lucide="x"></i></button></div>'+
+  el.innerHTML='<div class="pshell-grip" id="pShellGrip" role="separator" aria-orientation="vertical" aria-label="Resize panel" aria-valuemin="'+PANEL_MIN+'" aria-valuemax="'+panelMax()+'" aria-valuenow="'+panelWidth()+'" tabindex="0" title="Drag to resize. Double-click to reset."></div><div class="pshell-inner"><div class="pshell-head"><h2 id="pShellTitle">'+esc(title)+'</h2><button class="icon-btn" id="pShellClose" title="Close" aria-label="Close panel"><i data-lucide="x"></i></button></div>'+
     '<div class="pshell-body">'+bodyHtml+'</div></div>';
   app.classList.add('panel-open');
   icons();
   $('#pShellClose').addEventListener('click',closePanel);
+  bindPanelGrip();
   if(typeof onMount==='function') onMount(el);
 }
 function closePanel(){
   var el=$('#pShell'), app=$('.app'); if(!app) return;
   app.classList.remove('panel-open');
   PANEL_KEY=null;
+  try{ markPanelRow(); }catch(e){}
   /* Empty it only after the slide finishes, so the content doesn't vanish
      mid-animation. */
   if(el) setTimeout(function(){ if(!app.classList.contains('panel-open')) el.innerHTML=''; },340);
@@ -2350,6 +2439,7 @@ function render(){
   }catch(e){ c.innerHTML='<div class="empty"><div class="ic"><i data-lucide="triangle-alert"></i></div><h3>Something hiccuped on this screen</h3><p>'+esc(e.message||e)+'</p></div>'; }
   icons();
   try{ bindView(); }catch(e){}
+  try{ refreshJobPanel(); }catch(e){}
   if(view==='settings') driveScheduleStart();
 }
 var fStatus='', fClient='';
@@ -4004,7 +4094,7 @@ function bindView(){
   c.onclick=null; c.onchange=null; c.oninput=null; c.onkeydown=null;
   if(view==='dashboard'){
     c.onclick=function(e){
-      var a=e.target.closest('[data-attn]'); if(a){ openJob(a.getAttribute('data-attn')); return; }
+      var a=e.target.closest('[data-attn]'); if(a){ openJobPanel(a.getAttribute('data-attn'),'details'); return; }
       var t=e.target.closest('[data-attntask]'); if(t){ gtdOpenEditor(t.getAttribute('data-attntask')); return; }
     };
   } else if(view==='overview'){
@@ -4064,9 +4154,9 @@ if(sortButton){
       var pm=e.target.closest('[data-pj-more]'); if(pm){ openProjectMoreMenu(pm); return; }
       if(e.target.closest('#newBtn2')){ openJob(); return; }
       if(e.target.closest('#csvBtn2')){ exportCSV(); return; }
-      if(e.target.closest('[data-openjob]')){ openJob(rowIdOf(e.target)); return; }
+      if(e.target.closest('[data-openjob]')){ openJobPanel(rowIdOf(e.target),'details'); return; }
       var st=e.target.closest('[data-status]'); if(st){ cycleStatus(st); return; }
-      if(e.target.closest('[data-comment]')){ openDrawer(rowIdOf(e.target)); return; }
+      if(e.target.closest('[data-comment]')){ openJobPanel(rowIdOf(e.target),'updates'); return; }
       if(e.target.closest('[data-del]')){ delWork(rowIdOf(e.target)); return; }
       var ed=e.target.closest('td.edit'); if(ed){ startEdit(ed); return; }
     };
@@ -4078,7 +4168,7 @@ if(sortButton){
       if(e.target.closest('#gtdAdd')){ gtdAddFromCapture(); return; }
       var gv=e.target.closest('[data-gv]'); if(gv){ gtd.view=gv.dataset.gv; render(); return; }
       if(e.target.closest('[data-cleartag]')){ gtd.tagFilter=null; renderGtdList(); return; }
-      var jobEl=e.target.closest('[data-openwork]'); if(jobEl){ openJob(jobEl.getAttribute('data-openwork')); return; }
+      var jobEl=e.target.closest('[data-openwork]'); if(jobEl){ openJobPanel(jobEl.getAttribute('data-openwork'),'details'); return; }
       var tagEl=e.target.closest('.tk.hash'); if(tagEl){ gtd.tagFilter=tagEl.textContent.trim(); renderGtdList(); return; }
       var row=e.target.closest('.task'); if(!row)return; var id=row.dataset.id;
       var act=e.target.closest('[data-act]');
@@ -4557,23 +4647,189 @@ function openJob(id,preset){
     bindAttachmentLinks(tl);
   }
 }
-function openDrawer(id){
-  var r=workById(id); if(!r)return;
-  var d=$('#drawer');
-  d.innerHTML='<div class="drawer-head"><div><div class="ttl">'+esc(r.wqRef||'Updates')+' '+jobClosedBuildingBadge(r)+'</div><div class="sub">'+esc([jobClient(r),jobSite(r)].filter(Boolean).join(' · ')||'Activity timeline')+'</div></div><button class="icon-btn" id="drClose"><i data-lucide="x"></i></button></div>'+
-    '<div class="drawer-body">'+
-    cancellationNoteHtml(r)+
-    jobWorkCutoffHtml(r)+
-    composerHtml('drComposer')+
-    '<div id="drTimeline">'+timelineHtml(r)+'</div>'+
-    '</div>';
-  $('#sideScrim').classList.add('show'); d.classList.add('show'); icons();
-  $('#drClose').addEventListener('click',function(){ $('#sideScrim').classList.remove('show'); d.classList.remove('show'); });
-  var tl=$('#drTimeline');
-  var refresh=function(){ tl.innerHTML=timelineHtml(r); icons(); bindAttachmentLinks(tl); bindTimeline(r,tl,refresh); };
-  bindComposer('#drComposer',function(type,html,text,files){ addComment(r,type,html,text,files,function(){ refresh(); refreshOverviewRow(r.id); }); }, refresh);
+/* ---- Job panel (V31.6). One panel for every way into a job. Tabs come from
+   one list, JOB_TABS: a key, a label, a count, a body and a mount function.
+   A new tab is one more entry. The Details tab is read-only: it leads with
+   the action the job is waiting on, then the facts. Edit job opens the
+   existing edit window. ---- */
+var JOBPANEL={id:null,tab:'details'};
+var JOB_ACTIONS={
+  'awaiting-review':'Review the request',
+  'awaiting-survey-eta':'Get a survey date from the contractor',
+  'awaiting-survey':'The survey needs to happen',
+  'awaiting-quote':'Chase the quote',
+  'awaiting-quote-approval':'The quote needs approving',
+  'quote-approved':'Ask the contractor for a works date',
+  'awaiting-works-eta':'Get a works date from the contractor',
+  'awaiting-eta':'Get an arrival time from the contractor',
+  'awaiting-attendance':'Confirm the contractor has attended',
+  'awaiting-worksheets':'Chase the worksheets',
+  'completed':'Send the job for invoicing',
+  'invoiced':'Close the job'
+};
+function jobAction(r){
+  var key=r.statusKey, keys=trackStatusKeys(jobTrack(r)), i=keys.indexOf(key), to, cur;
+  if(key==='cancelled'){
+    to=keys.indexOf(r.preCancelStatusKey)>=0?r.preCancelStatusKey:keys[0];
+    return {kind:'warn',head:'Cancelled',title:'This job was cancelled',text:'Reopen it if the work is back on. You will be asked why.',btn:'Reopen job',to:to};
+  }
+  if(key==='on-hold'){
+    to=keys.indexOf(r.preHoldStatusKey)>=0?r.preHoldStatusKey:keys[0];
+    return {kind:'warn',head:'On hold',title:'This job is on hold',text:'Nothing is chasing it while it is paused.',btn:'Take off hold',to:to};
+  }
+  if(!r.supplierId&&statusBucket(r)==='active'){
+    return {kind:'',head:'Waiting on you',title:'Assign a contractor',text:'No contractor is set, so nobody can quote or attend yet.',btn:'Choose a contractor',edit:true};
+  }
+  var next=keys[i+1];
+  if(!next){
+    return {kind:'quiet',head:'Nothing waiting',title:'Nothing left to do',text:'This job has reached the last step.',btn:''};
+  }
+  cur=statusByKey(key);
+  return {kind:'',head:'Waiting on you',title:JOB_ACTIONS[key]||('Next step after '+(cur?cur.label:'this status')),
+    text:(r.nextAction?'Next action noted: '+r.nextAction:'When it is done, move the job on.'),
+    btn:'Move to '+statusByKey(next).label,to:next};
+}
+function jobFilesList(r){
+  var out=[];
+  (r.comments||[]).forEach(function(c){ (c.attachments||[]).forEach(function(a){ out.push({a:a,c:c}); }); });
+  out.sort(function(x,y){ return (y.c.t||0)-(x.c.t||0); });
+  return out;
+}
+function panelEmpty(icon,h,p){ return '<div class="pn-empty"><div class="ic"><i data-lucide="'+icon+'"></i></div><h3>'+esc(h)+'</h3><p>'+esc(p)+'</p></div>'; }
+function panelDetailsHtml(r){
+  var act=jobAction(r), late=nags(r), pj=projectOf(r);
+  function row(k,v,cls){ return '<dt>'+esc(k)+'</dt><dd'+(cls?' class="'+cls+'"':'')+'>'+(v||'—')+'</dd>'; }
+  var h=cancellationNoteHtml(r)+jobWorkCutoffHtml(r);
+  h+='<div class="pn-act '+act.kind+'"><div class="pn-act-k">'+esc(act.head)+'</div><h3>'+esc(act.title)+'</h3><p>'+esc(act.text)+'</p>'+
+    (act.btn?'<button class="btn pri pn-big" data-pn-act="'+(act.edit?'edit':'go')+'">'+esc(act.btn)+'</button>':'')+'</div>';
+  h+='<dl class="pn-rows">'+
+    row('Client',esc(jobClient(r)))+
+    row('Site',esc(jobSite(r)))+
+    row('Contractor',esc(jobSupplier(r)))+
+    row('Track',jobTrack(r)==='reactive'?'Reactive':'Quote Request')+
+    row('Value',r.value===''||r.value==null?'':esc(money(r.value)))+
+    row('Due',r.dueDate?esc(fmtDate(r.dueDate))+(late?' · overdue':''):'',late?'late':'')+
+    row('Received',r.dateReceived?esc(fmtDate(r.dateReceived)):'')+
+    row('Description',esc(r.description||''))+
+    (r.stageOwner?row('Stage owner',esc(r.stageOwner)):'')+
+    (r.actionOwner?row('Action owner',esc(r.actionOwner)):'')+
+    (r.nextAction?row('Next action',esc(r.nextAction)):'')+
+    (r.summary?row('Summary',esc(r.summary)):'')+
+  '</dl>';
+  if(pj){
+    var st=projectStats(pj.id), others=jobsOfProject(pj.id).filter(function(w){return w.id!==r.id;});
+    h+='<div class="pn-h">Project</div><div class="pj-line"><span class="pchip">'+esc(pj.code)+'</span><span class="pj-line-nm">'+esc(pj.name||'Untitled project')+'</span></div>'+
+      '<div class="pj-hint">'+st.n+(st.n===1?' job':' jobs')+' · '+esc(money(st.value))+' · '+(st.complete?'complete':st.open+' still open')+'</div>';
+    if(others.length) h+='<div class="pj-list" style="margin-top:9px">'+others.map(function(w){
+      var meta=statusVisualMeta(w);
+      return '<button type="button" class="pj-other" data-pn-job="'+esc(w.id)+'"><b>'+esc(w.wqRef||'—')+'</b><span>'+esc(jobSite(w)||jobClient(w)||'')+'</span><span class="pill" style="color:'+meta.c+';background:'+meta.bg+'">'+esc(statusLabel(w))+'</span></button>';
+    }).join('')+'</div>';
+  }
+  h+='<div class="pn-foot"><button class="btn" data-pn-act="edit"><i data-lucide="pencil"></i>Edit job</button></div>';
+  return h;
+}
+function panelDetailsMount(r,el){
+  el.onclick=function(e){
+    var a=e.target.closest('[data-pn-act]');
+    if(a){
+      if(a.getAttribute('data-pn-act')==='edit'){ openJob(r.id); return; }
+      var act=jobAction(r); if(!act.to)return;
+      setJobStatus(r,act.to,function(changed){ if(!changed)return; save(); render(); toast('Moved to '+statusLabel(r)); });
+      return;
+    }
+    var j=e.target.closest('[data-pn-job]'); if(j){ openJobPanel(j.getAttribute('data-pn-job'),'details'); }
+  };
+}
+function panelUpdatesHtml(r){
+  return composerHtml('pnComposer')+'<div id="pnTimeline">'+timelineHtml(r)+'</div>';
+}
+function panelUpdatesMount(r,el){
+  var tl=$('#pnTimeline',el);
+  var refresh=function(){ tl.innerHTML=timelineHtml(r); icons(); bindAttachmentLinks(tl); bindTimeline(r,tl,refresh); updatePanelCounts(r); };
+  bindComposer('#pnComposer',function(type,html,text,files){ addComment(r,type,html,text,files,function(){ refresh(); }); },refresh);
   bindTimeline(r,tl,refresh); bindAttachmentLinks(tl);
 }
+function panelFilesHtml(r){
+  var list=jobFilesList(r);
+  if(!list.length) return panelEmpty('paperclip','No files on this job yet','Photos, worksheets and certificates you attach to an update show up here.');
+  return list.map(function(x){
+    return '<div class="pn-file">'+attHtml([x.a])+'<div class="pn-fmeta">'+esc(x.c.by||'You')+' · '+evTime(x.c.t)+' · <button type="button" data-pn-goto="updates">See the update</button></div></div>';
+  }).join('');
+}
+function panelFilesMount(r,el){
+  bindAttachmentLinks(el);
+  el.onclick=function(e){ var g=e.target.closest('[data-pn-goto]'); if(g)openJobPanel(r.id,g.getAttribute('data-pn-goto')); };
+}
+function panelHistoryHtml(r){
+  var items=(r.events||[]).slice().sort(function(a,b){return b.t-a.t;});
+  if(!items.length) return panelEmpty('history','Nothing has changed yet','Every status, date and supplier change on this job is listed here as it happens.');
+  var out=[], i=0;
+  while(i<items.length){
+    var who=items[i].by||'You', lines=[];
+    while(i<items.length&&(items[i].by||'You')===who){
+      var e=items[i], alert=(e.cat==='Cancelled'||e.cat==='Reopened');
+      lines.push('<li class="ev-line'+(alert?' ev-alert':'')+'"><span class="ev-what">'+(e.cat?(e.res?esc(e.cat)+': '+esc(e.res):esc(e.cat)):'')+'</span><span class="ev-when">'+evTime(e.t)+'</span></li>');
+      i++;
+    }
+    out.push('<div class="ev-run"><div class="ev-who">'+esc(who)+'</div><ul>'+lines.join('')+'</ul></div>');
+  }
+  return '<div class="pn-hist">'+out.join('')+'</div>';
+}
+var JOB_TABS=[
+  {key:'details',label:'Details',count:function(){return 0;},body:panelDetailsHtml,mount:panelDetailsMount},
+  {key:'updates',label:'Updates',count:function(r){return (r.comments||[]).length;},body:panelUpdatesHtml,mount:panelUpdatesMount},
+  {key:'files',label:'Files',count:function(r){return jobFilesList(r).length;},body:panelFilesHtml,mount:panelFilesMount},
+  {key:'history',label:'History',count:function(r){return (r.events||[]).length;},body:panelHistoryHtml,mount:function(){}}
+];
+function tabsHtml(r,cur){
+  return '<div class="pn-tabs" role="tablist">'+JOB_TABS.map(function(t){
+    var n=t.count(r);
+    return '<button type="button" role="tab" class="pn-tab'+(t.key===cur?' on':'')+'" data-pn-tab="'+t.key+'" aria-selected="'+(t.key===cur)+'">'+esc(t.label)+(n?'<span class="pn-n">'+n+'</span>':'')+'</button>';
+  }).join('')+'</div>';
+}
+function updatePanelCounts(r){
+  var bar=$('.pn-tabs'); if(!bar)return;
+  bar.outerHTML=tabsHtml(r,JOBPANEL.tab);
+  bindPanelTabs(r);
+}
+function bindPanelTabs(r){
+  $$('.pn-tab').forEach(function(b){ b.addEventListener('click',function(){ openJobPanel(r.id,b.getAttribute('data-pn-tab')); }); });
+}
+function markPanelRow(){
+  $$('#content tbody tr.pn-on').forEach(function(t){ t.classList.remove('pn-on'); });
+  if(PANEL_KEY!=='job'||!JOBPANEL.id)return;
+  var tr=$('#content tbody tr[data-id="'+JOBPANEL.id+'"]'); if(tr)tr.classList.add('pn-on');
+}
+function openJobPanel(id,tabKey,keepScroll){
+  var r=workById(id); if(!r)return;
+  var tab=JOB_TABS.filter(function(t){return t.key===tabKey;})[0]||JOB_TABS[0];
+  var prevScroll=0, body0=$('.pshell-body'); if(keepScroll&&body0)prevScroll=body0.scrollTop;
+  JOBPANEL.id=id; JOBPANEL.tab=tab.key;
+  var sub=[jobClient(r),jobSite(r)].filter(Boolean).join(' · ');
+  var meta=statusVisualMeta(r), pj=projectOf(r);
+  var html='<div class="pn-sub"><span class="pill" style="cursor:default;color:'+meta.c+';background:'+meta.bg+'">'+esc(statusLabel(r))+'</span>'+
+    (pj?'<span class="pchip" style="margin-left:0">'+esc(pj.code)+'</span>':'')+
+    (sub?'<span>'+esc(sub)+'</span>':'')+jobClosedBuildingBadge(r)+'</div>'+
+    tabsHtml(r,tab.key)+'<div class="pn-pane" id="pnPane">'+tab.body(r)+'</div>';
+  openPanel('job',r.wqRef||'Job',html,function(el){
+    bindPanelTabs(r);
+    var pane=$('#pnPane',el);
+    tab.mount(r,pane);
+    bindAttachmentLinks(pane);
+    if(keepScroll)$('.pshell-body',el).scrollTop=prevScroll;
+  });
+  markPanelRow();
+}
+/* Called after anything on the page re-draws: keep the open job panel in
+   step, unless someone is halfway through writing an update. */
+function refreshJobPanel(){
+  if(PANEL_KEY!=='job'||!JOBPANEL.id){ markPanelRow(); return; }
+  if(!workById(JOBPANEL.id)){ closePanel(); markPanelRow(); return; }
+  var ed=$('#pnComposer .composer-editor');
+  if(JOBPANEL.tab==='updates'&&ed&&(ed.textContent||'').trim()){ markPanelRow(); return; }
+  openJobPanel(JOBPANEL.id,JOBPANEL.tab,true);
+}
+window.jbJobPanel={open:openJobPanel,close:function(){closePanel();}};
 function addComment(r,type,html,text,files,after){
   text=(text||'').trim();
   if(!text && !(files&&files.length))return;
