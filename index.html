@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-US" dir="ltr" data-theme="night"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Jobbin · v31.5</title><link rel="icon" type="image/svg+xml" href="./jobbit-favicon.svg">
+<html lang="en-US" dir="ltr" data-theme="night"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Jobbin · v31.6</title><link rel="icon" type="image/svg+xml" href="./jobbit-favicon.svg">
 <script
   src="https://js-de.sentry-cdn.com/afa28017d281cfe83766e32db2aaa45a.min.js"
   crossorigin="anonymous"
@@ -13,7 +13,8 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 /* ============================================================
-   Jobbin v31.5
+   Jobbin v31.6
+   - Projects: group running jobs under one project code.
    - Linked directory records and job activity history.
    - Shared side panel, appearance controls and editable statuses.
    - Quote Request and Reactive tracks; cancellation reasons.
@@ -509,6 +510,53 @@ td.edit:hover{ box-shadow:inset 0 0 0 1px var(--line); border-radius:5px; }
 .comment-btn i{ width:14px; height:14px; }
 .comment-btn .n{ font-size:0.78rem; font-weight:600; font-variant-numeric:tabular-nums; }
 .pindot{ position:absolute; top:-3px; right:-3px; width:9px; height:9px; border-radius:50%; background:var(--red); border:1.5px solid var(--surface); }
+/* ---- Projects (V31.6): the tick column, the project code beside a job ref,
+   the project filter and one-line summary, and the Project line in the job
+   window. The board can now be scrolled sideways when it is wider than the
+   screen, instead of being cut off. ---- */
+.tbl-wrap{ overflow-x:auto; overflow-y:hidden; }
+th.col-sel, td.col-sel{ width:34px; padding-left:12px; padding-right:0; }
+.cb-btn{ display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; padding:0; border-radius:6px; }
+.cb{ display:inline-block; position:relative; width:16px; height:16px; border:1.5px solid var(--ink-3); border-radius:5px; background:var(--paper); transition:opacity .12s, background .12s; }
+.cb.on{ background:var(--accent); border-color:var(--accent); }
+.cb.on::after{ content:''; position:absolute; left:4.5px; top:1px; width:4px; height:8px; border:solid var(--surface); border-width:0 2px 2px 0; transform:rotate(45deg); }
+th.col-sel .cb, td.col-sel .cb{ opacity:0; }
+tbody tr:hover td.col-sel .cb, .tbl-wrap.has-sel .cb, .cb-btn:focus-visible .cb{ opacity:1; }
+@media (hover:none){ td.col-sel .cb{ opacity:1; } }
+tbody tr.sel, tbody tr.sel:hover{ background:var(--accent-soft); }
+.sel-bar{ display:flex; align-items:center; gap:8px; background:var(--accent); color:var(--surface); border-radius:var(--r-md); padding:7px 12px; margin-bottom:12px; flex-wrap:wrap; }
+.sel-bar b{ margin-right:6px; font-size:0.88rem; }
+.sel-bar .btn{ background:var(--surface); color:var(--accent); border-color:transparent; padding:6px 12px; }
+.sel-bar .btn.ghost{ background:transparent; color:var(--surface); border-color:rgba(255,255,255,.45); }
+.sel-bar .grow{ flex:1; }
+.wq-cell{ display:inline-flex; align-items:center; gap:2px; white-space:nowrap; }
+.pchip{ display:inline-flex; align-items:center; margin-left:6px; padding:1px 7px; border-radius:6px; border:1px solid var(--green-line); background:var(--accent-soft); color:var(--green-deep); font-size:0.7rem; font-weight:700; letter-spacing:.02em; line-height:1.5; white-space:nowrap; }
+button.pchip:hover{ background:var(--green-soft); }
+.pchip.done{ background:var(--surface-2); border-color:var(--line); color:var(--ink-3); }
+.pj-sel{ padding:8px 12px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--surface); color:var(--ink-2); font-weight:600; font-size:0.86rem; max-width:260px; }
+.pj-sel.on{ border-color:var(--green-line); background:var(--accent-soft); color:var(--green-deep); }
+.pj-strip{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; border:1.5px solid var(--accent); background:var(--surface); border-radius:var(--r-md); padding:9px 14px; margin-bottom:12px; }
+.pj-nm{ font-weight:650; display:flex; align-items:center; gap:8px; }
+.pj-nm .pchip{ margin-left:0; }
+.pj-tot{ margin-left:auto; font-size:0.84rem; color:var(--ink-2); }
+.pj-tot b{ color:var(--ink); }
+.pill.pj-done{ background:var(--green-soft); color:var(--green-deep); }
+.pj-line{ display:flex; align-items:center; gap:8px; padding:7px 10px; border:1px solid var(--green-line); background:var(--accent-soft); border-radius:var(--r-sm); }
+.pj-line.none{ background:var(--paper); border-color:var(--line); }
+.pj-line .pchip{ margin-left:0; }
+.pj-line-nm, .pj-none{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; color:var(--green-deep); }
+.pj-none{ font-weight:500; color:var(--ink-3); }
+.pj-line .btn{ padding:3px 10px; font-size:0.78rem; }
+.pj-oh{ font-size:0.76rem; font-weight:650; color:var(--ink-3); margin:10px 0 4px; }
+.pj-list{ border:1px solid var(--line); border-radius:var(--r-sm); overflow:hidden; background:var(--surface); }
+.pj-other, .pj-row{ display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:7px 10px; border-top:1px solid var(--line-soft); font-size:0.82rem; }
+.pj-other:first-child, .pj-row:first-child{ border-top:0; }
+.pj-other:hover{ background:var(--surface-2); }
+.pj-other b, .pj-row b{ flex:0 0 86px; color:var(--accent); font-weight:650; }
+.pj-other span:not(.pill), .pj-row span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink-2); }
+.pj-row em{ font-style:normal; font-weight:650; }
+.pj-warn{ background:var(--amber-soft); border:1px solid var(--amber); color:var(--ink-2); border-radius:var(--r-sm); padding:7px 10px; font-size:0.8rem; margin:8px 0; }
+.pj-hint{ font-size:0.76rem; color:var(--ink-3); margin-top:3px; }
 .col-act{ text-align:right; width:44px; }
 .row-del{ width:28px; height:28px; border-radius:7px; display:inline-grid; place-items:center; color:var(--red); transition:background .12s; }
 .row-del:hover{ background:var(--red-soft); }
@@ -1014,7 +1062,7 @@ select.f:focus,
       <button data-view="internal"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="users" class="lucide lucide-users"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>Internal</button>
       <button data-view="scps"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="wrench" class="lucide lucide-wrench"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"></path></svg>Supply Chain</button>
     </nav>
-    <div class="side-foot"><span class="dot"></span>v31.5<div class="design-ui-credit" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 64 64" style="vertical-align:middle;margin-right:3px"><path d="M32 27.5 L34.4 29.2 L32.9 55 L32 60 L31.1 55 L29.6 29.2 Z" fill="#235C3B"/><circle cx="32" cy="18" r="12.5" fill="#E01E26"/><circle cx="36.2" cy="13.8" r="3.4" fill="#ffffff" opacity="0.35"/></svg>by D'ebon-Heir</div></div>
+    <div class="side-foot"><span class="dot"></span>v31.6<div class="design-ui-credit" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 64 64" style="vertical-align:middle;margin-right:3px"><path d="M32 27.5 L34.4 29.2 L32.9 55 L32 60 L31.1 55 L29.6 29.2 Z" fill="#235C3B"/><circle cx="32" cy="18" r="12.5" fill="#E01E26"/><circle cx="36.2" cy="13.8" r="3.4" fill="#ffffff" opacity="0.35"/></svg>by D'ebon-Heir</div></div>
   </aside>
   <main class="main">
     <div class="head">
@@ -1310,6 +1358,49 @@ var $$=function(s,r){ return Array.prototype.slice.call((r||document).querySelec
 function byId(arr,id){ return (arr||[]).find(function(x){return x.id===id;}); }
 function workById(id){ return byId(DB.works,id); }
 function taskById(id){ return byId(DB.tasks,id); }
+/* ---- Projects (V31.6). A project is a shared code (P-001) that links jobs
+   which belong together. A job is in one project at most. Every job keeps its
+   own ref, status, files and activity: nothing is copied or moved. Whether a
+   project is complete is worked out from its jobs each time, with the same
+   "finished" test the board already uses, so it can never drift. ---- */
+function projectById(id){ return byId(DB.projects,id); }
+function projectOf(w){ return (w&&w.projectId)?projectById(w.projectId):null; }
+function projectCodeOf(w){ var p=projectOf(w); return p?p.code:''; }
+function projectLabel(p){ return p.code+(p.name?' · '+p.name:''); }
+function jobsOfProject(id){ return (DB.works||[]).filter(function(w){return w.projectId===id;}); }
+function projectStats(id){
+  var js=jobsOfProject(id), open=js.filter(function(w){return !statusIsFinished(w);});
+  return {n:js.length,value:js.reduce(function(a,w){return a+(+w.value||0);},0),open:open.length,complete:js.length>0&&open.length===0};
+}
+function projectsSorted(){
+  return (DB.projects||[]).slice().sort(function(a,b){ return String(a.code).localeCompare(String(b.code),undefined,{numeric:true,sensitivity:'base'}); });
+}
+function nextProjectCode(){
+  var max=0;
+  (DB.projects||[]).forEach(function(p){ var m=/^P-(\d+)$/i.exec(p.code||''); if(m)max=Math.max(max,+m[1]); });
+  var num=String(max+1); while(num.length<3)num='0'+num;
+  return 'P-'+num;
+}
+function projectCodeTaken(code,exceptId){
+  var c=String(code).trim().toLowerCase();
+  return (DB.projects||[]).some(function(p){ return p.id!==exceptId && String(p.code).toLowerCase()===c; });
+}
+/* A project with no jobs left disappears by itself. */
+function pruneProjects(){
+  var before=DB.projects.length;
+  DB.projects=DB.projects.filter(function(p){ return jobsOfProject(p.id).length>0; });
+  return before!==DB.projects.length;
+}
+function setJobProject(w,projectId){
+  var prev=projectOf(w), next=projectId?projectById(projectId):null;
+  if((prev?prev.id:'')===(next?next.id:''))return;
+  w.projectId=next?next.id:'';
+  if(next)logEvent(w,'Project',(prev?'Moved from '+prev.code+' to ':'Added to ')+projectLabel(next));
+  else if(prev)logEvent(w,'Project','Taken out of '+projectLabel(prev));
+}
+function uniqueClients(jobs){
+  var out=[]; jobs.forEach(function(w){ var c=jobClient(w); if(c&&out.indexOf(c)<0)out.push(c); }); return out;
+}
 function scpById(id){ return byId(DB.scps,id); }
 function clientById(id){ return byId(DB.clients,id); }
 /* ---- Directory availability: BAU or a dated stop on new work. ---- */
@@ -1650,8 +1741,8 @@ function setAppearanceAccent(accent){
   applyAccent();
   if(view==='settings')render();
 }
-function blank(){ return {works:[],internal:[],clients:[],scps:[],tasks:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
-var CURRENT_SCHEMA_VERSION=11;
+function blank(){ return {works:[],internal:[],clients:[],scps:[],tasks:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
+var CURRENT_SCHEMA_VERSION=12;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
   function(data){
@@ -1809,6 +1900,15 @@ var MIGRATIONS=[
       if(!Array.isArray(w.workExceptions))w.workExceptions=[];
     });
     return data;
+  },
+  // v11 -> v12: a job can belong to one project. The register gains its list of
+  // projects, and every job gains an empty project link.
+  function(data){
+    if(!Array.isArray(data.projects))data.projects=[];
+    (data.works||[]).forEach(function(w){
+      if(typeof w.projectId!=='string')w.projectId='';
+    });
+    return data;
   }
 ];
 
@@ -1936,6 +2036,9 @@ function seed(){
     {id:'t'+uid(),title:'Apex parts ETA for Andromeda AHU motor',notes:'',bucket:'waiting',tags:['vega'],context:'',project:'',waitingOn:'Dave Mills (Apex)',due:'',defer:'',chase:isoIn(0),linkedWorkId:wid('JBN-10421'),done:false,created:Date.now()-86400000,doneAt:null},
     {id:'t'+uid(),title:'Idea: auto-pull site addresses into a tracker map view',notes:'Could geocode the Vega Care Group address list.',bucket:'someday',tags:['tracker','idea'],context:'',project:'Jobbin',waitingOn:'',due:'',defer:isoIn(30),chase:'',linkedWorkId:''  ,done:false,created:Date.now()-86400000*5,doneAt:null}
   ];
+  var sampleProject={id:'p'+uid(),code:'P-001',name:'Vega winter plant works',created:Date.now()-86400000*3};
+  d.projects=[sampleProject];
+  d.works.forEach(function(w){ if(['JBN-10421','JBN-10433','JBN-10455'].indexOf(w.wqRef)>=0)w.projectId=sampleProject.id; });
   /* Sample data is written with names, then linked by the migration runner,
      so a reset produces exactly the same shape as an upgraded register. */
   return runMigrations(d);
@@ -1988,7 +2091,7 @@ function driveFind(){
 }
 function drivePush(){
   var cfg=driveCfg(); if(drive.busy)return Promise.resolve(); if(!cfg.enabled){ driveStatus('Connect Google Drive first','err'); return Promise.resolve(); } drive.busy=true; driveStatus('Backing up to Drive…');
-  var payload=JSON.stringify({app:'jobbin',appVersion:'31.5',schemaVersion:CURRENT_SCHEMA_VERSION,savedAt:Date.now(),data:DB});
+  var payload=JSON.stringify({app:'jobbin',appVersion:'31.6',schemaVersion:CURRENT_SCHEMA_VERSION,savedAt:Date.now(),data:DB});
   return driveFind().then(function(id){
     var meta={name:DRIVE_FILE, mimeType:'application/json'};
     if(!id) meta.parents=['appDataFolder'];
@@ -2267,10 +2370,176 @@ var BOARD_FIELD_TYPES={
   value:'number',
   status:'choice',
   nextAction:'text',
-  dueDate:'date'
+  dueDate:'date',
+  project:'choice'
 };
 
 
+/* ---- The board's tick column, project filter and project summary (V31.6) ---- */
+var boardSel={};
+function selIds(){ return Object.keys(boardSel).filter(function(id){return !!workById(id);}); }
+function tidyProjectState(){
+  Object.keys(boardSel).forEach(function(id){ if(!workById(id))delete boardSel[id]; });
+  var f=boardFilters.values.project;
+  if(f&&!(DB.projects||[]).some(function(p){return p.code===f.value;}))delete boardFilters.values.project;
+}
+function selBarHtml(){
+  var c=selIds().length; if(!c)return '';
+  return '<div class="sel-bar"><b>'+c+(c===1?' job':' jobs')+' ticked</b>'+
+    '<button type="button" class="btn" data-pj-group>Group into a project</button>'+
+    (DB.projects.length?'<button type="button" class="btn" data-pj-add>Add to a project<i data-lucide="chevron-down"></i></button>':'')+
+    '<span class="grow"></span><button type="button" class="btn ghost" data-pj-clear>Clear ticks</button></div>';
+}
+function refreshSelUI(){
+  var bar=$('#selBarWrap'); if(bar){ bar.innerHTML=selBarHtml(); icons(); }
+  var any=selIds().length>0;
+  var wrap=$('#content .tbl-wrap'); if(wrap)wrap.classList.toggle('has-sel',any);
+  var allOn=true, count=0;
+  $$('#content tbody tr[data-id]').forEach(function(tr){
+    var on=!!boardSel[tr.dataset.id]; count++; if(!on)allOn=false;
+    tr.classList.toggle('sel',on);
+    var b=tr.querySelector('[data-sel]'); if(b){ b.setAttribute('aria-checked',on?'true':'false'); var cb=b.querySelector('.cb'); if(cb)cb.classList.toggle('on',on); }
+  });
+  var h=$('#content [data-selall] .cb'); if(h)h.classList.toggle('on',count>0&&allOn);
+}
+function projectChipHtml(w){
+  var p=projectOf(w); if(!p)return '';
+  var st=projectStats(p.id);
+  return '<button type="button" class="pchip'+(st.complete?' done':'')+'" data-pchip="'+esc(p.code)+'" title="'+esc(projectLabel(p))+(st.complete?' (complete)':'')+'. Show only this project">'+esc(p.code)+'</button>';
+}
+function projectSelectHtml(){
+  if(!(DB.projects||[]).length)return '';
+  var f=boardFilters.values.project, cur=f?f.value:'';
+  return '<select id="fProject" class="pj-sel'+(cur?' on':'')+'" aria-label="Filter by project"><option value="">All projects</option>'+
+    projectsSorted().map(function(p){ var st=projectStats(p.id); return '<option value="'+esc(p.code)+'"'+(p.code===cur?' selected':'')+'>'+esc(projectLabel(p))+(st.complete?' (complete)':'')+'</option>'; }).join('')+'</select>';
+}
+function currentProject(){
+  var f=boardFilters.values.project; if(!f)return null;
+  return (DB.projects||[]).filter(function(p){return p.code===f.value;})[0]||null;
+}
+function projectStripHtml(){
+  var p=currentProject(); if(!p)return '';
+  var st=projectStats(p.id);
+  return '<div class="pj-strip"><div class="pj-nm"><span class="pchip'+(st.complete?' done':'')+'">'+esc(p.code)+'</span>'+esc(p.name||'Untitled project')+(st.complete?'<span class="pill pj-done">Complete</span>':'')+'</div>'+
+    '<div class="pj-tot"><b>'+st.n+(st.n===1?' job':' jobs')+'</b> · <b>'+money(st.value)+'</b> total · '+(st.complete?'none still open':st.open+' still open')+'</div>'+
+    '<button type="button" class="btn pri" data-pj-addjob><i data-lucide="plus"></i>Add a job to this project</button>'+
+    '<button type="button" class="btn" data-pj-more aria-label="Project options" title="Project options">…</button></div>';
+}
+function setProjectFilter(code){
+  if(code)boardFilters.values.project={type:'choice',value:code}; else delete boardFilters.values.project;
+  render();
+}
+function projectMenuOptions(exceptId){
+  return projectsSorted().filter(function(p){return p.id!==exceptId;}).map(function(p){
+    var st=projectStats(p.id);
+    return {value:p.id,label:projectLabel(p)+' ('+st.n+(st.n===1?' job':' jobs')+')'+(st.complete?' · complete':'')};
+  });
+}
+function openGroupDialog(ids){
+  var jobs=ids.map(workById).filter(Boolean); if(!jobs.length)return;
+  var clients=uniqueClients(jobs), moved=jobs.filter(function(w){return w.projectId;});
+  var warn='';
+  if(clients.length>1)warn+='<div class="pj-warn">These jobs are for '+clients.length+' different clients ('+clients.map(function(c){return esc(c);}).join(', ')+'). They can still be grouped.</div>';
+  if(moved.length)warn+='<div class="pj-warn">'+moved.map(function(w){return esc(w.wqRef||'A job')+' (now in '+esc(projectCodeOf(w))+')';}).join(', ')+(moved.length===1?' is':' are')+' already in a project and will be moved.</div>';
+  var body='<div class="field"><label>Project name</label><input id="pjName" maxlength="80" placeholder="e.g. Vega winter plant works"></div>'+
+    '<div class="field"><label>Project code</label><input id="pjCode" maxlength="20" value="'+esc(nextProjectCode())+'"><div class="pj-hint">Next free code, filled in for you. You can type your own.</div></div>'+
+    '<div class="pj-list">'+jobs.map(function(w){ return '<div class="pj-row"><b>'+esc(w.wqRef||'—')+'</b><span>'+esc(jobSite(w)||jobClient(w)||'')+'</span><em>'+money(w.value)+'</em></div>'; }).join('')+'</div>'+warn;
+  openAdd('Group '+jobs.length+(jobs.length===1?' job':' jobs')+' into a project',body,function(){
+    var code=$('#pjCode').value.trim(), name=$('#pjName').value.trim();
+    if(!code){ toast('A project code is needed'); return false; }
+    if(projectCodeTaken(code)){ toast(code+' is already used by another project'); return false; }
+    var p={id:'p'+uid(),code:code,name:name,created:Date.now()};
+    DB.projects.push(p);
+    jobs.forEach(function(w){ setJobProject(w,p.id); });
+    pruneProjects(); boardSel={}; save(); toast('Project '+code+' created');
+  });
+  var sv=$('#addSave'); if(sv){ sv.innerHTML='<i data-lucide="check"></i>Create project'; icons(); }
+}
+function openAddToProjectMenu(anchor){
+  var ids=selIds(); if(!ids.length)return;
+  var opts=projectMenuOptions('');
+  opts.push({value:'__new',label:'+ New project from these jobs'});
+  openCellDropdown(anchor,opts,'',function(v){ if(v==='__new'){ openGroupDialog(ids); return; } addJobsToProject(ids,v); });
+}
+function addJobsToProject(ids,projectId){
+  var p=projectById(projectId); if(!p)return;
+  var jobs=ids.map(workById).filter(Boolean).filter(function(w){return w.projectId!==projectId;});
+  if(!jobs.length){ toast('Those jobs are already in '+p.code); return; }
+  var moving=jobs.filter(function(w){return w.projectId;});
+  var theirs=uniqueClients(jobsOfProject(p.id)), other=uniqueClients(jobs).filter(function(c){return theirs.indexOf(c)<0;});
+  var done=function(){
+    jobs.forEach(function(w){ setJobProject(w,p.id); });
+    pruneProjects(); boardSel={}; save(); render();
+    toast(jobs.length+(jobs.length===1?' job':' jobs')+' added to '+p.code);
+  };
+  var lines=[];
+  if(moving.length)lines.push(moving.map(function(w){return w.wqRef||'A job';}).join(', ')+(moving.length===1?' is':' are')+' already in another project and will be moved.');
+  if(theirs.length&&other.length)lines.push('Different client from the rest of '+p.code+': '+other.join(', ')+'.');
+  if(lines.length)confirmDel('Add to '+p.code+'?',lines.join(' ')+' Add anyway?',done,'Add');
+  else done();
+}
+function projectRenameDialog(p){
+  openAdd('Rename or change the code',
+    '<div class="field"><label>Project name</label><input id="pjName" maxlength="80" value="'+esc(p.name||'')+'"></div>'+
+    '<div class="field"><label>Project code</label><input id="pjCode" maxlength="20" value="'+esc(p.code)+'"></div>',
+    function(){
+      var code=$('#pjCode').value.trim(), name=$('#pjName').value.trim();
+      if(!code){ toast('A project code is needed'); return false; }
+      if(projectCodeTaken(code,p.id)){ toast(code+' is already used by another project'); return false; }
+      var f=boardFilters.values.project; if(f&&f.value===p.code)f.value=code;
+      p.code=code; p.name=name; save(); toast('Project saved');
+    });
+}
+function ungroupProject(p){
+  var jobs=jobsOfProject(p.id);
+  confirmDel('Ungroup '+p.code+'?','All '+jobs.length+(jobs.length===1?' job':' jobs')+' in "'+projectLabel(p)+'" will be unlinked. No job is deleted.',function(){
+    jobs.forEach(function(w){ logEvent(w,'Project','Project '+projectLabel(p)+' ungrouped'); w.projectId=''; });
+    pruneProjects(); save(); render(); toast('Project ungrouped');
+  },'Ungroup');
+}
+function openProjectMoreMenu(anchor){
+  var p=currentProject(); if(!p)return;
+  openCellDropdown(anchor,[{value:'rename',label:'Rename or change the code'},{value:'ungroup',label:'Ungroup this project'}],'',function(v){
+    if(v==='rename')projectRenameDialog(p); else if(v==='ungroup')ungroupProject(p);
+  });
+}
+function addJobToProject(){
+  var p=currentProject(); if(!p)return;
+  var preset={projectId:p.id};
+  var first=jobsOfProject(p.id).filter(function(w){return w.clientId;})[0];
+  if(first)preset.clientId=first.clientId;
+  openJob(null,preset);
+}
+/* The Project line in the job window. Changes are held as a draft and only
+   applied when the job is saved, like every other field in that window. */
+function renderJobProject(r,isNew){
+  var el=$('#jProject'), m=$('#jobModal'); if(!el||!m)return;
+  var pid=m._pj||'', p=pid?projectById(pid):null;
+  if(!p&&!(DB.projects||[]).length){ el.innerHTML=''; return; }
+  var h='<div class="field"><label>Project</label>';
+  if(p){
+    h+='<div class="pj-line"><span class="pchip">'+esc(p.code)+'</span><span class="pj-line-nm">'+esc(p.name||'Untitled project')+'</span>'+
+      '<button type="button" class="btn" data-jpj="change">Change</button><button type="button" class="btn" data-jpj="out">Take out</button></div>';
+    var others=jobsOfProject(p.id).filter(function(w){return w.id!==r.id;});
+    if(others.length){
+      h+='<div class="pj-oh">Other jobs in this project</div><div class="pj-list">'+others.map(function(w){
+        var meta=statusVisualMeta(w);
+        return '<button type="button" class="pj-other" data-jpj-open="'+esc(w.id)+'"><b>'+esc(w.wqRef||'—')+'</b><span>'+esc(jobSite(w)||jobClient(w)||'')+'</span><span class="pill" style="color:'+meta.c+';background:'+meta.bg+'">'+esc(statusLabel(w))+'</span></button>';
+      }).join('')+'</div>';
+    }
+  } else {
+    h+='<div class="pj-line none"><span class="pj-none">Not in a project</span><button type="button" class="btn" data-jpj="change">Add to a project</button></div>';
+  }
+  el.innerHTML=h+'</div>';
+  el.onclick=function(e){
+    var open=e.target.closest('[data-jpj-open]'); if(open){ openJob(open.getAttribute('data-jpj-open')); return; }
+    var b=e.target.closest('[data-jpj]'); if(!b)return;
+    if(b.getAttribute('data-jpj')==='out'){ m._pj=''; renderJobProject(r,isNew); return; }
+    var opts=projectMenuOptions(m._pj||'');
+    if(!opts.length){ toast('There is no other project to move this job to'); return; }
+    openCellDropdown(b,opts,'',function(v){ m._pj=v; renderJobProject(r,isNew); });
+  };
+}
 function viewDashboard(){
   var w=DB.works;
   var open=w.filter(function(x){return !statusIsFinished(x);});
@@ -2362,7 +2631,7 @@ function filteredRows(){
      from its record, so search, filters and sort all read live values.
      Edits still write IDs to the real record via workById. */
   var rows=(DB.works||[]).map(function(w){
-    return Object.assign({},w,{client:jobClient(w),site:jobSite(w),supplier:jobSupplier(w),status:statusLabel(w)});
+    return Object.assign({},w,{client:jobClient(w),site:jobSite(w),supplier:jobSupplier(w),status:statusLabel(w),project:projectCodeOf(w),projectName:(projectOf(w)||{}).name||''});
   });
   var searchText=q.trim().toLowerCase();
 
@@ -2422,7 +2691,9 @@ function filteredRows(){
         row.site,
         row.description,
         row.supplier,
-        row.nextAction
+        row.nextAction,
+        row.project,
+        row.projectName
       ].some(function(value){
         return String(value||'')
           .toLowerCase()
@@ -2777,9 +3048,11 @@ function viewOverview(){
       return array.indexOf(value)===index;
     });
 
+  tidyProjectState();
   var rows=filteredRows();
 
-  return '<div class="tbl-tools">'+
+  return '<div id="selBarWrap">'+selBarHtml()+'</div>'+
+    '<div class="tbl-tools">'+
 
     '<div class="search">'+
       '<i data-lucide="search"></i>'+
@@ -2802,6 +3075,7 @@ function viewOverview(){
       '</button>'
     : ''
 )+
+    projectSelectHtml()+
     '<div style="flex:1"></div>'+
 
     '<button class="btn" id="csvBtn2">'+
@@ -2814,12 +3088,15 @@ function viewOverview(){
 
   '</div>'+
 
+  projectStripHtml()+
+
   (
     rows.length
-      ? '<div class="tbl-wrap">'+
+      ? '<div class="tbl-wrap'+(selIds().length?' has-sel':'')+'">'+
           '<table>'+
             '<thead>'+
               '<tr>'+
+  '<th class="col-sel"><button type="button" class="cb-btn" data-selall aria-label="Tick or untick every job shown"><span class="cb"></span></button></th>'+
   '<th>'+boardHeader('wqRef','Job Ref')+'</th>'+
   '<th>'+boardHeader('client','Client')+'</th>'+
   '<th class="hide-sm">'+boardHeader('site','Site')+'</th>'+
@@ -2854,8 +3131,10 @@ function rowHtml(r){
   var overdue=r.dueDate&&r.dueDate<isoIn(0)&&!statusIsFinished(live)&&!statusIsOnHold(live);
   var cc=(r.comments&&r.comments.length)||0;
   var hasPin=(r.comments||[]).some(function(c){return c.pinned;});
-  return '<tr data-id="'+r.id+'">'+
-    '<td data-openjob><span class="wqlink">'+esc(r.wqRef||'—')+'<i data-lucide="maximize-2"></i></span></td>'+
+  var ticked=!!boardSel[r.id];
+  return '<tr data-id="'+r.id+'"'+(ticked?' class="sel"':'')+'>'+
+    '<td class="col-sel"><button type="button" class="cb-btn" data-sel role="checkbox" aria-checked="'+(ticked?'true':'false')+'" aria-label="Tick '+esc(r.wqRef||'this job')+'"><span class="cb'+(ticked?' on':'')+'"></span></button></td>'+
+    '<td data-openjob><span class="wq-cell"><span class="wqlink">'+esc(r.wqRef||'—')+'<i data-lucide="maximize-2"></i></span>'+projectChipHtml(live)+'</span></td>'+
     '<td class="edit" data-f="client">'+esc(r.client||'—')+'</td>'+
     '<td class="edit hide-sm" data-f="site">'+esc(r.site||'—')+'</td>'+
     '<td class="edit" data-f="description" style="max-width:260px">'+esc(r.description||'—')+'</td>'+
@@ -3044,7 +3323,7 @@ function cycleStatus(pill){
   });
 }
 
-function delWork(id){ var r=workById(id); confirmDel('Delete work?',(r.wqRef||'This work')+' will be permanently removed from this device.',function(){ DB.works=DB.works.filter(function(x){return x.id!==id;}); save(); render(); toast('Work deleted'); }); }
+function delWork(id){ var r=workById(id); confirmDel('Delete work?',(r.wqRef||'This work')+' will be permanently removed from this device.',function(){ DB.works=DB.works.filter(function(x){return x.id!==id;}); pruneProjects(); save(); render(); toast('Work deleted'); }); }
 var viInternal='g', internalCols=3;
 function viewInternal(){
   var list=DB.internal;
@@ -3770,6 +4049,19 @@ if(sortButton){
   render();
   return;
 }
+      var pc=e.target.closest('[data-pchip]'); if(pc){ setProjectFilter(pc.getAttribute('data-pchip')); return; }
+      var sb=e.target.closest('[data-sel]'); if(sb){ var sid=rowIdOf(sb); if(sid){ if(boardSel[sid])delete boardSel[sid]; else boardSel[sid]=true; refreshSelUI(); } return; }
+      if(e.target.closest('[data-selall]')){
+        var shown=$$('#content tbody tr[data-id]').map(function(tr){return tr.dataset.id;});
+        var allOn=shown.length>0&&shown.every(function(i){return boardSel[i];});
+        shown.forEach(function(i){ if(allOn)delete boardSel[i]; else boardSel[i]=true; });
+        refreshSelUI(); return;
+      }
+      if(e.target.closest('[data-pj-clear]')){ boardSel={}; refreshSelUI(); return; }
+      if(e.target.closest('[data-pj-group]')){ openGroupDialog(selIds()); return; }
+      var pa=e.target.closest('[data-pj-add]'); if(pa){ openAddToProjectMenu(pa); return; }
+      if(e.target.closest('[data-pj-addjob]')){ addJobToProject(); return; }
+      var pm=e.target.closest('[data-pj-more]'); if(pm){ openProjectMoreMenu(pm); return; }
       if(e.target.closest('#newBtn2')){ openJob(); return; }
       if(e.target.closest('#csvBtn2')){ exportCSV(); return; }
       if(e.target.closest('[data-openjob]')){ openJob(rowIdOf(e.target)); return; }
@@ -3779,7 +4071,7 @@ if(sortButton){
       var ed=e.target.closest('td.edit'); if(ed){ startEdit(ed); return; }
     };
     c.oninput=function(e){ if(e.target.id==='q'){ q=e.target.value; var tb=$('#content tbody'); if(tb){ tb.innerHTML=filteredRows().map(rowHtml).join(''); icons(); } } };
-    c.onchange=function(e){ if(e.target.id==='fStatus'){ fStatus=e.target.value; render(); } else if(e.target.id==='fClient'){ fClient=e.target.value; render(); } };
+    c.onchange=function(e){ if(e.target.id==='fStatus'){ fStatus=e.target.value; render(); } else if(e.target.id==='fClient'){ fClient=e.target.value; render(); } else if(e.target.id==='fProject'){ setProjectFilter(e.target.value); } };
   } else if(view==='tasks'){
     renderGtdList();
     c.onclick=function(e){
@@ -3903,10 +4195,10 @@ function exportBackup(){
 }
 function exportCSV(){
   try{
-    var cols=[['wqRef','Job Ref'],['client','Client'],['site','Site'],['description','Description'],['supplier','Supplier'],['value','Value (£)'],['status','Status'],['stageOwner','Stage Owner'],['actionOwner','Action Owner'],['nextAction','Next Action'],['dueDate','Due Date'],['dateReceived','Date Received'],['summary','Summary']];
+    var cols=[['wqRef','Job Ref'],['client','Client'],['site','Site'],['description','Description'],['supplier','Supplier'],['value','Value (£)'],['status','Status'],['stageOwner','Stage Owner'],['actionOwner','Action Owner'],['nextAction','Next Action'],['dueDate','Due Date'],['dateReceived','Date Received'],['summary','Summary'],['project','Project'],['projectName','Project name']];
     var qq=function(v){ v=(v==null?'':String(v)); if(/^[=+\-@\t\r]/.test(v))v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
     var lines=[cols.map(function(c){return qq(c[1]);}).join(',')];
-    DB.works.forEach(function(w){ var r=Object.assign({},w,{client:jobClient(w),site:jobSite(w),supplier:jobSupplier(w)}); lines.push(cols.map(function(c){return qq(r[c[0]]);}).join(',')); });
+    DB.works.forEach(function(w){ var r=Object.assign({},w,{client:jobClient(w),site:jobSite(w),supplier:jobSupplier(w),project:projectCodeOf(w),projectName:(projectOf(w)||{}).name||''}); lines.push(cols.map(function(c){return qq(r[c[0]]);}).join(',')); });
     var csv='\ufeff'+lines.join('\r\n');
     var blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
     var url=URL.createObjectURL(blob); var a=document.createElement('a');
@@ -3927,11 +4219,12 @@ function importBackup(e){
   };
   rd.readAsText(f);
 }
-function openJob(id){
+function openJob(id,preset){
   var isNew=!id;
   var r=isNew?{
     id:uid(),
     wqRef:'',
+    projectId:'',
     track:'quote-request',
     statusKey:'awaiting-survey-eta',
     preHoldStatusKey:'',
@@ -3958,6 +4251,7 @@ function openJob(id){
   }:workById(id);
 
   if(!r)return;
+  if(isNew&&preset&&preset.clientId)r.clientId=preset.clientId;
 
   var m=$('#jobModal');
   var draftExceptions=(r.workExceptions||[]).slice();
@@ -3978,6 +4272,7 @@ function openJob(id){
         '<div class="field"><label>Client</label><select id="jClient"></select></div>'+
         '<div class="field"><label>Site</label><select id="jSite"></select></div>'+
       '</div>'+
+      '<div id="jProject"></div>'+
       '<div class="grid-2">'+
         '<div class="field">'+
           '<label>Job track</label>'+
@@ -4026,6 +4321,8 @@ function openJob(id){
       '<button class="btn pri" id="jSave"><i data-lucide="check"></i>Save work</button>'+
     '</div>';
 
+  m._pj=isNew?((preset&&preset.projectId)||''):(r.projectId||'');
+  renderJobProject(r,isNew);
   var jc=$('#jClient');
   buildClientSelect(jc,r.clientId||'');
 
@@ -4127,6 +4424,7 @@ function openJob(id){
             DB.works=DB.works.filter(function(x){
               return x.id!==r.id;
             });
+            pruneProjects();
             save();
             closeScrimModal('jobScrim','jobModal');
             render();
@@ -4216,6 +4514,8 @@ function openJob(id){
         }
       }
 
+      setJobProject(r,m._pj||'');
+      pruneProjects();
       saveWorkExceptions(r,draftExceptions);
       save();
       closeScrimModal('jobScrim','jobModal');
