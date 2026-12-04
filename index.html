@@ -3036,7 +3036,7 @@ var  overdue=items.filter(function(it){return  it.over;}).length;
       '</div>';
     }
     var t=it.line, lw=t.linkedWorkId?workById(t.linkedWorkId):null;
-    var lab=it.decide?'To decide':(it.chase?(it.over?'Chase now':'Chase'):(it.over?'Overdue':'Due soon'));
+    var lab=it.decide?'No due date':(it.chase?(it.over?'Chase now':'Chase'):(it.over?'Overdue':'Due soon'));
     var meta=[lw?jobSite(lw):'',lw&&lw.wqRef,'Dot Log'].filter(Boolean).map(esc).join(' · ');
     var actions=(it.over||it.decide)?'<div class="attn-actions">'+
       '<button type="button" class="btn sm" data-attn-action="done" data-task-id="'+t.id+'">Done</button>'+
