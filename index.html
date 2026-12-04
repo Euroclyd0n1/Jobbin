@@ -367,7 +367,20 @@ a{ color:inherit; }
 .attn-ref{ font-weight:640; font-size:0.86rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .attn-desc{ font-size:0.78rem; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .attn-due{ font-size:0.82rem; font-weight:650; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.attn-actions{ grid-column:1/-1; display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:2px 0 0 4px; }
+.attn{ container-type:inline-size; container-name:attn; }
+/* One aligned row: tag | task | actions | date. Jobs use the same columns. */
+.attn-row, .attn-row.task{ grid-template-columns:128px minmax(0,1fr) auto 96px; padding:7px 9px; }
+.attn-row .attn-due, .attn-row.task .attn-due{ grid-column:4; justify-self:end; text-align:right; }
+.attn-actions{ grid-column:3; grid-row:1; display:flex; align-items:center; justify-content:flex-end; gap:6px; flex-wrap:nowrap; padding:0; }
+.attn-actions .btn{ white-space:nowrap; }
+.attn-pick{ position:relative; display:inline-flex; align-items:center; cursor:pointer; }
+.attn-actions .attn-pick input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; padding:0; border:0; }
+@container attn (max-width:900px){
+  .attn-row, .attn-row.task{ grid-template-columns:128px minmax(0,1fr) 96px; }
+  .attn-row .attn-status{ display:none; }
+  .attn-row .attn-due, .attn-row.task .attn-due{ grid-column:3; }
+  .attn-actions{ grid-column:2 / -1; grid-row:2; justify-content:flex-start; flex-wrap:wrap; padding:2px 0 0; }
+}
 .attn-actions .btn{ cursor:pointer; }
 .attn-menu{ position:relative; }
 .attn-menu>summary{ display:flex; align-items:center; gap:5px; list-style:none; cursor:pointer; }
@@ -2776,9 +2789,12 @@ var TITLES={dashboard:['Overview','Overview of your job register'],overview:['Jo
 function go(v){ view=v; $$('#nav button').forEach(function(b){ b.classList.toggle('on',b.dataset.view===v); }); var t=TITLES[v]||TITLES.dashboard; $('#ttl').textContent=t[0]; $('#sub').textContent=t[1]; render(); closeSide(); }
 function closeSide(){ var s=$('#side'); if(s)s.classList.remove('show'); }
 function overdueCount(){ return DB.works.filter(nags).length; }
-/* One rule for jobs and lines. Jobs go by due date. A line's overdue deadline
-   takes priority; otherwise a past start needs deciding. Future due and chase
-   dates count within 7 days. Nothing finished, held, done or not a task counts. */
+/* One rule for jobs and lines, and the due date is the date that matters.
+   A task with a due date is Overdue once it has passed, and Due soon within 7
+   days. A past start date never matters when there is a due date. A task with
+   no due date whose start date has passed is "No due date". A waiting task
+   with no due date is Chase on its start date. Nothing finished, held, done
+   or not a task counts. */
 function attentionFor(kind,rec){
   var today=isoIn(0), wk=isoIn(7), date='', chase=false, decide=false, migration=false;
   if(kind==='job'){
@@ -2786,11 +2802,10 @@ function attentionFor(kind,rec){
     date=rec.dueDate;
   }else{
     if(rec.done||rec.kind!=='task')return null;
-    migration=!!((rec.start&&rec.start<today)||(rec.due&&rec.due<today));
-    if(rec.due&&rec.due<today)date=rec.due;
-    else if(migration){ date=rec.start; decide=true; }
-    else if(rec.due)date=rec.due;
+    if(rec.due)date=rec.due;
     else if(rec.waitingOn&&rec.start){ date=rec.start; chase=true; }
+    else if(rec.start&&rec.start<today){ date=rec.start; decide=true; }
+    migration=!!((rec.due&&rec.due<today)||decide||(chase&&date<today));
   }
   if(!date||date>wk)return null;
   return {kind:kind,date:date,over:date<today&&!decide,chase:chase,decide:decide,migration:migration};
@@ -3039,19 +3054,16 @@ var  overdue=items.filter(function(it){return  it.over;}).length;
     var lab=it.decide?'No due date':(it.chase?(it.over?'Chase now':'Chase'):(it.over?'Overdue':'Due soon'));
     var meta=[lw?jobSite(lw):'',lw&&lw.wqRef,'Dot Log'].filter(Boolean).map(esc).join(' · ');
     var actions=(it.over||it.decide)?'<div class="attn-actions">'+
-      '<button type="button" class="btn sm" data-attn-action="done" data-task-id="'+t.id+'">Done</button>'+
-      '<details class="attn-menu"><summary class="btn sm">Move</summary><div class="attn-pop">'+
-        '<button type="button" class="attn-menu-item" data-attn-action="next-week" data-task-id="'+t.id+'">Next week</button>'+
-        '<button type="button" class="attn-menu-item" data-attn-action="future-month" data-task-id="'+t.id+'">Future month</button>'+
-        '<label class="attn-pick">Pick a day<input type="date" data-attn-date="'+t.id+'" aria-label="Pick a day for '+esc(t.text)+'"></label>'+
-      '</div></details>'+
-      '<details class="attn-menu more"><summary class="btn sm" aria-label="More actions" title="More actions"><i data-lucide="ellipsis"></i></summary><div class="attn-pop">'+
-        '<button type="button" class="attn-menu-item" data-attn-action="strike" data-task-id="'+t.id+'">Strike</button>'+
-      '</div></details></div>':'';
+      '<button type="button" class="btn sm" data-attn-action="done" data-task-id="'+t.id+'">× Done</button>'+
+      '<button type="button" class="btn sm" data-attn-action="next-week" data-task-id="'+t.id+'">&gt; Next week</button>'+
+      '<button type="button" class="btn sm" data-attn-action="future-month" data-task-id="'+t.id+'">&lt; Future log</button>'+
+      '<label class="btn sm attn-pick">→ Pick a day…<input type="date" data-attn-date="'+t.id+'" aria-label="Pick a day for '+esc(t.text)+'" title="Pick a day"></label>'+
+      '<button type="button" class="btn sm" data-attn-action="strike" data-task-id="'+t.id+'">Strike</button>'+
+    '</div>':'';
     return '<div class="attn-row task" data-attntask="'+t.id+'">'+
       '<span class="attn-tag '+(it.decide?'decide':(it.chase?(it.over?'now':'chase'):(it.over?'over':'soon')))+'"><i data-lucide="'+(it.chase?'phone-call':'calendar')+'"></i>'+lab+'</span>'+
       '<div class="attn-main"><div class="attn-ref">'+esc(t.text)+'</div><div class="attn-desc">'+meta+'</div></div>'+
-      '<span class="attn-due" style="'+(it.over?'color:var(--red)':'')+'">'+fmtDate(it.date)+'</span>'+
+      '<span class="attn-due" style="'+(it.over?'color:var(--red)':(it.decide?'color:var(--ink-3);font-weight:550':''))+'">'+(it.decide?'started '+fmtDate(it.date):fmtDate(it.date))+'</span>'+
       actions+
     '</div>';
   };
@@ -4758,6 +4770,28 @@ function lineRepaint(){
   body.innerHTML=lineEditorHtml(l); icons(); bindAttachmentLinks(body); lineWarn();
   body.scrollTop=st; host.scrollTop=st2; markLineRow();
 }
+/* Moving from Needs attention moves the DUE date. Next week is the same weekday
+   next week; Future month is the same day next month. If the start date has
+   slipped past, or would end up after the new due date, it comes with it, so
+   the task shows on its new day in the log. Nothing is copied. */
+function sameDayNextWeek(base){
+  var t=isoIn(0), b=(base&&validIsoDate(base))?base:t, idx=(dateFromIso(b).getDay()+6)%7;
+  return addDaysIso(addDaysIso(weekStartIso(t),7),idx);
+}
+function sameDayNextMonth(base){
+  var t=isoIn(0), b=(base&&validIsoDate(base))?base:t, m=addMonthsIso(t.slice(0,7),1), d=Math.min(+b.slice(8,10),daysInMonthIso(m));
+  return m+'-'+(d<10?'0'+d:d);
+}
+function moveDue(l,due){
+  if(!l||!validIsoDate(due))return;
+  var t=isoIn(0), from=l.due?'due '+fmtDate(l.due):'no due date', to='due '+fmtDate(due);
+  l.due=due; l.moves=(l.moves||0)+1;
+  if(l.start){ if(l.start<t||l.start>due){ l.start=due; l.month=''; } }
+  else if(l.month&&l.month>due.slice(0,7)){ l.month=due.slice(0,7); }
+  lineKids(l.id).filter(function(k){return !k.done;}).forEach(function(k){ k.start=l.start; k.month=l.month; k.moves=(k.moves||0)+1; });
+  if(l.linkedWorkId){ var w=workById(l.linkedWorkId); if(w)logEvent(w,'Task moved',l.text+': '+from+' to '+to,l.id,{name:l.text,from:from,to:to}); }
+  save(); render(); lineRepaint(); toast('Due date moved to '+fmtDate(due));
+}
 function moveLine(l,start,month){
   var from=lineWhen(l);
   l.start=start||''; l.month=start?'':month; l.moves=(l.moves||0)+1;
@@ -4862,6 +4896,8 @@ function bindView(){
   c.onclick=null; c.onchange=null; c.oninput=null; c.onkeydown=null;
   if(view==='dashboard'){
     c.onclick=function(e){
+      var pickBox=e.target.closest('[data-attn-date]');
+      if(pickBox){ if(pickBox.showPicker){ try{ pickBox.showPicker(); }catch(x){} } return; }
       var action=e.target.closest('[data-attn-action]');
       if(action){
         var task=lineById(action.getAttribute('data-task-id')), act=action.getAttribute('data-attn-action');
@@ -4869,8 +4905,8 @@ function bindView(){
         if(act==='done'||act==='strike'){
           task.done=true; task.struck=act==='strike'; task.doneAt=Date.now(); save(); render(); return;
         }
-        if(act==='next-week')return moveLine(task,addDaysIso(weekStartIso(isoIn(0)),7),'');
-        if(act==='future-month')return moveLine(task,'',addMonthsIso(isoIn(0).slice(0,7),1));
+        if(act==='next-week')return moveDue(task,sameDayNextWeek(task.due||task.start));
+        if(act==='future-month')return moveDue(task,sameDayNextMonth(task.due||task.start));
       }
       if(e.target.closest('.attn-actions'))return;
       var a=e.target.closest('[data-attn]'); if(a){ openJobPanel(a.getAttribute('data-attn'),'details'); return; }
@@ -4878,7 +4914,7 @@ function bindView(){
     };
     c.onchange=function(e){
       var pick=e.target.closest('[data-attn-date]'); if(!pick||!validIsoDate(pick.value))return;
-      var task=lineById(pick.getAttribute('data-attn-date')); if(task)moveLine(task,pick.value,'');
+      var task=lineById(pick.getAttribute('data-attn-date')); if(task)moveDue(task,pick.value);
     };
   } else if(view==='overview'){
     c.onclick=function(e){
