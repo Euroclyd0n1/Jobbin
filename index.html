@@ -43,7 +43,7 @@
 
 --line: oklch(0.892 0.012 86);
   --line-soft: oklch(0.928 0.010 86);
-  --dot: oklch(0.790 0.014 86);
+  --dot: oklch(0.830 0.010 86);
   --ink: oklch(0.270 0.020 70);
   --ink-2: oklch(0.430 0.018 75);
   --ink-3: oklch(0.585 0.015 78);
@@ -85,7 +85,7 @@
   --surface-2: oklch(0.850 0.022 64);
   --line: oklch(0.818 0.024 62);
   --line-soft: oklch(0.836 0.023 63);
-  --dot: oklch(0.730 0.030 63);
+  --dot: oklch(0.790 0.016 63);
   --ink: oklch(0.312 0.025 58);
   --ink-2: oklch(0.464 0.022 62);
   --ink-3: oklch(0.608 0.020 64);
@@ -123,7 +123,7 @@
   --surface-2: oklch(0.260 0.019 252);
   --line: oklch(0.360 0.022 251);
   --line-soft: oklch(0.280 0.018 252);
-  --dot: oklch(0.400 0.022 253);
+  --dot: oklch(0.330 0.016 253);
   --ink: oklch(0.940 0.010 250);
   --ink-2: oklch(0.770 0.015 250);
   --ink-3: oklch(0.610 0.018 250);
@@ -629,7 +629,7 @@ tbody tr.pn-on, tbody tr.pn-on:hover{ background:var(--surface-2); box-shadow:in
 .wl-dot.p{ background:var(--violet); } .wl-dot.w{ background:var(--accent); }
 .wl-cols{ display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:18px; align-items:start; }
 @media (max-width:1100px){ .wl-cols{ grid-template-columns:1fr; } }
-.wl-paper{ background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); padding:22px 30px 28px; box-shadow:var(--shadow-sm); background-image:radial-gradient(var(--dot) 1.1px,transparent 1.5px); background-size:22px 22px; background-position:11px 4px; min-height:420px; }
+.wl-paper{ background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); padding:22px 30px 28px; box-shadow:var(--shadow-sm); background-image:radial-gradient(var(--dot) 1px,transparent 1.25px); background-size:22px 22px; background-position:11px 4px; min-height:420px; }
 .wl-h2{ font:400 1.45rem/1.2 Georgia,'Times New Roman',serif; letter-spacing:-0.01em; margin-bottom:8px; }
 .wl-day{ margin-top:26px; }
 .wl-day:first-child{ margin-top:0; }
@@ -806,6 +806,23 @@ button.wl-tag:hover{ color:var(--accent); text-decoration:underline; }
 .wl-goto{ font-size:0.76rem; font-weight:650; color:var(--accent); line-height:26px; white-space:nowrap; }
 .wl-goto:hover{ text-decoration:underline; }
 .wl-line.flash > .wl-body{ background:var(--accent-soft); border-radius:var(--r-sm); }
+/* Quiet line details, like Dot Log: plain muted text, no boxes. Only overdue keeps a fill. */
+.wl-sub2{ flex-wrap:wrap; gap:0 12px; min-width:0; margin:1px 0 4px; }
+.wl-sub2 > *{ flex:none; max-width:100%; }
+.wl-sub2 > .wl-chip.job{ flex:1 1 100%; }
+.wl-line.pn-on > .wl-body{ background:color-mix(in srgb,var(--accent) 9%,transparent); box-shadow:none; }
+.wl-chip{ padding:0; border:0; border-radius:0; background:none; font-size:0.78rem; font-weight:550; line-height:20px; white-space:nowrap; }
+.wl-chip.job, .app .wl-chip.job{ flex:0 1 auto; min-width:0; display:block; overflow:hidden; text-overflow:ellipsis; border:0; background:none; padding:0; color:var(--ink-3); font-weight:500; cursor:pointer; flex-direction:row; }
+.wl-chip.job:hover{ background:none; color:var(--accent); }
+.wl-chip.job b{ font-weight:650; color:var(--ink-2); }
+.wl-chip.job:hover b{ color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
+.wl-chip.job .jm, .app .wl-chip.job .jm{ display:inline; margin:0; padding:0; border:0; color:inherit; font-weight:500; }
+.wl-chip.job .jm::before{ content:' · '; }
+.wl-chip.due{ background:none; color:var(--ink-3); }
+.wl-chip.late{ background:none; color:var(--red); font-weight:650; }
+.wl-chip.wait{ background:none; border:0; color:var(--amber-deep); }
+.wl-chip.warnc{ background:none; color:var(--amber-deep); }
+.wl-q{ font-size:0.78rem; line-height:20px; }
 .col-act{ text-align:right; width:44px; }
 .row-del{ width:28px; height:28px; border-radius:7px; display:inline-grid; place-items:center; color:var(--red); transition:background .12s; }
 .row-del:hover{ background:var(--red-soft); }
