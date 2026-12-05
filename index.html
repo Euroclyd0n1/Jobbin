@@ -614,6 +614,17 @@ body.resizing-panel{ cursor:col-resize; user-select:none; -webkit-user-select:no
 .pn-tab.on .pn-n{ background:var(--accent-soft); color:var(--accent-deep); }
 .pn-tabs{ flex-wrap:wrap; }
 .pn-pane{ padding-top:18px; }
+.pn-notes{ display:grid; gap:6px; margin:12px 0 0; }
+.pn-note{ background:var(--amber-soft); border:1px solid var(--line); border-radius:var(--r-md); padding:7px 11px 8px; }
+.pn-note-h{ display:flex; align-items:baseline; gap:8px; min-width:0; }
+.pn-note-k{ flex:none; font-size:0.66rem; font-weight:700; text-transform:uppercase; letter-spacing:0.09em; color:var(--ink-3); }
+.pn-note-n{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:0.78rem; color:var(--ink-2); }
+.pn-note-edit{ margin-left:auto; flex:none; font-size:0.74rem; font-weight:650; color:var(--accent); }
+.pn-note-edit:hover{ text-decoration:underline; }
+.pn-note-t{ margin-top:3px; font-size:0.84rem; line-height:1.4; white-space:pre-wrap; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; cursor:pointer; }
+.pn-note-t.open{ display:block; overflow:visible; }
+.pn-note-t:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:var(--r-sm); }
+.dir-note{ background:var(--amber-soft); border-radius:var(--r-sm); padding:5px 8px; margin:6px 4px; font-size:0.76rem; color:var(--ink-2); white-space:pre-wrap; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .pn-task{ display:grid; grid-template-columns:20px minmax(0,1fr) 16px; align-items:center; gap:9px; width:100%; padding:10px 8px; text-align:left; border:1px solid transparent; border-bottom-color:var(--line-soft); border-radius:var(--r-sm); }
 .pn-task:hover, .pn-task:focus-visible{ background:var(--surface-2); border-color:var(--line); }
 .pn-task-text{ display:block; overflow-wrap:anywhere; font-size:.84rem; }
@@ -1929,6 +1940,35 @@ document.addEventListener('click',function(e){
 },true);
 /* ---- Link, don't copy: jobs hold IDs, display names resolve at render ---- */
 function eachSite(fn){ (DB.clients||[]).forEach(function(c){ (c.managers||[]).forEach(function(m){ (m.sites||[]).forEach(function(s){ fn(s,c,m); }); }); }); }
+function siteRefById(id){ if(!id) return null; var hit=null; eachSite(function(s,c,m){ if(s.id===id) hit={site:s,client:c,manager:m}; }); return hit; }
+function standingNoteText(x){ return String((x&&x.note)||'').trim(); }
+/* Standing notes follow the site and the contractor by permanent ID, so a rename
+   or a new job never needs the note copied. Jobs only read them. */
+function standingNotes(w){
+  var out=[], ref=w&&w.siteId?siteRefById(w.siteId):null, p=w&&w.supplierId?scpById(w.supplierId):null;
+  if(ref&&standingNoteText(ref.site))out.push({kind:'site',label:'From site',name:ref.site.name,text:standingNoteText(ref.site),edit:'site|'+ref.client.id+':'+ref.manager.id+':'+ref.site.id});
+  if(p&&standingNoteText(p))out.push({kind:'contractor',label:'From contractor',name:p.company,text:standingNoteText(p),edit:'scp|'+p.id});
+  return out;
+}
+function noteField(label,id,val){ return '<div class="field"><label>'+esc(label)+'</label><textarea id="'+id+'" rows="3" maxlength="2000" placeholder="Shown on every job here. Keep it short.">'+esc(val||'')+'</textarea></div>'; }
+function panelNotesHtml(w){
+  var n=standingNotes(w); if(!n.length)return '';
+  return '<div class="pn-notes" aria-label="Notes from the site and contractor">'+n.map(function(x){
+    return '<div class="pn-note" data-note-kind="'+x.kind+'"><div class="pn-note-h"><span class="pn-note-k">'+esc(x.label)+'</span><span class="pn-note-n">'+esc(x.name)+'</span><button type="button" class="pn-note-edit" data-pn-note="'+esc(x.edit)+'">Edit</button></div><div class="pn-note-t" role="button" tabindex="0" aria-expanded="false" title="Click to show the whole note">'+esc(x.text)+'</div></div>';
+  }).join('')+'</div>';
+}
+function bindPanelNotes(el){
+  var box=$('.pn-notes',el); if(!box)return;
+  box.addEventListener('click',function(e){
+    var ed=e.target.closest('[data-pn-note]');
+    if(ed){ var np=ed.getAttribute('data-pn-note').split('|'); if(np[0]==='site'){ var ids=np[1].split(':'); editSite(ids[0],ids[1],ids[2]); } else editScp(np[1]); return; }
+    var t=e.target.closest('.pn-note-t'); if(t){ var on=t.classList.toggle('open'); t.setAttribute('aria-expanded',on?'true':'false'); }
+  });
+  box.addEventListener('keydown',function(e){
+    var t=e.target.closest&&e.target.closest('.pn-note-t'); if(!t||(e.key!=='Enter'&&e.key!==' '))return;
+    e.preventDefault(); var on=t.classList.toggle('open'); t.setAttribute('aria-expanded',on?'true':'false');
+  });
+}
 function siteById(id){ if(!id) return null; var hit=null; eachSite(function(s,c){ if(s.id===id) hit={site:s,client:c}; }); return hit; }
 function buildingClosureInfo(s){
   if(!s||!s.buildingClosed)return null;
@@ -2059,7 +2099,7 @@ function setAppearanceAccent(accent){
   if(view==='settings')render();
 }
 function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
-var CURRENT_SCHEMA_VERSION=18;
+var CURRENT_SCHEMA_VERSION=19;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
   function(data){
@@ -2304,7 +2344,13 @@ var MIGRATIONS=[
     return data;
   },
   // v17 -> v18: keep existing area IDs when making them editable.
-  function(data){ data.logAreas=defaultLogAreas(); return data; }
+  function(data){ data.logAreas=defaultLogAreas(); return data; },
+  // v18 -> v19: every site and supply-chain partner gets an empty standing note.
+  function(data){
+    (data.clients||[]).forEach(function(c){ (c.managers||[]).forEach(function(m){ (m.sites||[]).forEach(function(s){ if(typeof s.note!=='string')s.note=''; }); }); });
+    (data.scps||[]).forEach(function(p){ if(typeof p.note!=='string')p.note=''; });
+    return data;
+  }
 ];
 
 /* ---- The one per-person settings store (V31.5.1A) ----
@@ -3900,6 +3946,7 @@ function siteItem(c,m,s,t){
     '<div class="nitem-top" data-toggle="'+s.id+'"><i data-lucide="chevron-right" class="chev"></i><span class="nm3"><i data-lucide="map-pin"></i>'+esc(s.name)+'</span>'+lifeBadge(s,'site:'+c.id+':'+m.id+':'+s.id,'sm',c)+'<span class="ct">'+s.people.length+'</span><span class="acts"><button class="icon-btn" data-editsite="'+c.id+':'+m.id+':'+s.id+'"><i data-lucide="pen-line"></i></button><button class="icon-btn del" data-delsite="'+c.id+':'+m.id+':'+s.id+'"><i data-lucide="trash-2"></i></button></span></div>'+
     closedBuildingBadge(s)+
     (s.address?'<div class="addr">'+esc(s.address)+(s.phone?' · '+esc(s.phone):'')+'</div>':'')+
+    (standingNoteText(s)?'<div class="dir-note" title="Shown on every job at this site">'+esc(standingNoteText(s))+'</div>':'')+
     '<div class="nitem-body">'+
     peopleHtml+
     '<button class="addrow" data-addperson="'+c.id+':'+m.id+':'+s.id+'"><i data-lucide="plus"></i>Add person</button>'+
@@ -3942,6 +3989,7 @@ function scpCard(s){
   return '<div class="pcard'+(!isOffered(s)?' dir-stopped':'')+'" data-id="'+s.id+'"><div class="card-act"><button class="icon-btn" data-editscp><i data-lucide="pen-line"></i></button><button class="icon-btn del" data-delscp><i data-lucide="trash-2"></i></button></div>'+
     '<div class="nm"><span class="av" style="background:'+avc(s.company)+'">'+initials(s.company)+'</span><span class="namebits">'+esc(s.company)+lifeBadge(s,'scp:'+s.id,'',null)+stoppedTag(s)+'</span></div>'+
     '<div class="meta">'+(s.phone?'<div><i data-lucide="phone"></i>'+esc(s.phone)+'</div>':'')+'<button type="button" class="coverage-edit'+(coverage.length?'':' coverage-empty')+'" data-editcoverage title="Edit coverage areas"><i data-lucide="map"></i>'+coverageText+'</button></div>'+
+    (standingNoteText(s)?'<div class="dir-note" title="Shown on every job with this contractor">'+esc(standingNoteText(s))+'</div>':'')+
     '<div class="cstats">'+
     '<div class="open"><div class="lbl"><i data-lucide="loader"></i>Open</div><div class="n">'+st.open+'</div><div class="v">'+money(st.openVal)+'</div></div>'+
     '<div class="closed"><div class="lbl"><i data-lucide="circle-check-big"></i>Closed</div><div class="n">'+st.closed+'</div><div class="v">'+money(st.closedVal)+'</div></div>'+
@@ -5800,9 +5848,11 @@ function openJobPanel(id,tabKey,keepScroll){
   var html='<div class="pn-sub"><span class="pill" style="cursor:default;color:'+meta.c+';background:'+meta.bg+'">'+esc(statusLabel(r))+'</span>'+
     (pj?'<span class="pchip" style="margin-left:0">'+esc(pj.code)+'</span>':'')+
     (sub?'<span>'+esc(sub)+'</span>':'')+jobClosedBuildingBadge(r)+'</div>'+
+    panelNotesHtml(r)+
     tabsHtml(r,tab.key)+'<div class="pn-pane" id="pnPane">'+tab.body(r)+'</div>';
   openPanel('job',r.wqRef||'Job',html,function(el){
     bindPanelTabs(r);
+    bindPanelNotes(el);
     var pane=$('#pnPane',el);
     tab.mount(r,pane);
     bindAttachmentLinks(pane);
@@ -5941,10 +5991,10 @@ function editMgr(clientId,mgrId){
 function editSite(clientId,mgrId,siteId){
   var c=clientById(clientId); if(!c)return;
   var m=byId(c.managers,mgrId); if(!m)return;
-  var s=siteId?byId(m.sites,siteId):{name:'',address:'',phone:'',buildingClosed:false,buildingClosedOn:''};
+  var s=siteId?byId(m.sites,siteId):{name:'',address:'',phone:'',note:'',buildingClosed:false,buildingClosedOn:''};
   if(!s)return;
   openAdd(siteId?'Edit site':'Add site',
-    field('Site name','fsName',s.name)+field('Address','fsAddr',s.address)+field('Phone','fsPhone',s.phone)+
+    field('Site name','fsName',s.name)+field('Address','fsAddr',s.address)+field('Phone','fsPhone',s.phone)+noteField('Note for every job at this site','fsNote',s.note)+
     '<label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input type="checkbox" id="fsClosed" '+(s.buildingClosed?'checked':'')+'>This building is closed or scheduled to close</label>'+
     '<p class="st-note">Warns that access needs arranging. Does not change BAU or the date new work stops, and does not block new jobs.</p>'+
     field('Building closure date','fsClosedOn',s.buildingClosedOn,'date'),
@@ -5954,7 +6004,7 @@ function editSite(clientId,mgrId,siteId){
       var closed=$('#fsClosed').checked;
       var closedOn=closed?$('#fsClosedOn').value:'';
       if(closed&&!closedOn){toast('Enter the building closure date');return false;}
-      s.name=nm; s.address=$('#fsAddr').value.trim(); s.phone=$('#fsPhone').value.trim();
+      s.name=nm; s.address=$('#fsAddr').value.trim(); s.phone=$('#fsPhone').value.trim(); s.note=$('#fsNote').value.trim().slice(0,2000);
       s.buildingClosed=closed; s.buildingClosedOn=closedOn;
       if(!siteId){
         s.id=uid(); s.people=[];
@@ -6114,7 +6164,7 @@ function mountCoveragePicker(container,coverage,mapHeight){
   return {destroy:function(){ active=false; window.removeEventListener('resize',onResize); if(coverageMap){ coverageMap.remove(); coverageMap=null; } }};
 }
 function editScp(id){
-  var s=id?scpById(id):{company:'',phone:'',trades:[],people:[]};
+  var s=id?scpById(id):{company:'',phone:'',note:'',trades:[],people:[]};
    var tmpPeople=(s.people||[]).slice();
   var tmpCoverage=(s.coverageRegions||[]).slice();
   var coveragePicker;
@@ -6129,6 +6179,7 @@ function editScp(id){
   function body(){
     return '<div class="field"><label>Company name</label><input id="sCompany" value="'+esc(s.company||'')+'"></div>'+
 '<div class="field"><label>Main number</label><input id="sPhone" value="'+esc(s.phone||'')+'"></div>'+
+noteField('Note for every job with this contractor','sNote',s.note)+
             '<div class="sec-label">Coverage areas</div>'+
       '<div style="font-size:11.5px;color:var(--ink-3);margin-bottom:10px">Regions this contractor covers. Used by search and the coverage map.</div>'+
       '<div id="scpCoveragePicker"></div>'+
@@ -6193,7 +6244,7 @@ function editScp(id){
   $('#scpSave').addEventListener('click',function(){
     var nm=$('#sCompany').value.trim(); if(!nm){ toast('Company is required'); return; }
     var trades=$$('#tradeRows .trade-edit-row').map(function(row){ return {trade:row.querySelector('select').value,rating:+row.dataset.rating}; }).filter(function(t){return t.trade;});
-    var data={company:nm,phone:$('#sPhone').value.trim(),coverageRegions:tmpCoverage,trades:trades,people:tmpPeople};
+    var data={company:nm,phone:$('#sPhone').value.trim(),note:$('#sNote').value.trim().slice(0,2000),coverageRegions:tmpCoverage,trades:trades,people:tmpPeople};
     if(id)Object.assign(s,data); else DB.scps.push(Object.assign({id:uid()},data));
     save(); close(); render(); toast(id?'SCP saved':'SCP added');
   });
