@@ -612,7 +612,17 @@ body.resizing-panel{ cursor:col-resize; user-select:none; -webkit-user-select:no
 .pn-tab.on{ color:var(--accent-deep); border-bottom-color:var(--accent); }
 .pn-n{ font-size:0.7rem; font-weight:700; min-width:19px; text-align:center; padding:0 6px; border-radius:20px; background:var(--surface-2); color:var(--ink-3); font-variant-numeric:tabular-nums; }
 .pn-tab.on .pn-n{ background:var(--accent-soft); color:var(--accent-deep); }
+.pn-tabs{ flex-wrap:wrap; }
 .pn-pane{ padding-top:18px; }
+.pn-task{ display:grid; grid-template-columns:20px minmax(0,1fr) 16px; align-items:center; gap:9px; width:100%; padding:10px 8px; text-align:left; border:1px solid transparent; border-bottom-color:var(--line-soft); border-radius:var(--r-sm); }
+.pn-task:hover, .pn-task:focus-visible{ background:var(--surface-2); border-color:var(--line); }
+.pn-task-text{ display:block; overflow-wrap:anywhere; font-size:.84rem; }
+.pn-task-meta{ display:block; margin-top:2px; font-size:.73rem; color:var(--ink-3); }
+.pn-task-meta.late{ color:var(--red); }
+.pn-task-mark, .pn-task-arrow{ color:var(--ink-3); text-align:center; }
+.pn-task.struck .pn-task-text{ text-decoration:line-through; }
+.pn-task-group-title{ margin:14px 0 4px; }
+.pn-task-group-title:first-child{ margin-top:0; }
 .pn-act{ border:1.5px solid var(--accent-line); background:var(--accent-soft); border-radius:var(--r-md); padding:16px 16px 14px; margin-bottom:20px; }
 .pn-act.quiet{ border-color:var(--line); background:var(--surface-2); }
 .pn-act.warn{ border-color:var(--amber); background:var(--amber-soft); }
@@ -4810,22 +4820,28 @@ function lineEditorHtml(l){
   var t=isoIn(0), isTask=l.kind==='task', kids=lineKids(l.id), par=l.parentId?lineById(l.parentId):null, col=colById(l.collectionId);
   var it=function(a,v,g,label,cur){ return '<button type="button" class="pm-i'+(cur?' cur':'')+'" data-pa="'+a+'" data-v="'+v+'"><b>'+g+'</b>'+label+(cur?' ✓':'')+'</button>'; };
   var h='<div class="pgrp pm">';
+  var job=isTask&&l.linkedWorkId?workById(l.linkedWorkId):null;
+  if(job)h+=it('job-tasks','','←','Tasks on '+esc(job.wqRef||'this job'));
   if(par)h+='<p class="pj-hint" style="margin:0 0 8px">Subtask of <a href="#" data-pa="open-parent" data-v="'+par.id+'">'+esc(par.text)+'</a></p>';
   if(l.moves)h+='<p class="pj-hint" style="margin:0 0 8px">Moved '+l.moves+' time'+(l.moves===1?'':'s')+'</p>';
   h+='<div class="field"><label>Words</label><input id="lnText" maxlength="540" value="'+esc(l.text)+'"></div>';
   if(isTask){
     h+='<div class="pm-g">'+it('open','','•','Open',!l.done)+it('done','','×','Done',l.done&&!l.struck);
-    if(!l.done)h+=it('migrate','','&gt;',l.start?'Migrate to next week':'Migrate to next month')+it('sched','','&lt;','Schedule in Future log…')+
-      '<div class="pm-sub" id="lnFutRow" hidden><select id="lnFut"><option value="">Pick a month…</option>'+[1,2,3,4,5,6,7,8,9,10,11,12].map(function(i){var m=addMonthsIso(t.slice(0,7),i); return '<option value="'+m+'">'+esc(monthYear(m))+'</option>';}).join('')+'</select></div>';
+    if(!l.done)h+=it('migrate','','&gt;','Next week · '+esc(fmtDayLong(sameDayNextWeek(l.due||l.start))))+it('sched','','&lt;','Future log: pick a due month…')+
+      '<div class="pm-sub" id="lnFutRow" hidden><select id="lnFut" aria-label="Due month"><option value="">Pick a due month…</option>'+[1,2,3,4,5,6,7,8,9,10,11,12].map(function(i){var m=addMonthsIso(t.slice(0,7),i); return '<option value="'+m+'">'+esc(monthYear(m))+'</option>';}).join('')+'</select></div>';
     h+='<button type="button" class="pm-i'+(l.struck?' cur':'')+'" data-pa="struck"><b style="text-decoration:line-through">•</b>Strike: not worth it'+(l.struck?' ✓':'')+'</button></div>';
   }
   h+='<div class="pm-g"><div class="pm-lab">Signifier</div><div class="pm-sig"><button type="button" data-pa="mark" data-v="" class="'+(!l.mark?'on':'')+'">none</button><button type="button" data-pa="mark" data-v="priority" class="'+(l.mark==='priority'?'on':'')+'" title="Priority">*</button></div></div>';
   if(!l.done){
     h+='<div class="pm-g">';
-    if(l.start){ var base=l.start<t?t:l.start; h+=it('move','n','→','Next day · '+esc(fmtDayLong(addDaysIso(base,1))))+it('move','w','⇒','A week later · '+esc(fmtDayLong(addDaysIso(base,7)))); }
-    else h+=it('move','t','→','Put on today · '+esc(fmtDayLong(t)));
-    h+='<div class="pm-i pm-day"><b>→</b>'+(l.start?'Move to a day…':'Put on a day…')+'<input type="date" id="lnMoveDay" aria-label="Pick a day"></div>';
-    if(col)h+='<p class="pj-hint">Filed in #'+esc(col.tag)+', so it stays in '+esc(logAreaName(col.area))+'. Take it out of the collection to move it.</p>';
+    if(isTask){
+      h+='<div class="pm-lab">Move due date</div>'+it('move','n','→','Next day · '+esc(fmtDayLong(relativeTaskDue(l,1))))+it('move','w','⇒','A week later · '+esc(fmtDayLong(relativeTaskDue(l,7))))+
+        '<div class="pm-i pm-day"><b>→</b>Pick a due date…<input type="date" id="lnMoveDay" aria-label="Pick a due date"></div><p class="pj-hint">The task stays on its original day in the log.</p>';
+    }else{
+      if(l.start){ var base=l.start<t?t:l.start; h+=it('move','n','→','Next day · '+esc(fmtDayLong(addDaysIso(base,1))))+it('move','w','⇒','A week later · '+esc(fmtDayLong(addDaysIso(base,7)))); }
+      else h+=it('move','t','→','Put on today · '+esc(fmtDayLong(t)));
+      h+='<div class="pm-i pm-day"><b>→</b>'+(l.start?'Move to a day…':'Put on a day…')+'<input type="date" id="lnMoveDay" aria-label="Pick a day"></div>';
+    }
     h+='</div>';
   }
   h+='<div class="pm-g">'+['task','event','note'].map(function(k){ return it('kind',k,k==='task'?'•':k==='event'?'○':'–',LINE_KINDS[k],l.kind===k); }).join('')+'</div>';
@@ -4840,7 +4856,7 @@ function lineEditorHtml(l){
     it('attach','','📎','Attach a file…')+'<input type="file" id="lnFile" multiple hidden></div>';
   h+='<div class="pm-g"><div class="pm-lab">Details</div>'+
     '<div class="grid-2"><div class="field"><label>Start date</label><input id="lnStart" type="date" value="'+esc(l.start||'')+'"></div><div class="field"><label>Month (if no day)</label><input id="lnMonth" type="month" value="'+esc(l.month||'')+'"></div></div>'+
-    '<div class="grid-2"><div class="field"><label>Due date (optional)</label><input id="lnDue" type="date" value="'+esc(l.due||'')+'"></div><div class="field"><label>Area</label><select id="lnArea"'+(col?' disabled':'')+'>'+logAreaOptions(l.area)+'</select></div></div>'+
+    '<div class="grid-2"><div class="field"><label>Due date</label><input id="lnDue" type="date" value="'+esc(l.due||'')+'"></div><div class="field"><label>Area</label><select id="lnArea"'+(col?' disabled':'')+'>'+logAreaOptions(l.area)+'</select></div></div>'+
     '<div id="lnWarn"></div>'+
     '<div class="field"><label>Linked job</label><select id="lnJob"><option value="">None</option>'+DB.works.map(function(w){return '<option value="'+w.id+'" '+(l.linkedWorkId===w.id?'selected':'')+'>'+esc(workLabel(w))+'</option>';}).join('')+'</select></div>'+
     '<div class="field"><label>Waiting on (optional)</label><input id="lnWait" value="'+esc(l.waitingOn||'')+'" placeholder="Who owes you? The start date is the day to chase."></div>'+
@@ -4850,32 +4866,36 @@ function lineEditorHtml(l){
 }
 var linePanelBound=false;
 function lineRepaint(){
+  if(PANEL_KEY!=='line')return;
   var l=lineById(wl.editingId), host=$('#pShell'), body=host&&host.querySelector('.pshell-body'); if(!l||!body)return;
   var st=body.scrollTop, st2=host.scrollTop;
   body.innerHTML=lineEditorHtml(l); icons(); bindAttachmentLinks(body); lineWarn();
   body.scrollTop=st; host.scrollTop=st2; markLineRow();
 }
-/* Moving from Needs attention moves the DUE date. Next week is the same weekday
-   next week; Future month is the same day next month. If the start date has
-   slipped past, or would end up after the new due date, it comes with it, so
-   the task shows on its new day in the log. Nothing is copied. */
+/* Task moves change only the due date, not log placement or child dates. */
 function sameDayNextWeek(base){
   var t=isoIn(0), b=(base&&validIsoDate(base))?base:t, idx=(dateFromIso(b).getDay()+6)%7;
   return addDaysIso(addDaysIso(weekStartIso(t),7),idx);
 }
 function sameDayNextMonth(base){
-  var t=isoIn(0), b=(base&&validIsoDate(base))?base:t, m=addMonthsIso(t.slice(0,7),1), d=Math.min(+b.slice(8,10),daysInMonthIso(m));
+  return sameDayInMonth(base,addMonthsIso(isoIn(0).slice(0,7),1));
+}
+function sameDayInMonth(base,m){
+  var b=validIsoDate(base)?base:isoIn(0), d=Math.min(+b.slice(8,10),daysInMonthIso(m));
   return m+'-'+(d<10?'0'+d:d);
 }
+function relativeTaskDue(l,days){
+  var today=isoIn(0), base=l.due||l.start;
+  return addDaysIso(validIsoDate(base)&&base>today?base:today,days);
+}
 function moveDue(l,due){
-  if(!l||!validIsoDate(due))return;
+  if(!l||l.kind!=='task'||l.done||!validIsoDate(due))return;
+  lineFlush();
+  if(l.due===due){ toast('Due date is already '+fmtDate(due)); return; }
   var today=isoIn(0);
   if(weeklyReviewActive(today)&&l.start===today){var review=getPref('weeklyReviewedTasks',{});var ids=review.day===today&&Array.isArray(review.ids)?review.ids.slice():[];if(ids.indexOf(l.id)<0)ids.push(l.id);prefs().weeklyReviewedTasks={day:today,ids:ids};}
-  var t=isoIn(0), from=l.due?'due '+fmtDate(l.due):'no due date', to='due '+fmtDate(due);
+  var from=l.due?'due '+fmtDate(l.due):'no due date', to='due '+fmtDate(due);
   l.due=due; l.moves=(l.moves||0)+1;
-  if(l.start){ if(l.start<t||l.start>due){ l.start=due; l.month=''; } }
-  else if(l.month&&l.month>due.slice(0,7)){ l.month=due.slice(0,7); }
-  lineKids(l.id).filter(function(k){return !k.done;}).forEach(function(k){ k.start=l.start; k.month=l.month; k.moves=(k.moves||0)+1; });
   if(l.linkedWorkId){ var w=workById(l.linkedWorkId); if(w)logEvent(w,'Task moved',l.text+': '+from+' to '+to,l.id,{name:l.text,from:from,to:to}); }
   save(); render(); lineRepaint(); toast('Due date moved to '+fmtDate(due));
 }
@@ -4893,13 +4913,14 @@ function linePanelAction(a,v){
   if(a==='open'){ l.done=false; l.struck=false; l.doneAt=null; }
   else if(a==='done'){ l.done=true; l.struck=false; l.doneAt=Date.now(); }
   else if(a==='struck'){ l.done=true; l.struck=true; l.doneAt=Date.now(); }
-  else if(a==='migrate'){ if(l.start)return moveLine(l,addDaysIso(weekStartIso(l.start>t?l.start:t),7),''); return moveLine(l,'',addMonthsIso(l.month||t.slice(0,7),1)); }
+  else if(a==='migrate'){ return moveDue(l,sameDayNextWeek(l.due||l.start)); }
   else if(a==='sched'){ var r=$('#lnFutRow'); if(r){ r.hidden=!r.hidden; var f=$('#lnFut'); if(!r.hidden&&f)f.focus(); } return; }
-  else if(a==='move'){ var base=(l.start&&l.start>t)?l.start:t; if(v==='t')return moveLine(l,t,''); return moveLine(l,addDaysIso(base,v==='w'?7:1),''); }
+  else if(a==='move'){ var days=v==='w'?7:1; if(l.kind==='task')return moveDue(l,relativeTaskDue(l,days)); var base=(l.start&&l.start>t)?l.start:t; if(v==='t')return moveLine(l,t,''); return moveLine(l,addDaysIso(base,days),''); }
   else if(a==='mark'){ l.mark=v==='priority'?'priority':null; }
   else if(a==='kind'){ l.kind=LINE_KINDS[v]?v:'task'; if(l.kind!=='task'){ l.done=false; l.struck=false; l.doneAt=null; } }
   else if(a==='subtoggle'){ var k=lineById(v); if(k){ k.done=!k.done; k.doneAt=k.done?Date.now():null; } }
   else if(a==='open-parent'){ lineOpenEditor(v); return; }
+  else if(a==='job-tasks'){ if(l.linkedWorkId)openJobPanel(l.linkedWorkId,'tasks'); return; }
   else if(a==='tocol'){
     var nm=l.text.slice(0,60), nc={id:'c'+uid(),name:nm,tag:uniqueTag(slugTag(nm)),area:l.area,parentId:null,order:Date.now(),created:Date.now()};
     DB.collections.push(nc); l.collectionId=nc.id; lineKids(l.id).forEach(function(k){ k.collectionId=nc.id; k.area=nc.area; });
@@ -4926,8 +4947,8 @@ function bindLinePanel(){
   el.addEventListener('change',function(e){
     if(PANEL_KEY!=='line')return;
     var tg=e.target, l=lineById(wl.editingId); if(!l)return;
-    if(tg.id==='lnMoveDay'&&validIsoDate(tg.value)){ moveLine(l,tg.value,''); return; }
-    if(tg.id==='lnFut'&&validMonthIso(tg.value)){ moveLine(l,'',tg.value); return; }
+    if(tg.id==='lnMoveDay'&&validIsoDate(tg.value)){ if(l.kind==='task')moveDue(l,tg.value); else moveLine(l,tg.value,''); return; }
+    if(tg.id==='lnFut'&&validMonthIso(tg.value)){ moveDue(l,sameDayInMonth(l.due||l.start,tg.value)); return; }
     if(tg.matches('[data-pa="subtoggle"]')){ linePanelAction('subtoggle',tg.getAttribute('data-v')); return; }
     if(tg.id==='lnFile'){
       var fs=Array.prototype.slice.call(tg.files||[]); tg.value=''; if(!fs.length)return;
@@ -5687,6 +5708,35 @@ function panelUpdatesMount(r,el){
   bindComposer('#pnComposer',function(type,html,text,files){ addComment(r,type,html,text,files,function(){ refresh(); }); },refresh);
   bindTimeline(r,tl,refresh); bindAttachmentLinks(tl);
 }
+function tasksLinkedToJob(r){
+  return DB.lines.filter(function(l){return l.kind==='task'&&l.linkedWorkId===r.id;});
+}
+function panelTasksHtml(r){
+  var items=tasksLinkedToJob(r), today=isoIn(0);
+  if(!items.length)return panelEmpty('list','No linked tasks yet','Choose this job in a Dot Log task’s Linked job field and it will show up here.');
+  function group(title,rows){
+    if(!rows.length)return '';
+    return '<h3 class="pn-h pn-task-group-title">'+title+' · '+rows.length+'</h3>'+rows.map(function(l){
+      var state=l.struck?'Struck':l.done?'Done':'Open', due=l.due?'Due '+fmtDate(l.due):'No due date';
+      var when=lineWhen(l), parent=l.parentId&&lineById(l.parentId);
+      return '<button type="button" class="pn-task'+(l.struck?' struck':'')+'" data-pn-task="'+esc(l.id)+'">'+
+        '<span class="pn-task-mark" aria-label="'+state+'">'+(l.struck?'−':l.done?'×':'•')+'</span>'+
+        '<span><span class="pn-task-text">'+esc(l.text)+'</span>'+
+        '<span class="pn-task-meta'+(!l.done&&l.due&&l.due<today?' late':'')+'">'+esc(due+(when?' · Logged '+when:'')+(parent?' · Subtask':''))+'</span></span>'+
+        '<span class="pn-task-arrow" aria-hidden="true">›</span></button>';
+    }).join('');
+  }
+  var open=items.filter(function(l){return !l.done;}).sort(function(a,b){return (a.due||'9999').localeCompare(b.due||'9999')||(b.created||0)-(a.created||0);});
+  var closed=items.filter(function(l){return l.done;}).sort(function(a,b){return (b.doneAt||b.created||0)-(a.doneAt||a.created||0);});
+  return group('Open',open)+group('Done or struck',closed);
+}
+function panelTasksMount(r,el){
+  el.onclick=function(e){
+    var b=e.target.closest('[data-pn-task]'); if(!b)return;
+    var l=lineById(b.getAttribute('data-pn-task'));
+    if(l&&l.linkedWorkId===r.id)lineOpenEditor(l.id);
+  };
+}
 function panelFilesHtml(r){
   var list=jobFilesList(r);
   if(!list.length) return panelEmpty('paperclip','No files on this job yet','Photos, worksheets and certificates you attach to an update show up here.');
@@ -5717,6 +5767,7 @@ function panelHistoryHtml(r){
 var JOB_TABS=[
   {key:'details',label:'Details',count:function(){return 0;},body:panelDetailsHtml,mount:panelDetailsMount},
   {key:'updates',label:'Updates',count:function(r){return (r.comments||[]).length;},body:panelUpdatesHtml,mount:panelUpdatesMount},
+  {key:'tasks',label:'Tasks',count:function(r){return tasksLinkedToJob(r).length;},body:panelTasksHtml,mount:panelTasksMount},
   {key:'files',label:'Files',count:function(r){return jobFilesList(r).length;},body:panelFilesHtml,mount:panelFilesMount},
   {key:'history',label:'History',count:function(r){return (r.events||[]).length;},body:panelHistoryHtml,mount:function(){}}
 ];
