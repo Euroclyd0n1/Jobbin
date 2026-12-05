@@ -852,6 +852,16 @@ button.wl-tag:hover{ color:var(--accent); text-decoration:underline; }
 .wl-chip.wait{ background:none; border:0; color:var(--amber-deep); }
 .wl-chip.warnc{ background:none; color:var(--amber-deep); }
 .wl-q{ font-size:0.78rem; line-height:20px; }
+.log-index{margin-top:8px} .nav .log-index button{min-width:0;gap:5px} .log-index button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .log-index small{margin-left:auto} .nav .subnav .log-index button[data-log-fold^="area:"]{font-weight:750;color:var(--ink)} .log-parent{display:flex;align-items:center} .nav .log-parent .log-fold{width:auto;flex:none;padding:5px} .nav .subnav .log-index [data-wl-col]{font-weight:500} .nav .log-index .log-child{margin-left:17px;width:calc(100% - 17px);padding-left:8px;border-left:1px solid var(--line);font-size:.78rem;font-weight:450;color:var(--ink-3)} .nav .log-index .log-child.cur{color:var(--ink);font-weight:550} .log-manage-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 0} .log-manage-row>span,.log-manage-row>strong{flex:1;min-width:110px;overflow-wrap:anywhere} .log-manage-row small{color:var(--ink-3)} .log-manage-row button:disabled{opacity:.45;cursor:default} .log-area-head{border-top:1px solid var(--line);margin-top:13px} .log-nested{padding-left:18px}
+.wl-dot[data-log-color]{flex:none;background:var(--log-color)}
+[data-log-color="pink"]{--log-color:oklch(.62 .15 338)} [data-log-color="teal"]{--log-color:oklch(.57 .1 195)}
+[data-log-color="amber"]{--log-color:var(--amber)} [data-log-color="green"]{--log-color:var(--green)}
+[data-log-color="blue"]{--log-color:var(--blue)} [data-log-color="violet"]{--log-color:var(--violet)}
+[data-theme="night"] [data-log-color="pink"]{--log-color:oklch(.77 .15 338)} [data-theme="night"] [data-log-color="teal"]{--log-color:oklch(.74 .1 195)}
+.wl-seg{flex-wrap:wrap;max-width:100%} .wl-seg button span{overflow-wrap:anywhere}
+.log-area-head{border:0;margin:0;max-width:620px} .log-area-head input,.log-area-head select{min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink)} .log-area-head input{flex:1 1 116px} .log-area-head button[data-log-manage="area-delete"]:not(:disabled){color:var(--red)}
+.weekly-review-settings{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)} .weekly-review-settings h3{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px} .weekly-review-settings select{padding:5px 9px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)} .weekly-review-settings p{margin-top:6px}
+.weekly-review-notice{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:12px 0;padding:9px 11px;border:1px solid var(--accent-line);border-radius:var(--r-sm);background:var(--accent-soft)} .weekly-review-foot{padding:8px 9px}
 .col-act{ text-align:right; width:44px; }
 .row-del{ width:28px; height:28px; border-radius:7px; display:inline-grid; place-items:center; color:var(--red); transition:background .12s; }
 .row-del:hover{ background:var(--red-soft); }
@@ -2038,7 +2048,7 @@ function setAppearanceAccent(accent){
   if(view==='settings')render();
 }
 function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
-var CURRENT_SCHEMA_VERSION=17;
+var CURRENT_SCHEMA_VERSION=18;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
   function(data){
@@ -2281,7 +2291,9 @@ var MIGRATIONS=[
       });
     });
     return data;
-  }
+  },
+  // v17 -> v18: keep existing area IDs when making them editable.
+  function(data){ data.logAreas=defaultLogAreas(); return data; }
 ];
 
 /* ---- The one per-person settings store (V31.5.1A) ----
@@ -2795,6 +2807,18 @@ function overdueCount(){ return DB.works.filter(nags).length; }
    no due date whose start date has passed is "No due date". A waiting task
    with no due date is Chase on its start date. Nothing finished, held, done
    or not a task counts. */
+function weeklyReviewDays(){ return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; }
+function weeklyReviewDay(){ var d=getPref('weeklyReviewDay',0);return Number.isInteger(d)&&d>=0&&d<=6?d:0; }
+function weeklyReviewActive(today){ return dateFromIso(today).getDay()===weeklyReviewDay()&&getPref('weeklyReviewFinished','')!==today; }
+function weeklyReviewRows(today){
+  var weekly=weeklyReviewActive(today), seen=getPref('weeklyReviewedTasks',{});
+  var reviewed=seen.day===today&&Array.isArray(seen.ids)?seen.ids:[];
+  return DB.lines.reduce(function(rows,l){
+    var a=attentionFor('line',l), review=weekly&&reviewed.indexOf(l.id)<0&&l.kind==='task'&&!l.done&&l.start===today&&!(a&&a.migration);
+    if(a||review)rows.push({kind:'line',line:l,date:a?a.date:(l.due||today),over:!!(a&&a.over),chase:!!(a&&a.chase),decide:!!(a&&a.decide),migration:review||!!(a&&a.migration),review:review});
+    return rows;
+  },[]);
+}
 function attentionFor(kind,rec){
   var today=isoIn(0), wk=isoIn(7), date='', chase=false, decide=false, migration=false;
   if(kind==='job'){
@@ -3033,7 +3057,7 @@ function viewDashboard(){
 var  items=[];
 
 w.forEach(function(x){ var a=attentionFor('job',x); if(a){ items.push({kind:'job',date:a.date,over:a.over,job:x}); } });
-DB.lines.forEach(function(l){ var a=attentionFor('line',l); if(a){ items.push({kind:'line',date:a.date,over:a.over,line:l,chase:a.chase,decide:a.decide,migration:a.migration}); } });
+items=items.concat(weeklyReviewRows(today));
 items.sort(function(a,b){ return  a.date<b.date?-1:(a.date>b.date?1:0); });
 
 var  overdue=items.filter(function(it){return  it.over;}).length;
@@ -3051,9 +3075,9 @@ var  overdue=items.filter(function(it){return  it.over;}).length;
       '</div>';
     }
     var t=it.line, lw=t.linkedWorkId?workById(t.linkedWorkId):null;
-    var lab=it.decide?'No due date':(it.chase?(it.over?'Chase now':'Chase'):(it.over?'Overdue':'Due soon'));
+    var lab=it.review?'Weekly review':it.decide?'No due date':(it.chase?(it.over?'Chase now':'Chase'):(it.over?'Overdue':'Due soon'));
     var meta=[lw?jobSite(lw):'',lw&&lw.wqRef,'Dot Log'].filter(Boolean).map(esc).join(' · ');
-    var actions=(it.over||it.decide)?'<div class="attn-actions">'+
+    var actions=(it.over||it.decide||it.review)?'<div class="attn-actions">'+
       '<button type="button" class="btn sm" data-attn-action="done" data-task-id="'+t.id+'">× Done</button>'+
       '<button type="button" class="btn sm" data-attn-action="next-week" data-task-id="'+t.id+'">&gt; Next week</button>'+
       '<button type="button" class="btn sm" data-attn-action="future-month" data-task-id="'+t.id+'">&lt; Future log</button>'+
@@ -3061,7 +3085,7 @@ var  overdue=items.filter(function(it){return  it.over;}).length;
       '<button type="button" class="btn sm" data-attn-action="strike" data-task-id="'+t.id+'">Strike</button>'+
     '</div>':'';
     return '<div class="attn-row task" data-attntask="'+t.id+'">'+
-      '<span class="attn-tag '+(it.decide?'decide':(it.chase?(it.over?'now':'chase'):(it.over?'over':'soon')))+'"><i data-lucide="'+(it.chase?'phone-call':'calendar')+'"></i>'+lab+'</span>'+
+      '<span class="attn-tag '+((it.review||it.decide)?'decide':(it.chase?(it.over?'now':'chase'):(it.over?'over':'soon')))+'"><i data-lucide="'+(it.chase?'phone-call':'calendar')+'"></i>'+lab+'</span>'+
       '<div class="attn-main"><div class="attn-ref">'+esc(t.text)+'</div><div class="attn-desc">'+meta+'</div></div>'+
       '<span class="attn-due" style="'+(it.over?'color:var(--red)':(it.decide?'color:var(--ink-3);font-weight:550':''))+'">'+(it.decide?'started '+fmtDate(it.date):fmtDate(it.date))+'</span>'+
       actions+
@@ -3072,7 +3096,7 @@ var  overdue=items.filter(function(it){return  it.over;}).length;
     attnHtml='<div class="attn'+(anyOver?' hot':'')+'">'+
       '<div class="attn-head"><i data-lucide="'+(anyOver?'alarm-clock':'clock')+'"></i><h3>Needs attention</h3><span class="ac">'+items.length+'</span></div>'+
     '<div class="attn-list">'+regularItems.map(attentionRow).join('')+
-    (migrationItems.length?'<div class="attn-group"><h4>Migration</h4>'+migrationItems.map(attentionRow).join('')+'</div>':'')+
+    (migrationItems.length?'<div class="attn-group" id="weeklyMigration"><h4>Migration</h4>'+migrationItems.map(attentionRow).join('')+(weeklyReviewActive(today)?'<div class="weekly-review-foot"><button type="button" class="btn sm" data-weekly-finish>Finish weekly review</button></div>':'')+'</div>':'')+
     '</div></div>';
   }
   var counts=orderedStatuses().map(function(s){
@@ -4387,7 +4411,7 @@ function addLine(f){
   var l={id:'l'+uid(),text:text,kind:kind,start:start,month:month,due:validIsoDate(f.due)?f.due:'',
     done:false,doneAt:null,moves:0,linkedWorkId:f.linkedWorkId||'',waitingOn:String(f.waitingOn||'').trim(),
     context:String(f.context||'').trim(),collectionId:col?col.id:'',mark:mark,
-    area:col?col.area:(f.area==='personal'?'personal':'work'),ownerId:LOCAL_USER.id,parentId:f.parentId||null,
+    area:col?col.area:(logArea(f.area)?f.area:defaultLogArea()),ownerId:LOCAL_USER.id,parentId:f.parentId||null,
     notes:String(f.notes||''),created:Date.now(),source:f.source||null};
   DB.lines.unshift(l); save(); updateNavCounts();
   return l;
@@ -4417,12 +4441,24 @@ function lineWarnings(l){
 }
 function lineVisible(l){ return wl.area==='all'||l.area===wl.area; }
 /* ---- sidebar: the logs, then each area's collections ---- */
+var LOG_AREA_COLORS=['pink','teal','amber','green','blue','violet'];
+function logAreaColor(a){ return LOG_AREA_COLORS.indexOf(a.color)>=0?a.color:(a.dot==='p'?'pink':'teal'); }
+function logAreaDot(a){return '<i class="wl-dot" data-log-color="'+logAreaColor(a)+'" data-log-dot="'+esc(a.id)+'" aria-hidden="true"></i>';}
+function defaultLogAreas(){ return [{id:'personal',name:'Personal',dot:'p'},{id:'work',name:'Work',dot:'w'}]; }
+function logAreas(){ return DB.logAreas||defaultLogAreas(); }
+function logArea(id){ return byId(logAreas(),id); }
+function logAreaName(id){ var a=logArea(id); return a?a.name:''; }
+function defaultLogArea(){ return logArea('work')?'work':logAreas()[0].id; }
+function logAreaOptions(selected){ return logAreas().map(function(a){return '<option value="'+a.id+'"'+(a.id===selected?' selected':'')+'>'+esc(a.name)+'</option>';}).join(''); }
 function renderSubnav(){
   var tb=$('#nav button[data-view="tasks"]'); if(!tb)return;
   var el=$('#subnavLog');
   if(!el){
     tb.insertAdjacentHTML('afterend','<div class="subnav" id="subnavLog"></div>'); el=$('#subnavLog');
     el.addEventListener('click',function(e){
+      var fold=e.target.closest('[data-log-fold]'); if(fold){ var key=fold.dataset.logFold, f=Object.assign({},getPref('logFold',{})); f[key]=!f[key]; setPref('logFold',f); renderSubnav(); var again=el.querySelector('[data-log-fold="'+key+'"]'); if(again)again.focus({preventScroll:true}); return; }
+      var create=e.target.closest('[data-wl-newcol]'); if(create){ openColDialog(null,create.dataset.wlNewcol,''); return; }
+      var col=e.target.closest('[data-wl-col]'); if(col){ wl.q=''; wl.view='col'; wl.colId=col.dataset.wlCol; render(); return; }
       var b=e.target.closest('[data-wl-view]'); if(!b)return;
       wl.q=''; wl.view=b.getAttribute('data-wl-view'); wl.logDate=null; if(wl.view==='month')wl.month=null; if(wl.view==='week')wl.week=0;
       if(view!=='tasks')go('tasks'); else render();
@@ -4430,22 +4466,63 @@ function renderSubnav(){
   }
   if(view!=='tasks'){ el.innerHTML=''; return; }
   var item=function(k,l,r){ return '<button type="button" data-wl-view="'+k+'" class="'+(wl.view===k?'cur':'')+'">'+esc(l)+(r?'<span class="sd">'+esc(r)+'</span>':'')+'</button>'; };
-  el.innerHTML=item('week','This week',fmtDayLong(isoIn(0)))+item('month','Monthly')+item('future','Future');
+  el.innerHTML=item('week','This week',fmtDayLong(isoIn(0)))+item('month','Monthly')+item('future','Future')+wlColNavHtml();
 }
-/* The collections live in their own narrow sidebar beside the log. */
+/* Keep the index in the existing sidebar, leaving the paper its full width. */
 function wlColNavHtml(){
-  var h='<nav class="wl-colnav" aria-label="Collections"><div class="cn-title">Collections</div>';
-  ['personal','work'].forEach(function(a){
-    if(wl.area!=='all'&&wl.area!==a)return;
-    h+='<div class="sn-area"><i class="wl-dot '+(a==='personal'?'p':'w')+'"></i>'+(a==='personal'?'Personal':'Work')+'</div>';
-    colsSorted().filter(function(c){return c.area===a&&!colParent(c);}).forEach(function(c){
-      var row=function(x,kid){ var n=colCount(x); return '<button type="button" data-wl-col="'+x.id+'" class="cn'+(kid?' kid':'')+(wl.view==='col'&&wl.colId===x.id?' cur':'')+'"><span>'+esc(x.name)+'</span>'+(n?'<span class="sc">'+n+'</span>':'')+'</button>'; };
-      h+=row(c,false);
-      colKids(c.id).forEach(function(k){ h+=row(k,true); });
+  var f=getPref('logFold',{}), h='<div class="log-index" aria-label="Collections">';
+  var toggle=function(key,name,count,dot){ return '<button type="button" class="log-fold" data-log-fold="'+key+'" aria-label="'+esc(name||'Nested collections')+'" aria-expanded="'+!f[key]+'">'+(f[key]?'▸ ':'▾ ')+(dot||'')+esc(name)+(f[key]&&count?' · '+count:'')+'</button>'; };
+  h+=toggle('collections','Collections',DB.collections.length);
+  if(!f.collections){
+    logAreas().forEach(function(a){
+      if(wl.area!=='all'&&wl.area!==a.id)return;
+      var list=colsSorted().filter(function(c){return c.area===a.id;});
+      h+=toggle('area:'+a.id,a.name,list.length,logAreaDot(a));
+      if(f['area:'+a.id])return;
+      list.filter(function(c){return !colParent(c);}).forEach(function(c){
+        var row=function(x,kid){return '<button type="button" data-wl-col="'+x.id+'" class="'+(kid?'log-child ':'')+(wl.view==='col'&&wl.colId===x.id?'cur':'')+'"><span title="'+esc(x.name)+'">'+esc(x.name)+'</span>'+(colCount(x)?'<small>'+colCount(x)+'</small>':'')+'</button>';};
+        var kids=colKids(c.id);
+        h+='<div class="log-parent">'+row(c,false)+(kids.length?toggle('parent:'+c.id,'',kids.length):'')+'</div>';
+        if(!f['parent:'+c.id])kids.forEach(function(k){h+=row(k,true);});
+      });
+      h+='<button type="button" data-wl-newcol="'+a.id+'">+ New collection</button>';
     });
-    h+='<button type="button" class="cn add" data-wl-newcol="'+a+'">+ New collection</button>';
-  });
-  return h+'</nav>';
+    h+='<button type="button" data-wl-view="manage">Manage areas</button>';
+  }
+  return h+'</div>';
+}
+function logAreaUsed(id){ return DB.lines.some(function(l){return l.area===id;})||DB.collections.some(function(c){return c.area===id;}); }
+function logOrderButtons(type,id,i,total){ return [-1,1].map(function(d){return '<button type="button" class="btn sm" data-log-manage="'+type+'-order" data-log-id="'+id+'" data-log-dir="'+d+'" aria-label="Move '+type+(d<0?' up':' down')+'"'+(i+d<0||i+d>=total?' disabled':'')+'>'+(d<0?'↑':'↓')+'</button>';}).join(''); }
+function viewLogManage(){
+  var areas=logAreas();
+  return '<div class="wl">'+wlTopHtml('<b>Manage areas</b>')+'<section class="wl-paper"><h2 class="wl-h2">Areas</h2><p class="wl-sub">Order here matches the sidebar. Only empty areas can be deleted.</p>'+areas.map(function(a,i){
+    return '<div class="log-manage-row log-area-head">'+logAreaDot(a)+'<input class="log-area-name" maxlength="40" data-log-area-name="'+a.id+'" aria-label="Area name" value="'+esc(a.name)+'"><select data-log-area-color="'+a.id+'" aria-label="Area color">'+LOG_AREA_COLORS.map(function(c){return '<option'+(c===logAreaColor(a)?' selected':'')+'>'+c+'</option>';}).join('')+'</select>'+logOrderButtons('area',a.id,i,areas.length)+'<button class="btn sm" data-log-manage="area-delete" data-log-id="'+a.id+'"'+(areas.length<2||logAreaUsed(a.id)?' disabled title="Only empty areas can be deleted"':'')+'>Delete</button></div>';
+  }).join('')+'<div class="log-manage-row"><button class="btn sm" data-log-manage="area-add">+ Add area</button></div>'+
+    '<section class="weekly-review-settings"><h3>Weekly migration</h3><label for="weeklyReviewDay">Review and migrate every</label> <select id="weeklyReviewDay">'+weeklyReviewDays().map(function(name,i){return '<option value="'+i+'"'+(i===weeklyReviewDay()?' selected':'')+'>'+name+'</option>';}).join('')+'</select><p class="wl-sub">Late tasks still appear on Overview every day.</p></section></section></div>';
+}
+function validLogAreaName(name,id){
+  if(!name){toast('Give it a name');return false;}
+  if(logAreas().some(function(x){return x.id!==id&&x.name.toLowerCase()===name.toLowerCase();})){toast('That area name already exists');return false;}
+  return true;
+}
+function updateLogAreaField(el){
+  var id=el.dataset.logAreaName||el.dataset.logAreaColor, a=logArea(id); if(!a)return;
+  if(el.dataset.logAreaName){var name=el.value.trim();if(!validLogAreaName(name,id)){el.value=a.name;return;} a.name=name;el.value=name; var label=$('#wlArea [data-wl-area="'+id+'"] span');if(label)label.textContent=name;}
+  else if(LOG_AREA_COLORS.indexOf(el.value)>=0){a.color=el.value; $$('[data-log-dot="'+id+'"]').forEach(function(dot){dot.dataset.logColor=a.color;});}
+  save(); renderSubnav();
+}
+function manageLog(action,id,dir){
+  var a=logArea(id), c=colById(id), list, i, j;
+  if(action==='area-delete'&&a&&logAreas().length>1&&!logAreaUsed(id))return confirmDel('Delete '+a.name+'?','This area is empty. No lines or collections will be deleted.',function(){if(logAreaUsed(id)||logAreas().length<2)return; DB.logAreas=logAreas().filter(function(x){return x.id!==id;}); if(wl.area===id)wl.area='all'; save(); render();},'Delete area');
+  if(action==='area-add')return openAdd('Add area','<div class="field"><label for="logAreaName">Name</label><input id="logAreaName" maxlength="40"></div>',function(){var name=$('#logAreaName').value.trim(); if(!validLogAreaName(name))return false; if(!DB.logAreas)DB.logAreas=defaultLogAreas(); var color=LOG_AREA_COLORS.find(function(c){return !logAreas().some(function(a){return logAreaColor(a)===c;});})||'teal'; DB.logAreas.push({id:'a'+uid(),name:name,color:color}); save();});
+  if(action==='area-order'&&a)list=logAreas().slice();
+  if(action==='collection-order'&&c)list=colsSorted().filter(function(x){return x.area===c.area&&(x.parentId||'')===(c.parentId||'');});
+  if(!list)return;
+  i=list.findIndex(function(x){return x.id===id;}); j=i+dir;
+  if(i<0||!list[j])return;
+  var tmp=list[i]; list[i]=list[j]; list[j]=tmp;
+  if(a)DB.logAreas=list; else list.forEach(function(x,k){x.order=k+1;});
+  save(); render();
 }
 /* ---- rows and days ---- */
 function jobChipText(w){
@@ -4472,7 +4549,7 @@ function lineRowHtml(l,o){
   if(par&&!o.nested)quiet+='<span class="wl-q">↳ '+esc(par.text.length>34?par.text.slice(0,32)+'…':par.text)+'</span>';
   var sub=(chips||quiet)?'<div class="wl-sub2">'+chips+quiet+'</div>':'';
   var right=(col&&!o.hideCol?'<button type="button" class="wl-thread" data-wl-col="'+col.id+'" title="Open '+esc(col.name)+'">#'+esc(col.tag)+'</button>':'')+
-    (wl.area==='all'&&l.area==='personal'&&!col?'<span class="wl-area"><i></i>Personal</span>':'')+(o.goto?'<button type="button" class="wl-goto" data-wl-goline="'+l.id+'">Go to</button>':'');
+    (wl.area==='all'&&logArea(l.area)&&l.area!==defaultLogArea()&&!col?'<span class="wl-area">'+logAreaDot(logArea(l.area))+esc(logAreaName(l.area))+'</span>':'')+(o.goto?'<button type="button" class="wl-goto" data-wl-goline="'+l.id+'">Go to</button>':'');
   var nest=(o.kids&&o.kids.length)?'<ul class="wl-kids">'+o.kids.map(function(k){return lineRowHtml(k,{nested:true,hideCol:true});}).join('')+'</ul>':'';
   return '<li class="wl-line" data-id="'+l.id+'" data-kind="'+l.kind+'" data-done="'+(l.done?'1':'')+'" data-struck="'+(l.struck?'1':'')+'">'+
     '<span class="wl-sig" title="'+(l.mark?MARK_NAME[l.mark]:'')+'">'+(l.mark?MARKS[l.mark]:'')+'</span>'+
@@ -4503,10 +4580,10 @@ function wlCaptureHtml(logDate,placeholder){
       '<label>Due date<input id="wlDue" type="date"></label></div></div>';
 }
 function wlTopHtml(left){
-  var seg=function(v,l,dot){ return '<button data-wl-area="'+v+'" class="'+(wl.area===v?'on':'')+'">'+(dot?'<i class="wl-dot '+dot+'"></i>':'')+l+'</button>'; };
+  var seg=function(v,l,dot){ return '<button data-wl-area="'+v+'" class="'+(wl.area===v?'on':'')+'">'+(dot||'')+'<span>'+l+'</span></button>'; };
   return '<div class="wl-top">'+(left||'')+'<span class="grow"></span>'+
     '<input id="wlSearch" class="wl-search" type="search" placeholder="Search (press /)" aria-label="Search the log" autocomplete="off" value="'+(wl.view==='search'?esc(wl.q):'')+'"><span class="grow"></span>'+
-    '<div class="wl-seg" id="wlArea">'+seg('all','All')+seg('personal','Personal','p')+seg('work','Work','w')+'</div></div>';
+    '<div class="wl-seg" id="wlArea">'+seg('all','All')+logAreas().map(function(a){return seg(a.id,esc(a.name),logAreaDot(a));}).join('')+'</div></div>';
 }
 function wlComingUpHtml(){
   var t=isoIn(0), end=addDaysIso(t,7);
@@ -4516,8 +4593,9 @@ function wlComingUpHtml(){
     (days.length?days.map(function(d){ var ls=up.filter(function(l){return l.start===d;}); var tops=ls.filter(function(l){return !(l.parentId&&ls.some(function(p){return p.id===l.parentId;}));});
       return '<section class="wl-day"><div class="wl-dayhead"><h3>'+esc(fmtDayLong(d))+'</h3></div><ul class="wl-list">'+tops.map(function(l){return lineRowHtml(l,{kids:ls.filter(function(k){return k.parentId===l.id;})});}).join('')+'</ul></section>'; }).join(''):'<p class="wl-none">Nothing else planned in the next 7 days.</p>');
 }
-function wlShell(top,main,side,after){ return '<div class="wl2">'+wlColNavHtml()+'<div class="wl">'+top+'<section class="wl-paper wl-spread"><div class="wl-leaf">'+main+'</div><div class="wl-leaf">'+side+'</div></section>'+(after||'')+'</div></div>'; }
+function wlShell(top,main,side,after){ return '<div><div class="wl">'+top+'<section class="wl-paper wl-spread"><div class="wl-leaf">'+main+'</div><div class="wl-leaf">'+side+'</div></section>'+(after||'')+'</div></div>'; }
 function viewTasks(){
+  if(wl.view==='manage')return viewLogManage();
   if(wl.view==='search')return viewSearch();
   if(wl.view==='month')return viewMonth();
   if(wl.view==='future')return viewFuture();
@@ -4530,6 +4608,10 @@ function viewTasks(){
   var main='<h2 class="wl-h2">Weekly log <span class="wl-wk">Week of '+esc(fmtDate(ws))+'</span></h2><p class="wl-sub">One log for everything. Switch between All, Personal and Work at the top.</p>';
   if(cur){
     var k=Math.round((dateFromIso(t)-dateFromIso(ws))/864e5), hist='';
+    if(weeklyReviewActive(t)){
+      var reviewCount=weeklyReviewRows(t).filter(function(it){return it.migration;}).length;
+      if(reviewCount)main+='<div class="weekly-review-notice"><span>'+weeklyReviewDays()[weeklyReviewDay()]+': migration is ready · '+reviewCount+' open task'+(reviewCount===1?'':'s')+'</span><button type="button" class="btn sm" data-weekly-open>Review →</button></div>';
+    }
     main+=lineDayHtml(t,true)+wlCaptureHtml(logDate);
     for(i=k-1;i>=0;i--)hist+=lineDayHtml(addDaysIso(ws,i));
     var openEarlier=DB.lines.filter(function(l){return l.kind==='task'&&!l.done&&l.start&&l.start>=ws&&l.start<t&&lineVisible(l);}).length;
@@ -4544,7 +4626,7 @@ function viewTasks(){
 /* ---- Search (just the log: lines, pages and collections, never the jobs) ---- */
 function viewSearch(){
   var raw=(wl.q||'').trim(), words=raw.toLowerCase().split(/\s+/).filter(Boolean);
-  var top=wlTopHtml('<span class="wl-weeklabel"><b>Search</b> · '+(wl.area==='all'?'All':wl.area==='personal'?'Personal':'Work')+'</span>');
+  var top=wlTopHtml('<span class="wl-weeklabel"><b>Search</b> · '+(wl.area==='all'?'All':esc(logAreaName(wl.area)))+'</span>');
   var hay=function(l){ var c=colById(l.collectionId); return (l.text+' '+(l.notes||'')+' '+(l.waitingOn||'')+' '+(l.context||'')+' '+(c?'#'+c.tag+' '+c.name:'')).toLowerCase(); };
   var hits=DB.lines.filter(function(l){return lineVisible(l)&&words.every(function(w){return hay(l).indexOf(w)>=0;});}).sort(function(a,b){var da=a.start||(a.month+'-00'),db=b.start||(b.month+'-00'); return da<db?1:(da>db?-1:(b.created||0)-(a.created||0));});
   var cs=colsSorted().filter(function(c){return (wl.area==='all'||c.area===wl.area)&&words.every(function(w){return ('#'+c.tag+' '+c.name).toLowerCase().indexOf(w)>=0;});});
@@ -4552,7 +4634,7 @@ function viewSearch(){
   var body='<h2 class="wl-h2">Search</h2><p class="wl-sub">'+hits.length+' line'+(hits.length===1?'':'s')+' matching “'+esc(raw)+'”, newest first.'+(hits.length>150?' Showing the first 150.':'')+' Esc clears it.</p>'+
     (cs.length?'<div class="wl-lab">Collections</div><div class="wl-chips">'+cs.map(function(c){return '<button type="button" class="wl-cchip" data-wl-col="'+c.id+'">#'+esc(c.tag)+' · '+esc(c.name)+'</button>';}).join('')+'</div>':'')+
     '<div class="wl-lab">Lines</div>'+(shown.length?'<ul class="wl-list">'+shown.map(function(l){return lineRowHtml(l,{showDay:true,goto:true});}).join('')+'</ul>':'<p class="wl-none">Nothing found.</p>');
-  return '<div class="wl2">'+wlColNavHtml()+'<div class="wl">'+top+'<section class="wl-paper">'+body+'</section></div></div>';
+  return '<div><div class="wl">'+top+'<section class="wl-paper">'+body+'</section></div></div>';
 }
 function wlGoLine(id){
   var l=lineById(id); if(!l)return;
@@ -4604,19 +4686,20 @@ function viewCollection(){
   var c=colById(wl.colId), t=isoIn(0), par=colParent(c), kids=colKids(c.id), ids=colFamily(c);
   var thread=DB.lines.filter(function(l){return ids.indexOf(l.collectionId)>=0&&lineVisible(l);}).sort(function(a,b){
     var da=a.start||(a.month+'-00'), db=b.start||(b.month+'-00'); return da<db?1:(da>db?-1:(b.created||0)-(a.created||0)); });
-  var top=wlTopHtml('<span class="wl-weeklabel"><b>Collection</b> · '+esc(c.area==='personal'?'Personal':'Work')+' · '+esc(c.name)+'</span><span class="wl-tagr">#'+esc(c.tag)+'</span>');
+  var top=wlTopHtml('<span class="wl-weeklabel"><b>Collection</b> · '+esc(logAreaName(c.area))+' · '+esc(c.name)+'</span><span class="wl-tagr">#'+esc(c.tag)+'</span>');
   var ty=wl.colType||'task';
   var tog=function(v,g,l){ return '<button type="button" class="wl-cb'+(ty===v?' on':'')+'" data-wl-coltype="'+v+'">'+g+' '+l+'</button>'; };
+  var peers=colsSorted().filter(function(x){return x.area===c.area&&(x.parentId||'')===(c.parentId||'');});
   var left=(par?'<button type="button" class="wl-up" data-wl-col="'+par.id+'">&uarr; Inside '+esc(par.name)+'</button>':'')+
-    '<div class="wl-colhead"><h2 class="wl-h2">'+esc(c.name)+'</h2><span><button class="btn sm" data-wl-editcol="'+c.id+'">Edit</button> <button class="btn sm danger" data-wl-delcol="'+c.id+'">Delete</button></span></div>'+
-    '<p class="wl-sub">'+esc(c.area==='personal'?'Personal':'Work')+' · tag <code>#'+esc(c.tag)+'</code></p>'+
+    '<div class="wl-colhead"><h2 class="wl-h2">'+esc(c.name)+'</h2><span>'+(peers.length>1?logOrderButtons('collection',c.id,peers.indexOf(c),peers.length)+' ':'')+'<button class="btn sm" data-wl-editcol="'+c.id+'">Edit</button> <button class="btn sm danger" data-wl-delcol="'+c.id+'">Delete</button></span></div>'+
+    '<p class="wl-sub">'+esc(logAreaName(c.area))+' · tag <code>#'+esc(c.tag)+'</code></p>'+
     '<p class="wl-sub">Lines tagged with this collection in the log appear here. Add <code>#'+esc(c.tag)+'</code> to a line.</p>'+
     (par?'':'<div class="wl-lab">Inside this collection</div><div class="wl-chips">'+kids.map(function(k){ return '<button type="button" class="wl-cchip" data-wl-col="'+k.id+'">#'+esc(k.tag)+' · '+esc(k.name)+'</button>'; }).join('')+'<button type="button" class="wl-cchip" data-wl-newcol="'+c.area+'" data-parent="'+c.id+'">+ New collection inside</button></div>');
   var right='<h2 class="wl-h2">Thread</h2><p class="wl-sub">Every line tagged #'+esc(c.tag)+(kids.length?' or a collection inside it':'')+', newest first. <span class="wl-pill">auto</span></p>'+
     '<div class="wl-addas">Add as '+tog('task','•','Task')+tog('note','–','Note')+tog('event','○','Event')+'</div>'+
     '<div class="wl-slim"><input data-wl-colin="'+c.id+'" maxlength="540" placeholder="+ Add '+(ty==='event'?'an event':'a '+ty)+', then Enter" aria-label="Add a line to '+esc(c.name)+'"><input type="date" id="wlColDate" value="'+(wl.colDate||t)+'" aria-label="Day it goes on"><button class="btn sm" data-wl-coladd="'+c.id+'">Add</button></div>'+
     (thread.length?'<ul class="wl-list">'+thread.map(function(l){return lineRowHtml(l,{showDay:true,hideCol:l.collectionId===c.id});}).join('')+'</ul>':'<p class="wl-none">Nothing tagged yet.</p>');
-  return '<div class="wl2">'+wlColNavHtml()+'<div class="wl">'+top+'<section class="wl-paper wl-spread"><div class="wl-leaf">'+left+'</div><div class="wl-leaf">'+right+'</div></section></div></div>';
+  return '<div><div class="wl">'+top+'<section class="wl-paper wl-spread"><div class="wl-leaf">'+left+'</div><div class="wl-leaf">'+right+'</div></section></div></div>';
 }
 function wlColAdd(){
   var c=colById(wl.colId), inp=$('[data-wl-colin]'); if(!c||!inp)return;
@@ -4632,10 +4715,10 @@ function wlColAdd(){
 /* ---- collection dialogs ---- */
 function openColDialog(c,area,parentId){
   var editing=!!c, kids=editing?colKids(c.id).length:0;
-  var parentOpts='<option value="">Nothing (top level)</option>'+colsSorted().filter(function(x){return !colParent(x)&&(!editing||x.id!==c.id);}).map(function(x){ return '<option value="'+x.id+'"'+(x.id===(editing?(colParent(c)?c.parentId:''):parentId)?' selected':'')+'>'+esc(x.name)+' · '+(x.area==='personal'?'Personal':'Work')+'</option>'; }).join('');
+  var parentOpts='<option value="">Nothing (top level)</option>'+colsSorted().filter(function(x){return !colParent(x)&&(!editing||x.id!==c.id);}).map(function(x){ return '<option value="'+x.id+'"'+(x.id===(editing?(colParent(c)?c.parentId:''):parentId)?' selected':'')+'>'+esc(x.name)+' · '+esc(logAreaName(x.area))+'</option>'; }).join('');
   var body='<div class="field"><label>Name</label><input id="cn" maxlength="60" placeholder="e.g. Books to read" value="'+(editing?esc(c.name):'')+'"></div>'+
     '<div class="field"><label>Tag</label><p class="st-note" style="margin:0 0 6px">Type this after a line to file it here</p><input id="ct" maxlength="30" placeholder="books" value="'+(editing?esc(c.tag):'')+'"></div>'+
-    (editing?'':'<div class="field"><label>Area</label><select id="ca"><option value="work"'+(area!=='personal'?' selected':'')+'>Work</option><option value="personal"'+(area==='personal'?' selected':'')+'>Personal</option></select></div>')+
+    '<div class="field"><label>Area</label><select id="ca">'+logAreaOptions(editing?c.area:(area||defaultLogArea()))+'</select></div>'+
     (kids?'<p class="st-note">It has collections inside it, so it stays at the top level.</p>':'<div class="field"><label>Inside</label><p class="st-note" style="margin:0 0 6px">Optional, one level only. Picks up that collection\'s area</p><select id="cp">'+parentOpts+'</select></div>');
   openAdd(editing?'Edit collection':'New collection',body,function(){
     var name=($('#cn').value||'').trim(); if(!name){ toast('Give it a name'); return false; }
@@ -4643,10 +4726,11 @@ function openColDialog(c,area,parentId){
     var tag=uniqueTag(slugTag(($('#ct').value||'').trim()||name),editing?c.id:null);
     if(editing){
       c.name=name.slice(0,60); c.tag=tag; c.parentId=par?par.id:null;
-      if(par&&par.area!==c.area){ c.area=par.area; DB.lines.forEach(function(l){ if(l.collectionId===c.id)l.area=par.area; }); }
+      var dest=par?par.area:$('#ca').value, family=[c.id].concat(colKids(c.id).map(function(k){return k.id;}));
+      if(dest!==c.area){ c.area=dest; family.forEach(function(id){colById(id).area=dest;}); DB.lines.forEach(function(l){if(family.indexOf(l.collectionId)>=0)l.area=dest;}); if(wl.area!=='all'&&wl.view==='col')wl.area=dest; }
       save(); toast('Saved'); return;
     }
-    var ar=par?par.area:($('#ca').value==='personal'?'personal':'work');
+    var ar=par?par.area:$('#ca').value;
     var nc={id:'c'+uid(),name:name.slice(0,60),tag:tag,area:ar,parentId:par?par.id:null,order:Date.now(),created:Date.now()};
     DB.collections.push(nc); save();
     wl.view='col'; wl.colId=nc.id; wl.area=wl.area==='all'?'all':ar;
@@ -4665,7 +4749,7 @@ function deleteCollection(id){
     k.forEach(function(l){ l.collectionId=''; });
     kids.forEach(function(x){ x.parentId=null; });
     DB.collections=DB.collections.filter(function(x){return x.id!==c.id;});
-    wl.view='week'; wl.colId=null; save(); render(); toast('Collection deleted');
+    if(wl.view!=='manage')wl.view='week'; wl.colId=null; save(); render(); toast('Collection deleted');
   },'Delete collection');
 }
 /* ---- logging ---- */
@@ -4682,7 +4766,7 @@ function wlLog(){
   if(!p.text){ toast('Write a short line first'); return; }
   var dt=($('#wlDate')&&$('#wlDate').value)||isoIn(0);
   var col=p.collection||((wl.view==='col')?colById(wl.colId):null);
-  var l=addLine({text:p.text,kind:p.kind,mark:p.mark,start:dt,due:($('#wlDue')&&$('#wlDue').value)||'',linkedWorkId:($('#wlJob')&&$('#wlJob').value)||'',waitingOn:($('#wlWait')&&$('#wlWait').value)||'',context:p.context,collectionId:col?col.id:'',area:wl.area==='personal'?'personal':'work'});
+  var l=addLine({text:p.text,kind:p.kind,mark:p.mark,start:dt,due:($('#wlDue')&&$('#wlDue').value)||'',linkedWorkId:($('#wlJob')&&$('#wlJob').value)||'',waitingOn:($('#wlWait')&&$('#wlWait').value)||'',context:p.context,collectionId:col?col.id:'',area:wl.area==='all'?defaultLogArea():wl.area});
   if(!l)return;
   wl.logDate=l.start; wl.mark=null; if(l.start<isoIn(0)&&weekStartIso(l.start)===weekStartIso(isoIn(0)))wl.history=true;
   if(wl.view==='week')wl.week=Math.round((dateFromIso(weekStartIso(l.start))-dateFromIso(weekStartIso(isoIn(0))))/(7*864e5));
@@ -4694,7 +4778,7 @@ function wlLog(){
 function wlAddToMonth(inp,m){
   var p=parseLineText(inp.value,'task');
   if(!p.text){ toast('Write a short line first'); return; }
-  var l=addLine({text:p.text,kind:p.kind,mark:p.mark,month:m,context:p.context,collectionId:p.collection?p.collection.id:'',area:wl.area==='personal'?'personal':'work'});
+  var l=addLine({text:p.text,kind:p.kind,mark:p.mark,month:m,context:p.context,collectionId:p.collection?p.collection.id:'',area:wl.area==='all'?defaultLogArea():wl.area});
   if(!l)return;
   var sel=inp.hasAttribute('data-wl-monthadd')?'[data-wl-monthadd="'+m+'"]':'[data-wl-futadd="'+m+'"]';
   render();
@@ -4740,7 +4824,7 @@ function lineEditorHtml(l){
     if(l.start){ var base=l.start<t?t:l.start; h+=it('move','n','→','Next day · '+esc(fmtDayLong(addDaysIso(base,1))))+it('move','w','⇒','A week later · '+esc(fmtDayLong(addDaysIso(base,7)))); }
     else h+=it('move','t','→','Put on today · '+esc(fmtDayLong(t)));
     h+='<div class="pm-i pm-day"><b>→</b>'+(l.start?'Move to a day…':'Put on a day…')+'<input type="date" id="lnMoveDay" aria-label="Pick a day"></div>';
-    if(col)h+='<p class="pj-hint">Filed in #'+esc(col.tag)+', so it stays in '+(col.area==='personal'?'Personal':'Work')+'. Take it out of the collection to move it.</p>';
+    if(col)h+='<p class="pj-hint">Filed in #'+esc(col.tag)+', so it stays in '+esc(logAreaName(col.area))+'. Take it out of the collection to move it.</p>';
     h+='</div>';
   }
   h+='<div class="pm-g">'+['task','event','note'].map(function(k){ return it('kind',k,k==='task'?'•':k==='event'?'○':'–',LINE_KINDS[k],l.kind===k); }).join('')+'</div>';
@@ -4755,7 +4839,7 @@ function lineEditorHtml(l){
     it('attach','','📎','Attach a file…')+'<input type="file" id="lnFile" multiple hidden></div>';
   h+='<div class="pm-g"><div class="pm-lab">Details</div>'+
     '<div class="grid-2"><div class="field"><label>Start date</label><input id="lnStart" type="date" value="'+esc(l.start||'')+'"></div><div class="field"><label>Month (if no day)</label><input id="lnMonth" type="month" value="'+esc(l.month||'')+'"></div></div>'+
-    '<div class="grid-2"><div class="field"><label>Due date (optional)</label><input id="lnDue" type="date" value="'+esc(l.due||'')+'"></div><div class="field"><label>Area</label><select id="lnArea"'+(col?' disabled':'')+'><option value="work"'+(l.area==='work'?' selected':'')+'>Work</option><option value="personal"'+(l.area==='personal'?' selected':'')+'>Personal</option></select></div></div>'+
+    '<div class="grid-2"><div class="field"><label>Due date (optional)</label><input id="lnDue" type="date" value="'+esc(l.due||'')+'"></div><div class="field"><label>Area</label><select id="lnArea"'+(col?' disabled':'')+'>'+logAreaOptions(l.area)+'</select></div></div>'+
     '<div id="lnWarn"></div>'+
     '<div class="field"><label>Linked job</label><select id="lnJob"><option value="">None</option>'+DB.works.map(function(w){return '<option value="'+w.id+'" '+(l.linkedWorkId===w.id?'selected':'')+'>'+esc(workLabel(w))+'</option>';}).join('')+'</select></div>'+
     '<div class="field"><label>Waiting on (optional)</label><input id="lnWait" value="'+esc(l.waitingOn||'')+'" placeholder="Who owes you? The start date is the day to chase."></div>'+
@@ -4784,6 +4868,8 @@ function sameDayNextMonth(base){
 }
 function moveDue(l,due){
   if(!l||!validIsoDate(due))return;
+  var today=isoIn(0);
+  if(weeklyReviewActive(today)&&l.start===today){var review=getPref('weeklyReviewedTasks',{});var ids=review.day===today&&Array.isArray(review.ids)?review.ids.slice():[];if(ids.indexOf(l.id)<0)ids.push(l.id);prefs().weeklyReviewedTasks={day:today,ids:ids};}
   var t=isoIn(0), from=l.due?'due '+fmtDate(l.due):'no due date', to='due '+fmtDate(due);
   l.due=due; l.moves=(l.moves||0)+1;
   if(l.start){ if(l.start<t||l.start>due){ l.start=due; l.month=''; } }
@@ -4876,7 +4962,7 @@ function lineCommit(){
   var text=($('#lnText').value||'').replace(/\s+/g,' ').trim();
   if(text)l.text=text.slice(0,500);
   var col=colById($('#lnCol').value), had=l.collectionId; l.collectionId=col?col.id:'';
-  if(col){ l.area=col.area; $('#lnArea').value=col.area; $('#lnArea').disabled=true; } else { $('#lnArea').disabled=false; l.area=$('#lnArea').value==='personal'?'personal':'work'; }
+  if(col){ l.area=col.area; $('#lnArea').value=col.area; $('#lnArea').disabled=true; } else { $('#lnArea').disabled=false; l.area=$('#lnArea').value||defaultLogArea(); }
   var sd=$('#lnStart').value, mo=$('#lnMonth').value;
   if(validIsoDate(sd)){ l.start=sd; l.month=''; }
   else { l.start=''; l.month=validMonthIso(mo)?mo:isoIn(0).slice(0,7); $('#lnMonth').value=l.month; }
@@ -4896,6 +4982,7 @@ function bindView(){
   c.onclick=null; c.onchange=null; c.oninput=null; c.onkeydown=null;
   if(view==='dashboard'){
     c.onclick=function(e){
+      if(e.target.closest('[data-weekly-finish]')){setPref('weeklyReviewFinished',isoIn(0));render();return;}
       var pickBox=e.target.closest('[data-attn-date]');
       if(pickBox){ if(pickBox.showPicker){ try{ pickBox.showPicker(); }catch(x){} } return; }
       var action=e.target.closest('[data-attn-action]');
@@ -4983,6 +5070,8 @@ if(sortButton){
     c.onchange=function(e){ if(e.target.id==='fStatus'){ fStatus=e.target.value; render(); } else if(e.target.id==='fClient'){ fClient=e.target.value; render(); } else if(e.target.id==='fProject'){ setProjectFilter(e.target.value); } };
   } else if(view==='tasks'){
     c.onclick=function(e){
+      if(e.target.closest('[data-weekly-open]')){go('dashboard');var target=$('#weeklyMigration');if(target)target.scrollIntoView({block:'nearest'});return;}
+      var mgr=e.target.closest('[data-log-manage]'); if(mgr){manageLog(mgr.dataset.logManage,mgr.dataset.logId,Number(mgr.dataset.logDir)); return;}
       if(e.target.closest('[data-wl-history]')){ wl.history=!wl.history; render(); return; }
       var gl=e.target.closest('[data-wl-goline]'); if(gl){ e.stopPropagation(); wlGoLine(gl.getAttribute('data-wl-goline')); return; }
       var wk=e.target.closest('[data-wl-week]'); if(wk){ var v=+wk.getAttribute('data-wl-week'); wl.week=v===0?0:wl.week+v; wl.logDate=null; render(); return; }
@@ -5008,7 +5097,7 @@ if(sortButton){
       if(e.target.closest('[data-wl="toggle"]')){ wlToggle(id); return; }
       lineOpenEditor(id);
     };
-    c.onchange=function(e){ if(e.target.id==='wlDate'){ wl.logDate=e.target.value; } };
+    c.onchange=function(e){ if(e.target.id==='wlDate'){ wl.logDate=e.target.value; } else if(e.target.id==='weeklyReviewDay'){setPref('weeklyReviewDay',Number(e.target.value));} else if(e.target.matches('[data-log-area-name],[data-log-area-color]'))updateLogAreaField(e.target); };
     c.oninput=function(e){
       if(e.target.id!=='wlSearch')return;
       var v=e.target.value, pos=e.target.selectionStart; wl.q=v;
@@ -5018,7 +5107,8 @@ if(sortButton){
     c.onkeydown=function(e){
       if(e.key==='Escape'&&e.target.id==='wlSearch'){ wl.q=''; if(wl.view==='search')wl.view=wl.prev||'week'; render(); return; }
       if(e.key!=='Enter')return;
-      if(e.target.id==='wlInput'){ e.preventDefault(); wlLog(); }
+      if(e.target.matches('[data-log-area-name]')){ e.preventDefault(); e.target.blur(); }
+      else if(e.target.id==='wlInput'){ e.preventDefault(); wlLog(); }
       else if(e.target.hasAttribute('data-wl-colin')){ e.preventDefault(); wlColAdd(); }
       else if(e.target.hasAttribute('data-wl-monthadd')){ e.preventDefault(); wlAddToMonth(e.target,e.target.getAttribute('data-wl-monthadd')); }
       else if(e.target.hasAttribute('data-wl-futadd')){ e.preventDefault(); wlAddToMonth(e.target,e.target.getAttribute('data-wl-futadd')); }
