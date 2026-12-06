@@ -544,6 +544,29 @@ td.edit:hover{ box-shadow:inset 0 0 0 1px var(--line); border-radius:5px; }
 .wqlink i{ width:13px; height:13px; opacity:.6; }
 .wqlink:hover{ text-decoration:underline; }
 .wqlink:hover i{ opacity:1; }
+/* ---- Pins (V31.6.2). The Jobbin pushpin shape. The colour is the job number colour, so it follows the theme. ---- */
+.pin-ico{ width:17px; height:17px; display:block; flex:none; }
+.pin-ico .pn{ fill:none; stroke:currentColor; stroke-width:5; stroke-linejoin:round; }
+.pin-btn{ display:inline-grid; place-items:center; width:26px; height:26px; padding:0; border:0; border-radius:7px; background:none; color:var(--accent); cursor:pointer; }
+.pin-btn:hover{ background:var(--surface-2); }
+.pin-btn .pin-ico{ opacity:0; }
+tbody tr:hover .pin-btn .pin-ico, .pin-btn:focus-visible .pin-ico{ opacity:.45; }
+.pin-btn.on .pin-ico{ opacity:1; }
+.pin-btn.on .pn{ fill:currentColor; }
+.pin-btn.head .pin-ico{ opacity:.5; }
+.pin-btn.head.on .pin-ico{ opacity:1; }
+@media (hover:none){ .pin-btn .pin-ico{ opacity:.35; } .pin-btn.on .pin-ico{ opacity:1; } }
+th.col-pin, td.col-pin{ width:30px; padding-left:2px; padding-right:0; }
+.btn.on{ border-color:var(--accent); background:var(--accent-soft); color:var(--accent-deep); }
+.btn .pin-ico{ width:15px; height:15px; }
+.pin-n{ font-size:0.72rem; background:var(--surface-2); border-radius:20px; padding:0 7px; color:var(--ink-2); }
+.btn.on .pin-n{ background:var(--surface); color:var(--accent-deep); }
+.pin-strip, .pin-bar{ display:flex; align-items:center; gap:10px; margin:0 0 12px; font-size:0.82rem; color:var(--ink-3); flex-wrap:wrap; }
+.pin-strip b{ color:var(--accent); font-weight:650; }
+.pin-link{ background:none; border:0; padding:0; color:var(--accent); font:inherit; text-decoration:underline; cursor:pointer; }
+.pin-empty{ border:1px dashed var(--line); border-radius:var(--r-md); padding:28px; text-align:center; color:var(--ink-3); font-size:0.9rem; }
+.cmdk-ic .pin-ico{ width:14px; height:14px; opacity:1; color:var(--accent); }
+.cmdk-ic .pin-ico .pn{ fill:currentColor; }
 .val{ font-variant-numeric:tabular-nums; font-weight:600; }
 .pill{ display:inline-flex; align-items:center; padding:3px 10px; border-radius:20px; font-size:0.76rem; font-weight:650; cursor:pointer; white-space:nowrap; }
 .comment-btn{ position:relative; display:inline-flex; align-items:center; gap:5px; padding:5px 9px; border-radius:7px; color:var(--ink-2); border:1px solid var(--line); background:var(--surface); transition:background .12s; }
@@ -2420,6 +2443,39 @@ function prefs(){
 }
 function getPref(key,fallback){ var p=prefs(); return (key in p)?p[key]:fallback; }
 function setPref(key,value){ prefs()[key]=value; save(); return value; }
+/* ---- Pins (V31.6.2). A pin is a record kept in the one per-person store, never on the job.
+   type: job now, person later. role: primary (owner) or support (helper); only primary is used for now.
+   It lives under the placeholder local user, so real logins become a mapping, not a rewrite. ---- */
+var PIN_SVG='<svg class="pin-ico" viewBox="0 0 64 64" aria-hidden="true"><path class="pn" d="M32 27.5 L34.4 29.2 L32.9 55 L32 60 L31.1 55 L29.6 29.2 Z"/><circle class="pn" cx="32" cy="18" r="12.5"/></svg>';
+function pinList(){ var l=getPref('pins',null); l=Array.isArray(l)?l:[]; return l.filter(function(x){ return x&&x.type==='job'&&workById(x.id); }); }
+function pinnedSet(){ var o={}; pinList().forEach(function(x){ o[x.id]=true; }); return o; }
+function isPinned(id){ return !!pinnedSet()[id]; }
+function setPinned(id,on){
+  var l=pinList().filter(function(x){ return x.id!==id; });
+  if(on) l.push({type:'job',id:id,role:'primary',at:Date.now()});
+  setPref('pins',l);
+}
+var dashPinned=false;
+function pinBtnHtml(id,head){
+  var on=isPinned(id);
+  return '<button type="button" class="pin-btn'+(head?' head':'')+(on?' on':'')+'" '+(head?'data-pinp="'+id+'"':'data-pin')+' aria-pressed="'+(on?'true':'false')+'" title="'+(on?'Unpin this job':'Pin this job')+'" aria-label="'+(on?'Unpin this job':'Pin this job')+'">'+PIN_SVG+'</button>';
+}
+function pinCountHtml(){ return '<span class="pin-n" data-pincount>'+pinList().length+'</span>'; }
+function syncPinUi(){
+  var set=pinnedSet();
+  $$('[data-pin]').forEach(function(b){ var id=rowIdOf(b), on=!!set[id]; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); b.title=on?'Unpin this job':'Pin this job'; b.setAttribute('aria-label',b.title); });
+  $$('[data-pinp]').forEach(function(b){ var on=!!set[b.getAttribute('data-pinp')]; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); b.title=on?'Unpin this job':'Pin this job'; b.setAttribute('aria-label',b.title); });
+  $$('[data-pincount]').forEach(function(n){ n.textContent=pinList().length; });
+}
+function togglePin(id){
+  setPinned(id,!isPinned(id));
+  if(boardFilters.pinnedOnly||dashPinned) render(); else syncPinUi();
+}
+function askPinOnComplete(id){
+  var r=workById(id); if(!r||!isPinned(id))return;
+  confirmDel((r.wqRef||'This job')+' is finished','It is on your pinned list. Keep the pin, or remove it now it is done?',function(){ setPinned(id,false); render(); toast('Pin removed'); },'Remove pin');
+  var ok=$('#confOk'), cx=$('#confCancel'); if(ok)ok.classList.remove('danger'); if(cx)cx.textContent='Keep pin';
+}
 window.jbPrefs={ user:currentUser, get:getPref, set:setPref };
 
 function runMigrations(data){
@@ -2898,7 +2954,7 @@ function closePanel(){
 window.jbPanel={ open:openPanel, close:closePanel, current:panelCurrent };
 var _confCb=null;
 function confirmDel(title,msg,cb,primaryLabel){ var a=$('#confTitle'),b=$('#confMsg'),ok=$('#confOk'); if(a)a.textContent=title; if(b)b.textContent=msg; if(ok)ok.textContent=primaryLabel||'Delete'; _confCb=cb; $('#confScrim').classList.add('show'); $('#confirmCard').classList.add('show'); }
-function closeConfirm(){ $('#confScrim').classList.remove('show'); $('#confirmCard').classList.remove('show'); _confCb=null; }
+function closeConfirm(){ $('#confScrim').classList.remove('show'); $('#confirmCard').classList.remove('show'); _confCb=null; var ok=$('#confOk'), cx=$('#confCancel'); if(ok)ok.classList.add('danger'); if(cx)cx.textContent='Cancel'; }
 function refreshOverviewRow(id){
   if(view!=='overview')return;
   var tr=$('#content tr[data-id="'+id+'"]'); if(!tr)return;
@@ -2977,7 +3033,8 @@ var boardFilters={
   sortField:'',
   sortDirection:'',
   values:{},
-  hideCompleted:false
+  hideCompleted:false,
+  pinnedOnly:false
 };
 
 var BOARD_FIELD_TYPES={
@@ -3160,7 +3217,7 @@ function renderJobProject(r,isNew){
   };
 }
 function viewDashboard(){
-  var w=DB.works;
+  var allW=DB.works, pinSetD=pinnedSet(), w=dashPinned?allW.filter(function(x){ return pinSetD[x.id]; }):allW;
   var open=w.filter(function(x){return !statusIsFinished(x);});
   var totalVal=w.reduce(function(a,x){return a+(+x.value||0);},0);
   var openVal=open.reduce(function(a,x){return a+(+x.value||0);},0);
@@ -3170,7 +3227,7 @@ function viewDashboard(){
 var  items=[];
 
 w.forEach(function(x){ var a=attentionFor('job',x); if(a){ items.push({kind:'job',date:a.date,over:a.over,job:x}); } });
-items=items.concat(weeklyReviewRows(today));
+items=items.concat(weeklyReviewRows(today).filter(function(it){ return !dashPinned||(it.line&&it.line.linkedWorkId&&pinSetD[it.line.linkedWorkId]); }));
 items.sort(function(a,b){ return  a.date<b.date?-1:(a.date>b.date?1:0); });
 
 var  overdue=items.filter(function(it){return  it.over;}).length;
@@ -3229,7 +3286,7 @@ var  overdue=items.filter(function(it){return  it.over;}).length;
     if(!rows.length)return '<div style="padding:18px 0;color:var(--ink-3);font-size:12.5px">No data yet</div>';
     return rows.map(function(r,i){return '<div class="rank'+(i===0?' top1':'')+'"><span class="pos">'+(i+1)+'</span><div class="info"><div class="rn">'+esc(r[0])+'</div><div class="rb"><span style="width:'+(r[1]/max*100)+'%"></span></div></div><span class="rv">'+fmt(r[1])+'</span></div>';}).join('');
   }
-  return attnHtml+'<div class="stat-row">'+
+  return '<div class="pin-bar"><button type="button" class="btn'+(dashPinned?' on':'')+'" id="toggleDashPinned" aria-pressed="'+(dashPinned?'true':'false')+'" title="Show numbers for the jobs you have pinned">'+PIN_SVG+'Pinned '+pinCountHtml()+'</button>'+(dashPinned?'<span>Showing <b style="color:var(--accent)">'+w.length+'</b> of '+allW.length+' jobs.</span><button type="button" class="pin-link" id="dashPinAll">Show all</button>':'')+'</div>'+attnHtml+'<div class="stat-row">'+
     '<div class="stat"><div class="k"><i data-lucide="files"></i>Total works</div><div class="v">'+w.length+'</div><div class="d">'+open.length+' live</div></div>'+
     '<div class="stat"><div class="k"><i data-lucide="banknote"></i>Pipeline value</div><div class="v">'+money(openVal)+'</div><div class="d">'+money(totalVal)+' all-time</div></div>'+
     '<div class="stat"><div class="k"><i data-lucide="alarm-clock"></i>Overdue</div><div class="v" style="'+(overdue?'color:var(--red)':'')+'">'+overdue+'</div><div class="d">need attention</div></div>'+
@@ -3252,6 +3309,8 @@ function filteredRows(){
     return Object.assign({},w,{client:jobClient(w),site:jobSite(w),supplier:jobSupplier(w),status:statusLabel(w),project:projectCodeOf(w),projectName:(projectOf(w)||{}).name||''});
   });
   var searchText=q.trim().toLowerCase();
+
+  if(boardFilters.pinnedOnly){ var pinSet=pinnedSet(); rows=rows.filter(function(row){ return pinSet[row.id]; }); }
 
   if(boardFilters.hideCompleted && !searchText){
     rows=rows.filter(function(row){
@@ -3360,6 +3419,7 @@ function hasBoardState(){
     boardFilters.sortField ||
     Object.keys(boardFilters.values).length ||
     boardFilters.hideCompleted ||
+    boardFilters.pinnedOnly ||
     q.trim()
   );
 }
@@ -3369,6 +3429,7 @@ function clearBoardState(){
   boardFilters.sortDirection='';
   boardFilters.values={};
   boardFilters.hideCompleted=false;
+  boardFilters.pinnedOnly=false;
   fStatus='';
   fClient='';
   q='';
@@ -3677,6 +3738,7 @@ function viewOverview(){
       '<input id="q" placeholder="Search works…" value="'+esc(q)+'">'+
     '</div>'+
 
+    '<button class="btn'+(boardFilters.pinnedOnly?' on':'')+'" id="togglePinned" aria-pressed="'+(boardFilters.pinnedOnly?'true':'false')+'" title="Show only the jobs you have pinned">'+PIN_SVG+'Pinned '+pinCountHtml()+'</button>'+
     '<button class="btn" id="toggleCompleted" title="'+
       (boardFilters.hideCompleted?'Show completed jobs':'Hide completed jobs')+
     '">'+
@@ -3708,6 +3770,8 @@ function viewOverview(){
 
   projectStripHtml()+
 
+  (boardFilters.pinnedOnly&&rows.length?'<div class="pin-strip"><span>Showing <b>'+rows.length+' pinned '+(rows.length===1?'job':'jobs')+'</b> of '+DB.works.length+'.</span><button type="button" class="pin-link" id="pinShowAll">Show all</button></div>':'')+
+
   (
     rows.length
       ? '<div class="tbl-wrap'+(selIds().length?' has-sel':'')+'">'+
@@ -3715,6 +3779,7 @@ function viewOverview(){
             '<thead>'+
               '<tr>'+
   '<th class="col-sel"><button type="button" class="cb-btn" data-selall aria-label="Tick or untick every job shown"><span class="cb"></span></button></th>'+
+  '<th class="col-pin"></th>'+
   '<th>'+boardHeader('wqRef','Job Ref')+'</th>'+
   '<th>'+boardHeader('client','Client')+'</th>'+
   '<th class="hide-sm">'+boardHeader('site','Site')+'</th>'+
@@ -3733,6 +3798,8 @@ function viewOverview(){
             '</tbody>'+
           '</table>'+
         '</div>'
+      : boardFilters.pinnedOnly
+      ? '<div class="pin-empty">'+(pinList().length?'<b>No pinned jobs match.</b> Try clearing the search or filters.':'<b>Nothing pinned yet.</b> Point at a job and click its pin.')+' <button type="button" class="pin-link" id="pinShowAll">Show all jobs</button></div>'
       : emptyState(
           'clipboard-list',
           'No works logged',
@@ -3752,6 +3819,7 @@ function rowHtml(r){
   var ticked=!!boardSel[r.id];
   return '<tr data-id="'+r.id+'"'+(ticked?' class="sel"':'')+'>'+
     '<td class="col-sel"><button type="button" class="cb-btn" data-sel role="checkbox" aria-checked="'+(ticked?'true':'false')+'" aria-label="Tick '+esc(r.wqRef||'this job')+'"><span class="cb'+(ticked?' on':'')+'"></span></button></td>'+
+    '<td class="col-pin">'+pinBtnHtml(r.id)+'</td>'+
     '<td data-openjob><span class="wq-cell"><span class="wqlink">'+esc(r.wqRef||'—')+'<i data-lucide="maximize-2"></i></span>'+projectChipHtml(live)+'</span></td>'+
     '<td class="edit" data-f="client">'+esc(r.client||'—')+'</td>'+
     '<td class="edit hide-sm" data-f="site">'+esc(r.site||'—')+'</td>'+
@@ -3897,6 +3965,10 @@ function setJobStatus(rec,key,onDone,beforeApply){
     }
 
     if(onDone)onDone(true);
+    var nb=next.bucket, pdef=statusByKey(prev), pb=pdef&&pdef.bucket;
+    if((nb==='done'||nb==='closed')&&key!=='cancelled'&&pb!=='done'&&pb!=='closed'&&isPinned(rec.id)){
+      setTimeout(function(){ askPinOnComplete(rec.id); },220);
+    }
   }
 
   if(key==='cancelled'){
@@ -5110,6 +5182,8 @@ function bindView(){
   c.onclick=null; c.onchange=null; c.oninput=null; c.onkeydown=null;
   if(view==='dashboard'){
     c.onclick=function(e){
+      if(e.target.closest('#toggleDashPinned')){ dashPinned=!dashPinned; render(); return; }
+      if(e.target.closest('#dashPinAll')){ dashPinned=false; render(); return; }
       if(e.target.closest('[data-weekly-finish]')){setPref('weeklyReviewFinished',isoIn(0));render();return;}
       var pickBox=e.target.closest('[data-attn-date]');
       if(pickBox){ if(pickBox.showPicker){ try{ pickBox.showPicker(); }catch(x){} } return; }
@@ -5133,6 +5207,9 @@ function bindView(){
     };
   } else if(view==='overview'){
     c.onclick=function(e){
+      var pinB=e.target.closest('[data-pin]'); if(pinB){ var pid=rowIdOf(pinB); if(pid)togglePin(pid); return; }
+      if(e.target.closest('#togglePinned')){ boardFilters.pinnedOnly=!boardFilters.pinnedOnly; render(); return; }
+      if(e.target.closest('#pinShowAll')){ boardFilters.pinnedOnly=false; render(); return; }
       var sortButton=e.target.closest('[data-board-sort]');
       if(e.target.closest('#clearBoardFilters')){
   closeBoardFilterMenu();
@@ -5728,14 +5805,16 @@ function cmdkGoClient(c,m,site){
 function cmdkItems(raw){
   var q=String(raw||'').trim().toLowerCase(), words=q.split(/\s+/).filter(Boolean), out=[];
   var has=function(text){ text=String(text||'').toLowerCase(); return words.every(function(w){ return text.indexOf(w)>=0; }); };
-  var add=function(group,ic,title,meta,run,note,dim){ out.push({group:group,ic:ic,t:title,m:meta||'',run:run,note:note||'',dim:!!dim}); };
+  var add=function(group,ic,title,meta,run,note,dim,ich){ out.push({group:group,ic:ic,ich:ich||'',t:title,m:meta||'',run:run,note:note||'',dim:!!dim}); };
   var actions=[];
   if(view!=='overview')actions.push(['Log a task','Add something to your log without leaving this page','log task add new',function(){ openQuickTask(); }]);
   if(view!=='tasks')actions.push(['Raise a job','Open the new job form','raise job new add',function(){ openJob(); }]);
   actions.forEach(function(a){ if(!words.length||has(a[0]+' '+a[2]))add('Do something','+',a[0],a[1],a[3]); });
   if(words.length){
-    DB.works.filter(function(w){ return has([w.wqRef,jobClient(w),jobSite(w),w.description,jobSupplier(w)].join(' ')); }).slice(0,6).forEach(function(w){
-      add('Jobs','J','<b>'+esc(w.wqRef||'Job')+'</b> · '+esc([jobSite(w),jobClient(w)].filter(Boolean).join(' · ')),statusLabel(w),function(){ openJobPanel(w.id,'details'); });
+    var pinSetS=pinnedSet(), jobHits=DB.works.filter(function(w){ return has([w.wqRef,jobClient(w),jobSite(w),w.description,jobSupplier(w)].join(' ')); });
+    var jobsSorted=jobHits.filter(function(w){ return pinSetS[w.id]; }).concat(jobHits.filter(function(w){ return !pinSetS[w.id]; })), anyPinS=jobsSorted.some(function(w){ return pinSetS[w.id]; });
+    jobsSorted.slice(0,6).forEach(function(w){
+      add(pinSetS[w.id]?'Pinned jobs':(anyPinS?'Other jobs':'Jobs'),'J','<b>'+esc(w.wqRef||'Job')+'</b> · '+esc([jobSite(w),jobClient(w)].filter(Boolean).join(' · ')),statusLabel(w),function(){ openJobPanel(w.id,'details'); },'',false,pinSetS[w.id]?PIN_SVG:'');
     });
     var sites=[]; eachSite(function(st,c,m){ if(has([st.name,st.address,c.name].join(' ')))sites.push({st:st,c:c,m:m}); });
     sites.slice(0,4).forEach(function(x){ add('Sites and contractors','S','<b>'+esc(x.st.name)+'</b> (site)',x.c.name,function(){ cmdkGoClient(x.c,x.m,x.st); },standingNoteText(x.st),!isOffered(x.st)); });
@@ -5782,7 +5861,7 @@ function cmdkRender(){
   var h='', last='';
   CMDK.items.forEach(function(it,i){
     if(it.group!==last){ h+='<div class="cmdk-g">'+esc(it.group)+'</div>'; last=it.group; }
-    h+='<div class="cmdk-row'+(it.dim?' dim':'')+'" role="option" id="cmdkO'+i+'" data-cmdk-i="'+i+'"><span class="cmdk-ic">'+esc(it.ic)+'</span><span class="cmdk-t"><span class="cmdk-tt">'+it.t+'</span>'+(it.note?'<span class="cmdk-note">'+esc(it.note)+'</span>':'')+'</span><span class="cmdk-m">'+esc(it.m)+'</span></div>';
+    h+='<div class="cmdk-row'+(it.dim?' dim':'')+'" role="option" id="cmdkO'+i+'" data-cmdk-i="'+i+'"><span class="cmdk-ic">'+(it.ich||esc(it.ic))+'</span><span class="cmdk-t"><span class="cmdk-tt">'+it.t+'</span>'+(it.note?'<span class="cmdk-note">'+esc(it.note)+'</span>':'')+'</span><span class="cmdk-m">'+esc(it.m)+'</span></div>';
   });
   list.innerHTML=h; cmdkMark();
 }
@@ -6103,6 +6182,7 @@ function openJobPanel(id,tabKey,keepScroll){
     panelNotesHtml(r)+
     tabsHtml(r,tab.key)+'<div class="pn-pane" id="pnPane">'+tab.body(r)+'</div>';
   openPanel('job',r.wqRef||'Job',html,function(el){
+    var ttl=$('#pShellTitle',el); if(ttl){ ttl.insertAdjacentHTML('beforebegin',pinBtnHtml(r.id,true)); var pb=$('[data-pinp]',el); if(pb)pb.addEventListener('click',function(){ togglePin(r.id); }); }
     bindPanelTabs(r);
     bindPanelNotes(el);
     var pane=$('#pnPane',el);
