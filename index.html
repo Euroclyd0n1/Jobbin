@@ -612,6 +612,7 @@ button.pchip:hover{ background:var(--green-soft); }
 .pj-next b{ font-weight:650; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.06em; font-size:0.66rem; margin-right:3px; }
 .pj-next.late{ color:var(--red); } .pj-next.late b{ color:var(--red); }
 .pj-next.none{ color:var(--ink-3); }
+.pj-more{ color:var(--ink-3); }
 .pj-here{ flex:none; font-size:0.62rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent-deep); background:var(--surface); border:1px solid var(--accent-line); border-radius:20px; padding:0 7px; }
 .pj-hint{ font-size:0.76rem; color:var(--ink-3); margin-top:3px; }
 /* ---- Search box (Ctrl or Cmd + K) and Log a task ---- */
@@ -5937,13 +5938,21 @@ function panelEmpty(icon,h,p){ return '<div class="pn-empty"><div class="ic"><i 
 function jobNextTask(w){
   var open=(DB.lines||[]).filter(function(l){ return l.linkedWorkId===w.id&&l.kind==='task'&&!l.done; });
   if(!open.length)return {text:'No open tasks',none:true};
-  var due=open.filter(function(l){ return l.due; }).sort(function(a,b){ return a.due<b.due?-1:(a.due>b.due?1:(a.created||0)-(b.created||0)); });
-  if(!due.length)return {text:open.length+' open, none due',none:true};
-  var t=due[0]; return {text:t.text,due:t.due,late:t.due<isoIn(0)};
+  /* A task with a due date comes first, soonest first. Tasks with no due date still count:
+     the one that has waited longest is shown, so the words are never hidden. */
+  var ranked=open.slice().sort(function(x,y){
+    if(!!x.due!==!!y.due)return x.due?-1:1;
+    if(x.due&&x.due!==y.due)return x.due<y.due?-1:1;
+    var sx=x.start||'9999-99', sy=y.start||'9999-99'; if(sx!==sy)return sx<sy?-1:1;
+    return (x.created||0)-(y.created||0);
+  });
+  var t=ranked[0];
+  return {text:t.text,due:t.due||'',late:!!t.due&&t.due<isoIn(0),more:open.length-1};
 }
 function projectJobCardHtml(w,current){
   var meta=statusVisualMeta(w), nx=jobNextTask(w), desc=w.description||'';
-  var next=nx.none?'<span class="pj-next none">'+esc(nx.text)+'</span>':'<span class="pj-next'+(nx.late?' late':'')+'"><b>'+(nx.late?'Overdue':'Next due')+'</b> '+esc(nx.text)+' · '+esc(fmtDate(nx.due))+'</span>';
+  var more=nx.more?' <span class="pj-more">+'+nx.more+' more</span>':'';
+  var next=nx.none?'<span class="pj-next none">'+esc(nx.text)+'</span>':'<span class="pj-next'+(nx.late?' late':'')+'"><b>'+(nx.late?'Overdue':(nx.due?'Next due':'Next task'))+'</b> '+esc(nx.text)+(nx.due?' · '+esc(fmtDate(nx.due)):' · no due date')+more+'</span>';
   return '<button type="button" class="pj-job'+(current?' cur':'')+'" data-pn-job="'+esc(w.id)+'"'+(current?' aria-current="true"':'')+'>'+
     '<span class="pj-top"><b>'+esc(w.wqRef||'—')+'</b>'+(current?'<span class="pj-here">This job</span>':'')+'<span class="pj-desc">'+esc(desc||'No description')+'</span><span class="pill" style="color:'+meta.c+';background:'+meta.bg+'">'+esc(statusLabel(w))+'</span></span>'+
     '<span class="pj-mid"><span>'+esc(jobSite(w)||jobClient(w)||'No site')+'</span><span>'+esc(jobSupplier(w)||'No contractor')+'</span><span class="pj-val">'+esc(w.value===''||w.value==null?'No value':money(w.value))+'</span></span>'+
