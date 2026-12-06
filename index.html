@@ -237,6 +237,8 @@ a{ color:inherit; }
 .app.panel-open .pshell{ border-left:1px solid var(--line); }
 .pshell-inner{ width:var(--panel-w,400px); height:100%; display:flex; flex-direction:column; min-height:0; }
 .pshell-head{ display:flex; align-items:center; gap:10px; padding:19px 20px; border-bottom:1px solid var(--line); flex:0 0 auto; }
+.pshell-head .pshell-back{ display:none; }
+#content tr[tabindex]:focus, #content .wl-line[tabindex]:focus{ outline:2px solid var(--accent); outline-offset:-2px; }
 .pshell-head h2{ font-size:1.02rem; font-weight:650; flex:1 1 auto; letter-spacing:-0.015em; }
 .pshell-body{ flex:1 1 auto; overflow-y:auto; padding:6px 20px 28px; }
 .pgrp{ padding:20px 0; border-top:1px solid var(--line-soft); }
@@ -595,7 +597,53 @@ button.pchip:hover{ background:var(--green-soft); }
 .pj-other span:not(.pill), .pj-row span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink-2); }
 .pj-row em{ font-style:normal; font-weight:650; }
 .pj-warn{ background:var(--amber-soft); border:1px solid var(--amber); color:var(--ink-2); border-radius:var(--r-sm); padding:7px 10px; font-size:0.8rem; margin:8px 0; }
+.pj-sum{ display:grid; gap:7px; }
+.pj-job{ display:grid; gap:4px; width:100%; text-align:left; padding:9px 11px; border:1px solid var(--line); border-radius:var(--r-md); background:var(--surface); }
+.pj-job:hover{ background:var(--surface-2); }
+.pj-job.cur{ border-color:var(--accent-line); background:var(--accent-soft); box-shadow:inset 3px 0 0 var(--accent); }
+.pj-top{ display:flex; align-items:center; gap:8px; min-width:0; }
+.pj-top b{ flex:none; color:var(--accent); font-weight:650; font-size:0.82rem; }
+.pj-desc{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:0.86rem; }
+.pj-top .pill{ flex:none; }
+.pj-mid{ display:flex; flex-wrap:wrap; gap:2px 10px; font-size:0.78rem; color:var(--ink-2); }
+.pj-mid span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
+.pj-val{ margin-left:auto; font-variant-numeric:tabular-nums; color:var(--ink); font-weight:600; }
+.pj-next{ font-size:0.78rem; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pj-next b{ font-weight:650; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.06em; font-size:0.66rem; margin-right:3px; }
+.pj-next.late{ color:var(--red); } .pj-next.late b{ color:var(--red); }
+.pj-next.none{ color:var(--ink-3); }
+.pj-here{ flex:none; font-size:0.62rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent-deep); background:var(--surface); border:1px solid var(--accent-line); border-radius:20px; padding:0 7px; }
 .pj-hint{ font-size:0.76rem; color:var(--ink-3); margin-top:3px; }
+/* ---- Search box (Ctrl or Cmd + K) and Log a task ---- */
+.cmdk-btn{ display:inline-flex; align-items:center; gap:7px; }
+.cmdk-btn kbd, .cmdk-box kbd{ font:600 0.68rem ui-monospace,Menlo,Consolas,monospace; border:1px solid var(--line); border-bottom-width:2px; border-radius:6px; padding:0 6px; color:var(--ink-3); background:var(--surface-2); }
+@media (max-width:880px){ .cmdk-btn span, .cmdk-btn .cmdk-key{ display:none; } }
+#cmdk{ position:fixed; inset:0; z-index:90; }
+#cmdk[hidden]{ display:none; }
+.cmdk-scrim{ position:absolute; inset:0; background:oklch(0 0 0 / 0.5); }
+.cmdk-box{ position:absolute; left:50%; top:8vh; transform:translateX(-50%); width:min(640px,94vw); max-height:78vh; display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow-lg); overflow:hidden; }
+.cmdk-in{ display:flex; align-items:center; gap:10px; padding:13px 16px; border-bottom:1px solid var(--line); color:var(--ink-3); }
+.cmdk-in input{ flex:1 1 auto; min-width:0; background:transparent; border:0; outline:none; color:var(--ink); font-size:1rem; }
+.cmdk-list{ overflow-y:auto; padding:6px 8px 8px; }
+.cmdk-g{ padding:10px 10px 4px; font-size:0.66rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-3); }
+.cmdk-row{ display:flex; align-items:flex-start; gap:11px; padding:8px 10px; border-radius:9px; cursor:pointer; min-width:0; }
+.cmdk-row.sel{ background:var(--accent-soft); }
+.cmdk-row.dim .cmdk-tt{ opacity:.6; }
+.cmdk-ic{ flex:none; width:24px; height:24px; border-radius:7px; background:var(--surface-2); color:var(--ink-2); display:grid; place-items:center; font-size:0.78rem; font-weight:650; }
+.cmdk-t{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.cmdk-tt{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:0.9rem; }
+.cmdk-note{ align-self:flex-start; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; background:var(--amber-soft); border-radius:6px; padding:2px 8px; font-size:0.76rem; color:var(--ink-2); }
+.cmdk-m{ flex:none; max-width:36%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:0.78rem; color:var(--ink-3); padding-top:3px; }
+.cmdk-none{ padding:26px 18px; text-align:center; color:var(--ink-3); font-size:0.88rem; }
+.cmdk-foot{ display:flex; gap:16px; padding:9px 16px; border-top:1px solid var(--line); font-size:0.74rem; color:var(--ink-3); }
+.qt-lab{ font-size:0.7rem; font-weight:700; letter-spacing:0.09em; text-transform:uppercase; color:var(--ink-3); margin-bottom:6px; }
+.qt-tpls{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.qt-chip{ border:1px solid var(--line); border-radius:20px; padding:4px 12px; font-size:0.82rem; color:var(--ink-2); background:var(--surface-2); }
+.qt-chip:hover{ border-color:var(--accent-line); }
+.qt-chip.on{ border-color:var(--accent); color:var(--accent-deep); background:var(--accent-soft); }
+.qt-pri{ display:flex; align-items:center; gap:8px; font-size:0.86rem; padding-top:22px; }
+.tpl-row{ padding:14px 0; border-top:1px solid var(--line-soft); display:grid; gap:10px; justify-items:start; }
+.tpl-row .field, .tpl-row .grid-2{ width:100%; }
 /* ---- Job panel (V31.6): one slide-out for every way into a job. Tabs on
    top, an action first on Details, read-only facts underneath. ---- */
 .pshell-grip{ position:absolute; left:0; top:0; bottom:0; width:10px; z-index:5; cursor:col-resize; touch-action:none; background:transparent; }
@@ -1355,7 +1403,9 @@ select.f:focus,
      behaviour is V31.5.2; this just stops it breaking the layout. */
   .pshell{ position:fixed; top:0; right:0; bottom:0; z-index:46; box-shadow:var(--shadow-lg); border-left:1px solid var(--line); transform:translateX(100%); transition:transform .3s var(--ease); }
   .app.panel-open .pshell{ transform:translateX(0); }
-  .pshell-inner{ width:min(392px,94vw); }
+  .pshell-inner{ width:100vw; }
+  .pshell-head .pshell-back{ display:inline-flex; align-items:center; }
+  .pshell-head{ padding:12px 14px; }
   .side{ position:fixed; top:0; left:0; bottom:0; width:236px; z-index:45; transform:translateX(-100%); transition:transform .3s var(--ease); }
   .side.show{ transform:translateX(0); }
   .burger{ display:inline-grid; place-items:center; width:38px; height:38px; border-radius:9px; border:1px solid var(--line); color:var(--ink-2); }
@@ -1399,6 +1449,7 @@ select.f:focus,
         <p id="sub">Appearance, storage, Drive backup, trades, export</p>
       </div>
       <div class="head-actions">
+        <button type="button" class="btn sm cmdk-btn" id="cmdkBtn" title="Search everything, or add something" aria-label="Search everything"><i data-lucide="search"></i><span>Search</span><kbd class="cmdk-key">Ctrl K</kbd></button>
         <div class="theme-quick" id="themeQuick" role="group" aria-label="Colour mode">
           <button type="button" data-mode="light" title="Light mode" aria-label="Light mode"><i data-lucide="sun"></i></button>
           <button type="button" data-mode="dusk" title="Dusk mode" aria-label="Dusk mode"><i data-lucide="sunset"></i></button>
@@ -2820,21 +2871,25 @@ function openPanel(key,title,bodyHtml,onMount){
   var el=$('#pShell'), app=$('.app'); if(!el||!app) return;
   PANEL_KEY=key||'panel';
   app.style.setProperty('--panel-w',panelWidth()+'px');
-  el.innerHTML='<div class="pshell-grip" id="pShellGrip" role="separator" aria-orientation="vertical" aria-label="Resize panel" aria-valuemin="'+PANEL_MIN+'" aria-valuemax="'+panelMax()+'" aria-valuenow="'+panelWidth()+'" tabindex="0" title="Drag to resize. Double-click to reset."></div><div class="pshell-inner"><div class="pshell-head"><h2 id="pShellTitle">'+esc(title)+'</h2><button class="icon-btn" id="pShellClose" title="Close" aria-label="Close panel"><i data-lucide="x"></i></button></div>'+
+  el.innerHTML='<div class="pshell-grip" id="pShellGrip" role="separator" aria-orientation="vertical" aria-label="Resize panel" aria-valuemin="'+PANEL_MIN+'" aria-valuemax="'+panelMax()+'" aria-valuenow="'+panelWidth()+'" tabindex="0" title="Drag to resize. Double-click to reset."></div><div class="pshell-inner"><div class="pshell-head"><button type="button" class="btn sm pshell-back" id="pShellBack">&larr; Back</button><h2 id="pShellTitle">'+esc(title)+'</h2><button class="icon-btn" id="pShellClose" title="Close" aria-label="Close panel"><i data-lucide="x"></i></button></div>'+
     '<div class="pshell-body">'+bodyHtml+'</div></div>';
   app.classList.add('panel-open');
   icons();
   $('#pShellClose').addEventListener('click',closePanel);
+  $('#pShellBack').addEventListener('click',closePanel);
   bindPanelGrip();
   if(typeof onMount==='function') onMount(el);
 }
 function closePanel(){
   try{ lineFlush(); }catch(e){}
   var el=$('#pShell'), app=$('.app'); if(!app) return;
+  var back=$('#content tr.pn-on, #content .wl-line.pn-on');
   app.classList.remove('panel-open');
   PANEL_KEY=null;
   try{ markPanelRow(); }catch(e){}
   try{ markLineRow(); }catch(e){}
+  /* The keyboard goes back to the row the panel was opened from. */
+  if(back&&document.body.contains(back)){ back.setAttribute('tabindex','-1'); try{ back.focus(); }catch(e){} }
   /* Empty it only after the slide finishes, so the content doesn't vanish
      mid-animation. */
   if(el) setTimeout(function(){ if(!app.classList.contains('panel-open')) el.innerHTML=''; },340);
@@ -4404,6 +4459,7 @@ function viewSettings(){
     '<div id="tradeChips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">'+DB.trades.map(function(t){return '<span class="tag" style="display:inline-flex;align-items:center;gap:6px">'+esc(t)+'<button class="trm" data-rmmaster="'+esc(t)+'" style="width:18px;height:18px"><i data-lucide="x"></i></button></span>';}).join('')+'</div>'+
     '<div style="display:flex;gap:8px"><input id="newTrade" placeholder="Add a trade…" style="flex:1 1 auto;padding:9px 11px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);outline:none"><button class="btn pri" id="addTradeBtn"><i data-lucide="plus"></i>Add</button></div>'+
     '</div>'+
+    templatesSettingsHtml()+
     '<div class="panel"><div class="ph"><div><h3>Backup & export</h3><p>Export a JSON snapshot to re-import, or a CSV of your register that opens straight in Excel.</p></div></div>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
     '<button class="btn pri" id="exportBtn"><i data-lucide="download"></i>Export JSON backup</button>'+
@@ -4422,6 +4478,7 @@ function viewSettings(){
 var MARKS={priority:'*'};
 var MARK_NAME={priority:'Priority'};
 var LINE_KINDS={task:'Task',event:'Event',note:'Note'};
+function lineWord(l){ return (l&&LINE_KINDS[l.kind])?LINE_KINDS[l.kind].toLowerCase():'task'; }
 var wl={view:'week',week:0,month:null,colId:null,q:'',prev:'week',history:false,area:'all',kind:'task',mark:null,logDate:null,extras:false,editingId:null};
 var lnTimer=null;
 /* ---- months ---- */
@@ -4621,7 +4678,7 @@ function lineDayHtml(d,force){
   if(!ls.length&&d!==today&&!force)return '';
   var tops=ls.filter(function(l){return !(l.parentId&&ls.some(function(p){return p.id===l.parentId;}));});
   return '<section class="wl-day'+(d===today?' today':'')+'"><div class="wl-dayhead"><h3>'+esc(fmtDayLong(d))+'</h3>'+
-    '<button type="button" class="wl-plus" data-wl-addday="'+d+'" title="Add a line on this day"><i data-lucide="plus"></i></button>'+(d===today?'<span class="now">Today</span>':'')+'</div>'+
+    '<button type="button" class="wl-plus" data-wl-addday="'+d+'" title="Add a task on this day"><i data-lucide="plus"></i></button>'+(d===today?'<span class="now">Today</span>':'')+'</div>'+
     (ls.length?'<ul class="wl-list">'+tops.map(function(l){return lineRowHtml(l,{kids:ls.filter(function(k){return k.parentId===l.id;})});}).join('')+'</ul>':'<p class="wl-none">Nothing logged yet.</p>')+'</section>';
 }
 function wlDefaultDate(ws){ var t=isoIn(0); return (t>=ws&&t<=addDaysIso(ws,6))?t:ws; }
@@ -4630,7 +4687,7 @@ function wlCaptureHtml(logDate,placeholder){
   var mk=function(v,l){ return '<button type="button" class="wl-cb'+(wl.mark===v?' on':'')+'" data-wl-mark="'+v+'">'+MARKS[v]+' '+l+'</button>'; };
   var jobs='<option value="">None</option>'+DB.works.map(function(w){ return '<option value="'+w.id+'">'+esc(workLabel(w))+'</option>'; }).join('');
   return '<div class="wl-cap"><div class="wl-caprow">'+tg('task','•','Task')+tg('event','○','Event')+tg('note','–','Note')+mk('priority','Priority')+'</div>'+
-    '<input id="wlInput" class="wl-input" autocomplete="off" maxlength="540" placeholder="'+esc(placeholder||'Rapid log…  e.g.  . Ring Altair about the PO dates #altair')+'" aria-label="Log a line" title=". task   o event   - note   * priority   then a space. #collection and @context anywhere.">'+
+    '<input id="wlInput" class="wl-input" autocomplete="off" maxlength="540" placeholder="'+esc(placeholder||'Rapid log…  e.g.  . Ring Altair about the PO dates #altair')+'" aria-label="Log a task" title=". task   o event   - note   * priority   then a space. #collection and @context anywhere.">'+
     '<div class="wl-capfoot"><button type="button" class="wl-more" data-wl-more aria-expanded="'+(!!wl.extras)+'">Optional extras '+(wl.extras?'▴':'▾')+'</button><button class="btn pri" id="wlLog">Log it</button></div>'+
     '<div class="wl-extras'+(wl.extras?' open':'')+'">'+
       '<label>Link a job<select id="wlJob">'+jobs+'</select></label>'+
@@ -4690,9 +4747,9 @@ function viewSearch(){
   var hits=DB.lines.filter(function(l){return lineVisible(l)&&words.every(function(w){return hay(l).indexOf(w)>=0;});}).sort(function(a,b){var da=a.start||(a.month+'-00'),db=b.start||(b.month+'-00'); return da<db?1:(da>db?-1:(b.created||0)-(a.created||0));});
   var cs=colsSorted().filter(function(c){return (wl.area==='all'||c.area===wl.area)&&words.every(function(w){return ('#'+c.tag+' '+c.name).toLowerCase().indexOf(w)>=0;});});
   var shown=hits.slice(0,150);
-  var body='<h2 class="wl-h2">Search</h2><p class="wl-sub">'+hits.length+' line'+(hits.length===1?'':'s')+' matching “'+esc(raw)+'”, newest first.'+(hits.length>150?' Showing the first 150.':'')+' Esc clears it.</p>'+
+  var body='<h2 class="wl-h2">Search</h2><p class="wl-sub">'+hits.length+' task'+(hits.length===1?'':'s')+' matching “'+esc(raw)+'”, newest first.'+(hits.length>150?' Showing the first 150.':'')+' Esc clears it.</p>'+
     (cs.length?'<div class="wl-lab">Collections</div><div class="wl-chips">'+cs.map(function(c){return '<button type="button" class="wl-cchip" data-wl-col="'+c.id+'">#'+esc(c.tag)+' · '+esc(c.name)+'</button>';}).join('')+'</div>':'')+
-    '<div class="wl-lab">Lines</div>'+(shown.length?'<ul class="wl-list">'+shown.map(function(l){return lineRowHtml(l,{showDay:true,goto:true});}).join('')+'</ul>':'<p class="wl-none">Nothing found.</p>');
+    '<div class="wl-lab">Tasks</div>'+(shown.length?'<ul class="wl-list">'+shown.map(function(l){return lineRowHtml(l,{showDay:true,goto:true});}).join('')+'</ul>':'<p class="wl-none">Nothing found.</p>');
   return '<div><div class="wl">'+top+'<section class="wl-paper">'+body+'</section></div></div>';
 }
 function wlGoLine(id){
@@ -4712,7 +4769,7 @@ function viewMonth(){
     var d=m+'-'+(i<10?'0'+i:i), w=dateFromIso(d).getDay();
     var list=dated.filter(function(l){return l.start===d;}).sort(function(a,b){return (a.created||0)-(b.created||0);});
     var body=list.slice(0,3).map(function(l){ return '<span class="cal-ev" data-k="'+l.kind+'"'+(l.done?' data-fin="1"':'')+'>'+esc(l.text)+'</span>'; }).join('')+(list.length>3?'<span class="wl-more2">+'+(list.length-3)+' more</span>':'');
-    cal+='<li class="'+((w===0||w===6)?'wk ':'')+(d===t?'today':'')+'" data-wl-goday="'+d+'"><b>'+i+'</b><span>'+'SMTWTFS'.charAt(w)+'</span><div>'+body+'</div><button type="button" class="wl-addcal" data-wl-addcal="'+d+'" aria-label="Add a line on '+esc(fmtDate(d))+'">+</button></li>';
+    cal+='<li class="'+((w===0||w===6)?'wk ':'')+(d===t?'today':'')+'" data-wl-goday="'+d+'"><b>'+i+'</b><span>'+'SMTWTFS'.charAt(w)+'</span><div>'+body+'</div><button type="button" class="wl-addcal" data-wl-addcal="'+d+'" aria-label="Add a task on '+esc(fmtDate(d))+'">+</button></li>';
   }
   var tasks=DB.lines.filter(function(l){return !l.start&&l.month===m&&lineVisible(l);}).sort(function(a,b){return (a.created||0)-(b.created||0);});
   var peek=DB.lines.filter(function(l){return lineVisible(l)&&((l.start&&mOf(l.start)===nm)||(!l.start&&l.month===nm));}).sort(function(a,b){return (a.start||'~').localeCompare(b.start||'~');});
@@ -4752,18 +4809,18 @@ function viewCollection(){
   var left=(par?'<button type="button" class="wl-up" data-wl-col="'+par.id+'">&uarr; Inside '+esc(par.name)+'</button>':'')+
     '<div class="wl-colhead"><h2 class="wl-h2">'+esc(c.name)+'</h2><span>'+(peers.length>1?logOrderButtons('collection',c.id,peers.indexOf(c),peers.length)+' ':'')+'<button class="btn sm" data-wl-editcol="'+c.id+'">Edit</button> <button class="btn sm danger" data-wl-delcol="'+c.id+'">Delete</button></span></div>'+
     '<p class="wl-sub">'+esc(logAreaName(c.area))+' · tag <code>#'+esc(c.tag)+'</code></p>'+
-    '<p class="wl-sub">Lines tagged with this collection in the log appear here. Add <code>#'+esc(c.tag)+'</code> to a line.</p>'+
+    '<p class="wl-sub">Tasks tagged with this collection in the log appear here. Add <code>#'+esc(c.tag)+'</code> to a line.</p>'+
     (par?'':'<div class="wl-lab">Inside this collection</div><div class="wl-chips">'+kids.map(function(k){ return '<button type="button" class="wl-cchip" data-wl-col="'+k.id+'">#'+esc(k.tag)+' · '+esc(k.name)+'</button>'; }).join('')+'<button type="button" class="wl-cchip" data-wl-newcol="'+c.area+'" data-parent="'+c.id+'">+ New collection inside</button></div>');
-  var right='<h2 class="wl-h2">Thread</h2><p class="wl-sub">Every line tagged #'+esc(c.tag)+(kids.length?' or a collection inside it':'')+', newest first. <span class="wl-pill">auto</span></p>'+
+  var right='<h2 class="wl-h2">Thread</h2><p class="wl-sub">Every task tagged #'+esc(c.tag)+(kids.length?' or a collection inside it':'')+', newest first. <span class="wl-pill">auto</span></p>'+
     '<div class="wl-addas">Add as '+tog('task','•','Task')+tog('note','–','Note')+tog('event','○','Event')+'</div>'+
-    '<div class="wl-slim"><input data-wl-colin="'+c.id+'" maxlength="540" placeholder="+ Add '+(ty==='event'?'an event':'a '+ty)+', then Enter" aria-label="Add a line to '+esc(c.name)+'"><input type="date" id="wlColDate" value="'+(wl.colDate||t)+'" aria-label="Day it goes on"><button class="btn sm" data-wl-coladd="'+c.id+'">Add</button></div>'+
+    '<div class="wl-slim"><input data-wl-colin="'+c.id+'" maxlength="540" placeholder="+ Add '+(ty==='event'?'an event':'a '+ty)+', then Enter" aria-label="Add a task to '+esc(c.name)+'"><input type="date" id="wlColDate" value="'+(wl.colDate||t)+'" aria-label="Day it goes on"><button class="btn sm" data-wl-coladd="'+c.id+'">Add</button></div>'+
     (thread.length?'<ul class="wl-list">'+thread.map(function(l){return lineRowHtml(l,{showDay:true,hideCol:l.collectionId===c.id});}).join('')+'</ul>':'<p class="wl-none">Nothing tagged yet.</p>');
   return '<div><div class="wl">'+top+'<section class="wl-paper wl-spread"><div class="wl-leaf">'+left+'</div><div class="wl-leaf">'+right+'</div></section></div></div>';
 }
 function wlColAdd(){
   var c=colById(wl.colId), inp=$('[data-wl-colin]'); if(!c||!inp)return;
   var p=parseLineText(inp.value,wl.colType||'task');
-  if(!p.text){ toast('Write a short line first'); return; }
+  if(!p.text){ toast('Write something first'); return; }
   var di=$('#wlColDate'), d=(di&&validIsoDate(di.value))?di.value:isoIn(0);
   var l=addLine({text:p.text,kind:wl.colType&&p.kind==='task'?wl.colType:p.kind,mark:p.mark,start:d,context:p.context,collectionId:(p.collection||c).id});
   if(!l)return;
@@ -4776,7 +4833,7 @@ function openColDialog(c,area,parentId){
   var editing=!!c, kids=editing?colKids(c.id).length:0;
   var parentOpts='<option value="">Nothing (top level)</option>'+colsSorted().filter(function(x){return !colParent(x)&&(!editing||x.id!==c.id);}).map(function(x){ return '<option value="'+x.id+'"'+(x.id===(editing?(colParent(c)?c.parentId:''):parentId)?' selected':'')+'>'+esc(x.name)+' · '+esc(logAreaName(x.area))+'</option>'; }).join('');
   var body='<div class="field"><label>Name</label><input id="cn" maxlength="60" placeholder="e.g. Books to read" value="'+(editing?esc(c.name):'')+'"></div>'+
-    '<div class="field"><label>Tag</label><p class="st-note" style="margin:0 0 6px">Type this after a line to file it here</p><input id="ct" maxlength="30" placeholder="books" value="'+(editing?esc(c.tag):'')+'"></div>'+
+    '<div class="field"><label>Tag</label><p class="st-note" style="margin:0 0 6px">Type this after a task to file it here</p><input id="ct" maxlength="30" placeholder="books" value="'+(editing?esc(c.tag):'')+'"></div>'+
     '<div class="field"><label>Area</label><select id="ca">'+logAreaOptions(editing?c.area:(area||defaultLogArea()))+'</select></div>'+
     (kids?'<p class="st-note">It has collections inside it, so it stays at the top level.</p>':'<div class="field"><label>Inside</label><p class="st-note" style="margin:0 0 6px">Optional, one level only. Picks up that collection\'s area</p><select id="cp">'+parentOpts+'</select></div>');
   openAdd(editing?'Edit collection':'New collection',body,function(){
@@ -4794,7 +4851,7 @@ function openColDialog(c,area,parentId){
     DB.collections.push(nc); save();
     wl.view='col'; wl.colId=nc.id; wl.area=wl.area==='all'?'all':ar;
     if(view!=='tasks')go('tasks');
-    toast('Created. Tag lines with #'+tag);
+    toast('Created. Tag tasks with #'+tag);
   });
   var cn=$('#cn'), ct=$('#ct'), touched=editing;
   cn.addEventListener('input',function(){ if(!touched)ct.value=slugTag(cn.value); });
@@ -4804,7 +4861,7 @@ function openColDialog(c,area,parentId){
 function deleteCollection(id){
   var c=colById(id); if(!c)return;
   var k=DB.lines.filter(function(l){return l.collectionId===c.id;}), kids=colKids(c.id);
-  confirmDel('Delete '+c.name+'?','Its page goes. The '+k.length+' tagged line'+(k.length===1?'':'s')+' stay in your log, just untagged.'+(kids.length?' Collections inside it move up to the top level.':''),function(){
+  confirmDel('Delete '+c.name+'?','Its page goes. The '+k.length+' tagged task'+(k.length===1?'':'s')+' stay in your log, just untagged.'+(kids.length?' Collections inside it move up to the top level.':''),function(){
     k.forEach(function(l){ l.collectionId=''; });
     kids.forEach(function(x){ x.parentId=null; });
     DB.collections=DB.collections.filter(function(x){return x.id!==c.id;});
@@ -4822,7 +4879,7 @@ function wlGoToDay(d,add){
 function wlLog(){
   var inp=$('#wlInput'); if(!inp)return;
   var p=parseLineText(inp.value,wl.kind,wl.mark);
-  if(!p.text){ toast('Write a short line first'); return; }
+  if(!p.text){ toast('Write something first'); return; }
   var dt=($('#wlDate')&&$('#wlDate').value)||isoIn(0);
   var col=p.collection||((wl.view==='col')?colById(wl.colId):null);
   var l=addLine({text:p.text,kind:p.kind,mark:p.mark,start:dt,due:($('#wlDue')&&$('#wlDue').value)||'',linkedWorkId:($('#wlJob')&&$('#wlJob').value)||'',waitingOn:($('#wlWait')&&$('#wlWait').value)||'',context:p.context,collectionId:col?col.id:'',area:wl.area==='all'?defaultLogArea():wl.area});
@@ -4836,7 +4893,7 @@ function wlLog(){
 }
 function wlAddToMonth(inp,m){
   var p=parseLineText(inp.value,'task');
-  if(!p.text){ toast('Write a short line first'); return; }
+  if(!p.text){ toast('Write something first'); return; }
   var l=addLine({text:p.text,kind:p.kind,mark:p.mark,month:m,context:p.context,collectionId:p.collection?p.collection.id:'',area:wl.area==='all'?defaultLogArea():wl.area});
   if(!l)return;
   var sel=inp.hasAttribute('data-wl-monthadd')?'[data-wl-monthadd="'+m+'"]':'[data-wl-futadd="'+m+'"]';
@@ -4845,9 +4902,9 @@ function wlAddToMonth(inp,m){
   toast(p.unknown?'No collection called #'+p.unknown+', so it stayed in the text':'Added to '+monthName(m));
 }
 function wlToggle(id){ var l=lineById(id); if(!l||l.kind!=='task')return; l.done=!l.done; l.struck=false; l.doneAt=l.done?Date.now():null; save(); render(); }
-function wlDelete(id){ DB.lines=DB.lines.filter(function(l){return l.id!==id&&l.parentId!==id;}); save(); render(); toast('Line deleted'); }
+function wlDelete(id){ DB.lines=DB.lines.filter(function(l){return l.id!==id&&l.parentId!==id;}); save(); render(); toast('Task deleted'); }
 function makeTaskFromComment(work,comment){
-  if(comment.taskId&&taskById(comment.taskId)){ toast('Already linked to a line'); return; }
+  if(comment.taskId&&taskById(comment.taskId)){ toast('Already linked to a task'); return; }
   var raw=(comment.txt||strip(comment.html)||'Follow up update').trim();
   var title=raw.length>90?raw.slice(0,87)+'…':raw;
   var l=addLine({text:title,kind:'task',start:isoIn(0),linkedWorkId:work.id,notes:(raw.length>90?raw:''),area:'work',source:{type:'comment',workId:work.id,commentId:comment.id,wqRef:work.wqRef||''}});
@@ -4972,11 +5029,11 @@ function linePanelAction(a,v){
   else if(a==='tocol'){
     var nm=l.text.slice(0,60), nc={id:'c'+uid(),name:nm,tag:uniqueTag(slugTag(nm)),area:l.area,parentId:null,order:Date.now(),created:Date.now()};
     DB.collections.push(nc); l.collectionId=nc.id; lineKids(l.id).forEach(function(k){ k.collectionId=nc.id; k.area=nc.area; });
-    save(); wl.view='col'; wl.colId=nc.id; render(); lineRepaint(); toast('Collection made. Tag lines with #'+nc.tag); return;
+    save(); wl.view='col'; wl.colId=nc.id; render(); lineRepaint(); toast('Collection made. Tag tasks with #'+nc.tag); return;
   }
   else if(a==='unfile'){ l.collectionId=''; }
   else if(a==='pageadd'){ l.pageOpen=true; save(); lineRepaint(); var pt=$('#lnNotes'); if(pt)pt.focus(); return; }
-  else if(a==='pagerm'){ var rm=function(){ var lx=lineById(wl.editingId); if(!lx)return; lx.notes=''; lx.pageOpen=false; save(); render(); lineRepaint(); }; if(l.notes){ confirmDel('Remove this page?','The writing on it goes. The line itself stays where it is.',rm,'Remove page'); return; } rm(); return; }
+  else if(a==='pagerm'){ var rm=function(){ var lx=lineById(wl.editingId); if(!lx)return; lx.notes=''; lx.pageOpen=false; save(); render(); lineRepaint(); }; if(l.notes){ confirmDel('Remove this page?','The writing on it goes. The task itself stays where it is.',rm,'Remove page'); return; } rm(); return; }
   else if(a==='attach'){ var fi=$('#lnFile'); if(fi)fi.click(); return; }
   else if(a==='filerm'){ l.files=(l.files||[]).filter(function(f){return f.id!==v;}); idbDeleteFile(v).catch(function(){}); }
   else return;
@@ -4989,7 +5046,7 @@ function bindLinePanel(){
     if(PANEL_KEY!=='line')return;
     var b=e.target.closest('[data-pa]');
     if(b){ if(b.tagName==='INPUT')return; e.preventDefault(); if(lnTimer){ clearTimeout(lnTimer); lnTimer=null; lineCommit(); } linePanelAction(b.getAttribute('data-pa'),b.getAttribute('data-v')||''); return; }
-    if(e.target.closest('#lnDelete')){ var l=lineById(wl.editingId); var n=l?lineKids(l.id).length:0; confirmDel('Delete line?','This line'+(n?' and its '+n+' subtask'+(n===1?'':'s'):'')+' will be permanently removed.',function(){ var del=wl.editingId; wl.editingId=null; closePanel(); wlDelete(del); }); }
+    if(e.target.closest('#lnDelete')){ var l=lineById(wl.editingId); var n=l?lineKids(l.id).length:0; confirmDel('Delete '+lineWord(l)+'?','This '+lineWord(l)+(n?' and its '+n+' subtask'+(n===1?'':'s'):'')+' will be permanently removed.',function(){ var del=wl.editingId; wl.editingId=null; closePanel(); wlDelete(del); }); }
   });
   el.addEventListener('input',function(e){ if(PANEL_KEY==='line'&&e.target.matches('#lnText,#lnWait,#lnCtx,#lnNotes'))queue(); });
   el.addEventListener('change',function(e){
@@ -5018,7 +5075,7 @@ function lineOpenEditor(id){
   lineFlush();
   var l=lineById(id); if(!l)return;
   wl.editingId=id; bindLinePanel();
-  openPanel('line','Edit line',lineEditorHtml(l),function(el){ lineWarn(); bindAttachmentLinks(el); });
+  openPanel('line','Edit '+lineWord(l),lineEditorHtml(l),function(el){ lineWarn(); bindAttachmentLinks(el); });
   markLineRow();
   setTimeout(function(){ var ti=$('#lnText'); if(ti&&PANEL_KEY==='line'&&wl.editingId===id)ti.focus(); },60);
 }
@@ -5261,6 +5318,8 @@ if((b=e.target.closest('[data-editscp]'))){
     c.onclick=function(e){
       var th=e.target.closest('[data-theme-opt]'); if(th){ DB.settings.theme=th.getAttribute('data-theme-opt'); save(); applyTheme(); render(); return; }
       if(e.target.closest('#openStatusEditor')){ openStatusPanel(); return; }
+      if(e.target.closest('#tplAdd')){ addTemplate(); return; }
+      var tdel=e.target.closest('[data-tpl-del]'); if(tdel){ removeTemplate(+tdel.getAttribute('data-tpl-del')); return; }
       if(e.target.closest('#addTradeBtn')){ addMasterTrade(); return; }
       var rm=e.target.closest('[data-rmmaster]'); if(rm){ var t=rm.getAttribute('data-rmmaster'); DB.trades=DB.trades.filter(function(x){return x!==t;}); DB.scps.forEach(function(s){ s.trades=s.trades.filter(function(x){return x.trade!==t;}); }); save(); render(); toast('Trade removed from master list'); return; }
       if(e.target.closest('#exportBtn')){ exportBackup(); return; }
@@ -5273,6 +5332,7 @@ if((b=e.target.closest('[data-editscp]'))){
       if(e.target.closest('#wipeBtn')){ confirmDel('Reset everything?','All works, clients, contacts, suppliers and tasks on this device will be wiped. This cannot be undone.',function(){ DB=seed(); save(); applyTheme(); go('dashboard'); toast('Data reset'); },'Reset'); return; }
     };
     c.onchange=function(e){
+      var tf=e.target.closest&&e.target.closest('[data-tf]'); if(tf){ templateFieldChanged(tf); return; }
       if(e.target.id==='importFile'){ importBackup(e); }
       else if(e.target.id==='driveAuto'){ var cfg=driveCfg(); cfg.auto=e.target.checked; save(); var w=$('#driveWrap'); if(w)renderDrivePanel(w); driveScheduleStart(); driveStatus(cfg.auto?'Automatic backup on':'Automatic backup off', cfg.auto?'ok':null); }
       else if(e.target.id==='driveInterval'){ driveCfg().interval=+e.target.value; save(); driveScheduleStart(); }
@@ -5654,6 +5714,175 @@ function openJob(id,preset){
     bindAttachmentLinks(tl);
   }
 }
+/* ---- Search and add from anywhere (V31.5.2). Ctrl or Cmd + K opens one box that
+   jumps to jobs, sites, contractors, clients and Dot Log tasks, and starts the
+   two ways of adding: Log a task, Raise a job. Nothing here saves data of its
+   own. Templates live in the personal settings, so no data upgrade is needed. ---- */
+var CMDK={open:false,sel:0,items:[],returnTo:null};
+function cmdkGoClient(c,m,site){
+  qClients=site?site.name:c.name; openSet[c.id]=1; if(m)openSet[m.id]=1; if(site)openSet[site.id]=1;
+  go('clients');
+  var t=site?$('#content [data-toggle="'+site.id+'"]'):null; if(t&&t.scrollIntoView)t.scrollIntoView({block:'center'});
+}
+function cmdkItems(raw){
+  var q=String(raw||'').trim().toLowerCase(), words=q.split(/\s+/).filter(Boolean), out=[];
+  var has=function(text){ text=String(text||'').toLowerCase(); return words.every(function(w){ return text.indexOf(w)>=0; }); };
+  var add=function(group,ic,title,meta,run,note,dim){ out.push({group:group,ic:ic,t:title,m:meta||'',run:run,note:note||'',dim:!!dim}); };
+  var actions=[];
+  if(view!=='overview')actions.push(['Log a task','Add something to your log without leaving this page','log task add new',function(){ openQuickTask(); }]);
+  if(view!=='tasks')actions.push(['Raise a job','Open the new job form','raise job new add',function(){ openJob(); }]);
+  actions.forEach(function(a){ if(!words.length||has(a[0]+' '+a[2]))add('Do something','+',a[0],a[1],a[3]); });
+  if(words.length){
+    DB.works.filter(function(w){ return has([w.wqRef,jobClient(w),jobSite(w),w.description,jobSupplier(w)].join(' ')); }).slice(0,6).forEach(function(w){
+      add('Jobs','J','<b>'+esc(w.wqRef||'Job')+'</b> · '+esc([jobSite(w),jobClient(w)].filter(Boolean).join(' · ')),statusLabel(w),function(){ openJobPanel(w.id,'details'); });
+    });
+    var sites=[]; eachSite(function(st,c,m){ if(has([st.name,st.address,c.name].join(' ')))sites.push({st:st,c:c,m:m}); });
+    sites.slice(0,4).forEach(function(x){ add('Sites and contractors','S','<b>'+esc(x.st.name)+'</b> (site)',x.c.name,function(){ cmdkGoClient(x.c,x.m,x.st); },standingNoteText(x.st),!isOffered(x.st)); });
+    DB.scps.filter(function(sp){ return has(sp.company); }).slice(0,4).forEach(function(sp){
+      var n=openJobsFor(function(w){ return w.supplierId===sp.id; }).length;
+      add('Sites and contractors','C','<b>'+esc(sp.company)+'</b> (contractor)',n+' open job'+(n===1?'':'s'),function(){ qScp=sp.company; go('scps'); },standingNoteText(sp),!isOffered(sp));
+    });
+    DB.clients.filter(function(c){ return has(c.name); }).slice(0,4).forEach(function(c){ add('Clients','K','<b>'+esc(c.name)+'</b> (client)',c.managers.reduce(function(n,m){return n+m.sites.length;},0)+' sites',function(){ cmdkGoClient(c,null,null); },'',!isOffered(c)); });
+    DB.lines.filter(function(l){ return has([l.text,l.notes,l.waitingOn,l.context].join(' ')); }).slice(0,6).forEach(function(l){
+      add('Your log',l.kind==='event'?'○':(l.kind==='note'?'–':'•'),esc(l.text),l.done?'Done':lineWhen(l),function(){ if(view!=='tasks')go('tasks'); wlGoLine(l.id); lineOpenEditor(l.id); },'',l.done);
+    });
+    colsSorted().filter(function(c){ return has('#'+c.tag+' '+c.name); }).slice(0,3).forEach(function(c){ add('Your log','#','<b>'+esc(c.name)+'</b> (collection)','#'+c.tag,function(){ go('tasks'); wl.view='col'; wl.colId=c.id; render(); }); });
+  }
+  [['dashboard',''],['overview',''],['tasks',''],['clients',''],['internal',''],['scps',''],['settings','templates']].forEach(function(g){
+    var title=TITLES[g[0]][0]; if(!words.length||has(title+' '+g[1]))add('Go to','→',esc(title),'',function(){ go(g[0]); });
+  });
+  return out;
+}
+function cmdkEnsure(){
+  var el=$('#cmdk'); if(el)return el;
+  el=document.createElement('div'); el.id='cmdk'; el.hidden=true;
+  el.innerHTML='<div class="cmdk-scrim" data-cmdk-close></div><div class="cmdk-box" role="dialog" aria-modal="true" aria-label="Search Jobbin">'+
+    '<div class="cmdk-in"><i data-lucide="search"></i><input id="cmdkInput" autocomplete="off" spellcheck="false" placeholder="Search jobs, sites, contractors and your log…" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="cmdkList"><kbd>Esc</kbd></div>'+
+    '<div class="cmdk-list" id="cmdkList" role="listbox"></div>'+
+    '<div class="cmdk-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div></div>';
+  document.body.appendChild(el);
+  el.addEventListener('click',function(e){
+    if(e.target.closest('[data-cmdk-close]')){ cmdkClose(); return; }
+    var r=e.target.closest('[data-cmdk-i]'); if(r)cmdkRun(+r.getAttribute('data-cmdk-i'));
+  });
+  el.addEventListener('mousemove',function(e){ var r=e.target.closest('[data-cmdk-i]'); if(r&&+r.getAttribute('data-cmdk-i')!==CMDK.sel){ CMDK.sel=+r.getAttribute('data-cmdk-i'); cmdkMark(); } });
+  var inp=$('#cmdkInput',el);
+  inp.addEventListener('input',function(){ CMDK.sel=0; cmdkRender(); });
+  inp.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); cmdkClose(); return; }
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); var n=CMDK.items.length; if(n){ CMDK.sel=(CMDK.sel+(e.key==='ArrowDown'?1:-1)+n)%n; cmdkMark(); } return; }
+    if(e.key==='Enter'){ e.preventDefault(); cmdkRun(CMDK.sel); }
+  });
+  return el;
+}
+function cmdkRender(){
+  var list=$('#cmdkList'), q=$('#cmdkInput').value; CMDK.items=cmdkItems(q);
+  if(!CMDK.items.length){ list.innerHTML='<div class="cmdk-none">Nothing found for “'+esc(q.trim())+'”. Jobs, sites, contractors, clients and your Dot Log tasks are searched.</div>'; $('#cmdkInput').removeAttribute('aria-activedescendant'); return; }
+  var h='', last='';
+  CMDK.items.forEach(function(it,i){
+    if(it.group!==last){ h+='<div class="cmdk-g">'+esc(it.group)+'</div>'; last=it.group; }
+    h+='<div class="cmdk-row'+(it.dim?' dim':'')+'" role="option" id="cmdkO'+i+'" data-cmdk-i="'+i+'"><span class="cmdk-ic">'+esc(it.ic)+'</span><span class="cmdk-t"><span class="cmdk-tt">'+it.t+'</span>'+(it.note?'<span class="cmdk-note">'+esc(it.note)+'</span>':'')+'</span><span class="cmdk-m">'+esc(it.m)+'</span></div>';
+  });
+  list.innerHTML=h; cmdkMark();
+}
+function cmdkMark(){
+  $$('#cmdkList .cmdk-row').forEach(function(r){ var on=+r.getAttribute('data-cmdk-i')===CMDK.sel; r.classList.toggle('sel',on); r.setAttribute('aria-selected',on?'true':'false'); if(on){ $('#cmdkInput').setAttribute('aria-activedescendant',r.id); if(r.scrollIntoView)r.scrollIntoView({block:'nearest'}); } });
+}
+function cmdkOpen(){
+  var el=cmdkEnsure(); if(CMDK.open){ $('#cmdkInput').focus(); return; }
+  CMDK.returnTo=document.activeElement; CMDK.open=true; CMDK.sel=0; el.hidden=false;
+  $('#cmdkInput').value=''; cmdkRender(); icons(); $('#cmdkInput').focus();
+}
+function cmdkClose(){
+  var el=$('#cmdk'); if(!el||!CMDK.open)return; CMDK.open=false; el.hidden=true;
+  var r=CMDK.returnTo; CMDK.returnTo=null; if(r&&document.body.contains(r)&&r.focus)try{ r.focus(); }catch(e){}
+}
+function cmdkToggle(){ if(CMDK.open)cmdkClose(); else cmdkOpen(); }
+function cmdkRun(i){
+  var it=CMDK.items[i]; if(!it)return;
+  CMDK.returnTo=null; cmdkClose(); it.run();
+}
+
+/* ---- Task templates: personal settings, read with built-in defaults, so there is
+   nothing to upgrade. The first edit saves the whole list. ---- */
+var DEFAULT_TASK_TEMPLATES=[
+  {id:'t-quote',name:'Chase a quote',words:'Chase {contractor} for the quote',days:3,subs:['Check the scope was sent','Ring if there is no reply']},
+  {id:'t-visit',name:'Site visit',words:'Visit {site}',days:7,subs:['Book access','Take photos']},
+  {id:'t-snag',name:'Snag list',words:'Walk the snag list at {site}',days:null,subs:[]}
+];
+function taskTemplates(){
+  var t=getPref('taskTemplates',null);
+  if(Array.isArray(t))return t;
+  return DEFAULT_TASK_TEMPLATES.map(function(x){ return {id:x.id,name:x.name,words:x.words,days:x.days,subs:x.subs.slice()}; });
+}
+function templateWords(t,job){
+  var contractor=(job&&jobSupplier(job))||'the contractor', site=(job&&jobSite(job))||'the site';
+  return String(t.words||'').replace(/\{contractor\}/g,contractor).replace(/\{site\}/g,site);
+}
+function templatesSettingsHtml(){
+  var list=taskTemplates();
+  return '<div class="panel" style="margin-bottom:16px" id="tplWrap"><div class="ph"><div><h3>Task templates</h3><p>Pick one when you log a task and it fills in the words, a due date and any subtasks. Changing a template never changes tasks you have already made. Write {contractor} or {site} to use the names from the job you pick.</p></div></div>'+
+    list.map(function(t,i){
+      return '<div class="tpl-row" data-tpl="'+i+'"><div class="grid-2"><div class="field"><label>Name</label><input data-tf="name" maxlength="40" value="'+esc(t.name)+'"></div><div class="field"><label>Due, days after today</label><input data-tf="days" type="number" min="0" max="365" placeholder="No due date" value="'+(t.days==null?'':esc(t.days))+'"></div></div>'+
+        '<div class="field"><label>Words it fills in</label><input data-tf="words" maxlength="200" value="'+esc(t.words)+'"></div>'+
+        '<div class="field"><label>Subtasks, one per line</label><textarea data-tf="subs" rows="2">'+esc((t.subs||[]).join('\n'))+'</textarea></div>'+
+        '<button type="button" class="btn danger sm" data-tpl-del="'+i+'"><i data-lucide="trash-2"></i>Remove</button></div>';
+    }).join('')+
+    (list.length<12?'<button type="button" class="btn" id="tplAdd"><i data-lucide="plus"></i>Add a template</button>':'<p class="st-note">That is the most templates, twelve. Remove one to add another.</p>')+'</div>';
+}
+function templateFieldChanged(el){
+  var row=el.closest('[data-tpl]'); if(!row)return; var i=+row.getAttribute('data-tpl'), list=taskTemplates().map(function(t){ return Object.assign({},t,{subs:(t.subs||[]).slice()}); }), t=list[i]; if(!t)return;
+  var f=el.getAttribute('data-tf'), v=el.value;
+  if(f==='name'){ v=v.trim().slice(0,40); if(!v){ toast('A template needs a name'); render(); return; } t.name=v; }
+  else if(f==='words'){ t.words=v.trim().slice(0,200); }
+  else if(f==='days'){ var n=parseInt(v,10); t.days=isFinite(n)&&n>=0?Math.min(n,365):null; el.value=t.days==null?'':t.days; }
+  else if(f==='subs'){ t.subs=v.split('\n').map(function(x){ return x.trim().slice(0,200); }).filter(Boolean).slice(0,12); }
+  setPref('taskTemplates',list); toast('Template saved');
+}
+function addTemplate(){
+  var list=taskTemplates().slice(); if(list.length>=12)return;
+  list.push({id:'t'+uid(),name:'New template',words:'',days:null,subs:[]}); setPref('taskTemplates',list); render(); toast('Template added');
+}
+function removeTemplate(i){
+  var list=taskTemplates().slice(), t=list[i]; if(!t)return;
+  confirmDel('Remove '+t.name+'?','Tasks you made with it are not changed.',function(){ list.splice(i,1); setPref('taskTemplates',list); render(); toast('Template removed'); },'Remove');
+}
+
+/* ---- Log a task, from any page. Same route as the Dot Log box: parseLineText, then addLine. ---- */
+function openQuickTask(){
+  var pre=(PANEL_KEY==='job'&&JOBPANEL.id&&workById(JOBPANEL.id))?JOBPANEL.id:'', tpls=taskTemplates(), chosen=-1;
+  var jobs='<option value="">None</option>'+DB.works.map(function(w){ return '<option value="'+w.id+'"'+(w.id===pre?' selected':'')+'>'+esc(workLabel(w))+'</option>'; }).join('');
+  openAdd('Log a task',
+    (tpls.length?'<div class="qt-lab">Templates</div><div class="qt-tpls" id="qtTpls">'+tpls.map(function(t,i){ return '<button type="button" class="qt-chip" data-qt="'+i+'" aria-pressed="false">'+esc(t.name)+'</button>'; }).join('')+'</div>':'')+
+    '<div class="field"><label>What needs doing</label><input id="qtText" maxlength="540" autocomplete="off" placeholder="Chase Altair for the quote #altair"></div>'+
+    '<div class="grid-2"><div class="field"><label>Job</label><select id="qtJob">'+jobs+'</select></div><div class="field"><label>Due date</label><input id="qtDue" type="date"></div></div>'+
+    '<div class="grid-2"><div class="field"><label>Waiting on</label><input id="qtWait" placeholder="nobody"></div><label class="qt-pri"><input type="checkbox" id="qtPri"> Priority *</label></div>'+
+    '<p class="st-note" id="qtSubs"></p><p class="st-note">Starts with . o - or * as in the Dot Log box. #collection files it. It goes on today.</p>',
+    function(){
+      var p=parseLineText($('#qtText').value,'task',$('#qtPri').checked?'priority':null);
+      if(!p.text){ toast('Write what needs doing first'); return false; }
+      var due=$('#qtDue').value; if(!validIsoDate(due))due='';
+      var l=addLine({text:p.text,kind:p.kind,mark:p.mark,start:isoIn(0),due:due,linkedWorkId:$('#qtJob').value,waitingOn:$('#qtWait').value,context:p.context,collectionId:p.collection?p.collection.id:'',area:defaultLogArea()});
+      if(!l)return false;
+      var t=chosen>=0?tpls[chosen]:null;
+      if(t)(t.subs||[]).forEach(function(sub){ addLine({text:sub,kind:'task',start:l.start,collectionId:l.collectionId,linkedWorkId:l.linkedWorkId,area:l.area,parentId:l.id}); });
+      toast('Task added for today'+(l.due?', due '+fmtDate(l.due):''));
+    });
+  var sv=$('#addSave'); if(sv){ sv.innerHTML='<i data-lucide="check"></i>Log it'; icons(); }
+  var tp=$('#qtTpls');
+  if(tp)tp.addEventListener('click',function(e){
+    var b=e.target.closest('[data-qt]'); if(!b)return; var i=+b.getAttribute('data-qt');
+    $$('#qtTpls .qt-chip').forEach(function(x){ x.classList.remove('on'); x.setAttribute('aria-pressed','false'); });
+    if(chosen===i){ chosen=-1; $('#qtSubs').textContent=''; return; }
+    chosen=i; b.classList.add('on'); b.setAttribute('aria-pressed','true');
+    var t=tpls[i], job=workById($('#qtJob').value);
+    $('#qtText').value=templateWords(t,job);
+    $('#qtDue').value=(t.days==null)?'':addDaysIso(isoIn(0),t.days);
+    $('#qtSubs').textContent=(t.subs&&t.subs.length)?'Also adds '+t.subs.length+' subtask'+(t.subs.length===1?'':'s')+': '+t.subs.join(', ')+'.':'';
+    $('#qtText').focus();
+  });
+  var tx=$('#qtText'); if(tx)tx.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); $('#addSave').click(); } });
+}
 /* ---- Job panel (V31.6). One panel for every way into a job. Tabs come from
    one list, JOB_TABS: a key, a label, a count, a body and a mount function.
    A new tab is one more entry. The Details tab is read-only: it leads with
@@ -5703,6 +5932,23 @@ function jobFilesList(r){
   return out;
 }
 function panelEmpty(icon,h,p){ return '<div class="pn-empty"><div class="ic"><i data-lucide="'+icon+'"></i></div><h3>'+esc(h)+'</h3><p>'+esc(p)+'</p></div>'; }
+/* One job in the project summary: what it is, where, who, how much, where it
+   stands and what is due next, so nobody has to click each one. */
+function jobNextTask(w){
+  var open=(DB.lines||[]).filter(function(l){ return l.linkedWorkId===w.id&&l.kind==='task'&&!l.done; });
+  if(!open.length)return {text:'No open tasks',none:true};
+  var due=open.filter(function(l){ return l.due; }).sort(function(a,b){ return a.due<b.due?-1:(a.due>b.due?1:(a.created||0)-(b.created||0)); });
+  if(!due.length)return {text:open.length+' open, none due',none:true};
+  var t=due[0]; return {text:t.text,due:t.due,late:t.due<isoIn(0)};
+}
+function projectJobCardHtml(w,current){
+  var meta=statusVisualMeta(w), nx=jobNextTask(w), desc=w.description||'';
+  var next=nx.none?'<span class="pj-next none">'+esc(nx.text)+'</span>':'<span class="pj-next'+(nx.late?' late':'')+'"><b>'+(nx.late?'Overdue':'Next due')+'</b> '+esc(nx.text)+' · '+esc(fmtDate(nx.due))+'</span>';
+  return '<button type="button" class="pj-job'+(current?' cur':'')+'" data-pn-job="'+esc(w.id)+'"'+(current?' aria-current="true"':'')+'>'+
+    '<span class="pj-top"><b>'+esc(w.wqRef||'—')+'</b>'+(current?'<span class="pj-here">This job</span>':'')+'<span class="pj-desc">'+esc(desc||'No description')+'</span><span class="pill" style="color:'+meta.c+';background:'+meta.bg+'">'+esc(statusLabel(w))+'</span></span>'+
+    '<span class="pj-mid"><span>'+esc(jobSite(w)||jobClient(w)||'No site')+'</span><span>'+esc(jobSupplier(w)||'No contractor')+'</span><span class="pj-val">'+esc(w.value===''||w.value==null?'No value':money(w.value))+'</span></span>'+
+    next+'</button>';
+}
 function panelDetailsHtml(r){
   var act=jobAction(r), late=nags(r), pj=projectOf(r);
   function row(k,v,cls){ return '<dt>'+esc(k)+'</dt><dd'+(cls?' class="'+cls+'"':'')+'>'+(v||'—')+'</dd>'; }
@@ -5724,13 +5970,10 @@ function panelDetailsHtml(r){
     (r.summary?row('Summary',esc(r.summary)):'')+
   '</dl>';
   if(pj){
-    var st=projectStats(pj.id), others=jobsOfProject(pj.id).filter(function(w){return w.id!==r.id;});
+    var st=projectStats(pj.id), all=jobsOfProject(pj.id).slice().sort(function(a,b){ return String(a.wqRef||'').localeCompare(String(b.wqRef||''),undefined,{numeric:true}); });
     h+='<div class="pn-h">Project</div><div class="pj-line"><span class="pchip">'+esc(pj.code)+'</span><span class="pj-line-nm">'+esc(pj.name||'Untitled project')+'</span></div>'+
       '<div class="pj-hint">'+st.n+(st.n===1?' job':' jobs')+' · '+esc(money(st.value))+' · '+(st.complete?'complete':st.open+' still open')+'</div>';
-    if(others.length) h+='<div class="pj-list" style="margin-top:9px">'+others.map(function(w){
-      var meta=statusVisualMeta(w);
-      return '<button type="button" class="pj-other" data-pn-job="'+esc(w.id)+'"><b>'+esc(w.wqRef||'—')+'</b><span>'+esc(jobSite(w)||jobClient(w)||'')+'</span><span class="pill" style="color:'+meta.c+';background:'+meta.bg+'">'+esc(statusLabel(w))+'</span></button>';
-    }).join('')+'</div>';
+    if(all.length>1) h+='<div class="pj-list pj-sum" style="margin-top:9px">'+all.map(function(w){ return projectJobCardHtml(w,w.id===r.id); }).join('')+'</div>';
   }
   h+='<div class="pn-foot"><button class="btn" data-pn-act="edit"><i data-lucide="pencil"></i>Edit job</button></div>';
   return h;
@@ -6269,7 +6512,9 @@ function wireChrome(){
   $('#cogBtn').addEventListener('click',function(){ go('settings'); });
   $('#themeQuick').addEventListener('click',function(e){ var b=e.target.closest('[data-mode]'); if(b)setAppearanceMode(b.dataset.mode); });
   document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-accent-opt]'); if(b)setAppearanceAccent(b.dataset.accentOpt); });
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&panelCurrent()) closePanel(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&panelCurrent()&&!(CMDK&&CMDK.open)) closePanel(); });
+  document.addEventListener('keydown',function(e){ if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&String(e.key).toLowerCase()==='k'){ e.preventDefault(); cmdkToggle(); } });
+  var cmdkB=$('#cmdkBtn'); if(cmdkB){ cmdkB.addEventListener('click',function(){ cmdkOpen(); }); var ck=$('.cmdk-key',cmdkB); if(ck)ck.textContent=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent||'')?'\u2318 K':'Ctrl K'; }
   document.addEventListener('keydown',function(e){ if(e.key!=='/'||view!=='tasks'||e.ctrlKey||e.metaKey||e.altKey)return; var t=e.target; if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return; var si=$('#wlSearch'); if(si){ e.preventDefault(); si.focus(); si.select(); } });
   var bg=$('#burger'); if(bg)bg.addEventListener('click',function(){ $('#side').classList.toggle('show'); });
   $('#confCancel').addEventListener('click',closeConfirm);
