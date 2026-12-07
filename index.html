@@ -730,6 +730,11 @@ body.resizing-panel{ cursor:col-resize; user-select:none; -webkit-user-select:no
 .pn-file:first-child{ border-top:0; }
 .pn-fmeta{ font-size:0.72rem; color:var(--ink-3); margin-top:5px; }
 .pn-fmeta button{ font-weight:650; color:var(--accent); }
+.pn-fmeta .pn-frm{ color:var(--red); }
+.pn-fbar{ display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+.pn-fhint{ font-size:0.78rem; color:var(--ink-3); }
+.pn-drop{ outline:2px dashed var(--accent); outline-offset:-4px; background:color-mix(in srgb,var(--accent) 8%,transparent); border-radius:var(--r-md); }
+.toast-undo{ margin-left:6px; font:inherit; font-weight:700; color:inherit; background:none; border:0; cursor:pointer; padding:0 2px; text-decoration:underline; }
 .pn-fmeta button:hover{ text-decoration:underline; }
 .pn-hist .ev-run{ padding-left:0; }
 tbody tr.pn-on, tbody tr.pn-on:hover{ background:var(--surface-2); box-shadow:inset 3px 0 0 var(--accent); }
@@ -3997,7 +4002,6 @@ function viewOverview(){
   '<th class="hide-sm">'+boardHeader('nextAction','Next action')+'</th>'+
   '<th>'+boardHeader('dueDate','Due')+'</th>'+
   '<th>Updates</th>'+
-  '<th></th>'+
 '</tr>'+
             '</thead>'+
             '<tbody>'+
@@ -4037,7 +4041,6 @@ function rowHtml(r){
     '<td class="edit hide-sm" data-f="nextAction" style="max-width:180px">'+esc(r.nextAction||'—')+'</td>'+
     '<td class="edit" data-f="dueDate" style="'+(overdue?'color:var(--red);font-weight:650':'')+'">'+fmtDate(r.dueDate)+'</td>'+
     '<td><button class="comment-btn" data-comment title="Open updates"><i data-lucide="message-square"></i><span class="n">'+cc+'</span>'+(hasPin?'<span class="pindot"></span>':'')+'</button></td>'+
-    '<td class="col-act"><button class="row-del" data-del title="Delete work"><i data-lucide="x"></i></button></td>'+
   '</tr>';
 }
 
@@ -4220,7 +4223,7 @@ function cycleStatus(pill){
   });
 }
 
-function delWork(id){ var r=workById(id); confirmDel('Delete work?',(r.wqRef||'This work')+' will be permanently removed from this device.',function(){ DB.works=DB.works.filter(function(x){return x.id!==id;}); pruneProjects(); save(); render(); toast('Work deleted'); }); }
+/* Jobs are never deleted. They are cancelled with a reason (decided 7 Dec 2026). */
 var viInternal='g', internalCols=3;
 function viewInternal(){
   var list=DB.internal;
@@ -5533,7 +5536,6 @@ if(sortButton){
       if(e.target.closest('[data-openjob]')){ openJobPanel(rowIdOf(e.target),'details'); return; }
       var st=e.target.closest('[data-status]'); if(st){ cycleStatus(st); return; }
       if(e.target.closest('[data-comment]')){ openJobPanel(rowIdOf(e.target),'updates'); return; }
-      if(e.target.closest('[data-del]')){ delWork(rowIdOf(e.target)); return; }
       var ed=e.target.closest('td.edit'); if(ed){ startEdit(ed); return; }
     };
     c.oninput=function(e){ if(e.target.id==='q'){ q=e.target.value; var tb=$('#content tbody'); if(tb){ tb.innerHTML=filteredRows().map(rowHtml).join(''); icons(); } } };
@@ -5816,10 +5818,6 @@ function openJob(id,preset){
       )+
     '</div>'+
     '<div class="modal-foot">'+
-      (isNew
-        ?''
-        :'<button class="btn danger" id="jDelete"><i data-lucide="trash-2"></i>Delete</button>'
-      )+
       '<div class="grow"></div>'+
       '<button class="btn" id="jCancel">Cancel</button>'+
       '<button class="btn pri" id="jSave"><i data-lucide="check"></i>Save work</button>'+
@@ -5915,29 +5913,6 @@ function openJob(id,preset){
   $('#jCancel').addEventListener('click',function(){
     closeScrimModal('jobScrim','jobModal');
   });
-
-  if(!isNew){
-    var jd=$('#jDelete');
-
-    if(jd){
-      jd.addEventListener('click',function(){
-        confirmDel(
-          'Delete work?',
-          (r.wqRef||'This work')+' will be permanently removed.',
-          function(){
-            DB.works=DB.works.filter(function(x){
-              return x.id!==r.id;
-            });
-            pruneProjects();
-            save();
-            closeScrimModal('jobScrim','jobModal');
-            render();
-            toast('Work deleted');
-          }
-        );
-      });
-    }
-  }
 
   $('#jSave').addEventListener('click',function(){
     var prevDue=r.dueDate;
@@ -6385,16 +6360,65 @@ function panelTasksMount(r,el){
     if(l&&l.linkedWorkId===r.id)lineOpenEditor(l.id);
   };
 }
+/* ---- Files tab: add by button or drag, remove with an Undo ---- */
+var UNDO_MS=10000;
+function undoToast(msg,onUndo,onDone){
+  var w=$('#toasts'); if(!w){ if(onDone)onDone(); return; }
+  var t=document.createElement('div'), done=false, tm;
+  t.className='toast'; t.innerHTML='<i data-lucide="circle-check-big"></i><span></span><button type="button" class="toast-undo">Undo</button>';
+  t.querySelector('span').textContent=msg; w.appendChild(t); icons();
+  var finish=function(undo){ if(done)return; done=true; clearTimeout(tm); t.remove(); if(undo)onUndo(); else if(onDone)onDone(); };
+  tm=setTimeout(function(){ finish(false); },UNDO_MS);
+  t.querySelector('.toast-undo').onclick=function(){ finish(true); };
+}
 function panelFilesHtml(r){
   var list=jobFilesList(r);
-  if(!list.length) return panelEmpty('paperclip','No files on this job yet','Photos, worksheets and certificates you attach to an update show up here.');
-  return list.map(function(x){
-    return '<div class="pn-file">'+attHtml([x.a])+'<div class="pn-fmeta">'+esc(x.c.by||'You')+' · '+evTime(x.c.t)+' · <button type="button" data-pn-goto="updates">See the update</button></div></div>';
+  var bar='<div class="pn-fbar"><button type="button" class="btn sm" data-pn-addfile><i data-lucide="paperclip"></i>Add files</button><span class="pn-fhint">or drag files here</span><input type="file" id="pnFileIn" multiple hidden></div>';
+  if(!list.length) return bar+panelEmpty('paperclip','No files on this job yet','Add photos, worksheets and certificates here, or attach them to an update.');
+  return bar+list.map(function(x){
+    return '<div class="pn-file">'+attHtml([x.a])+'<div class="pn-fmeta">'+esc(x.c.by||'You')+' · '+evTime(x.c.t)+' · <button type="button" data-pn-goto="updates">See the update</button> · <button type="button" class="pn-frm" data-pn-rmfile="'+esc(x.a.id||'')+'">Remove</button></div></div>';
   }).join('');
+}
+function panelFilesAdd(r,fileList){
+  var fs=Array.prototype.slice.call(fileList||[]); if(!fs.length)return;
+  Promise.all(fs.map(function(f){return idbPutFile(f);})).then(function(refs){
+    r.comments=r.comments||[];
+    r.comments.push({id:uid(),t:Date.now(),by:'L. Smith',type:'note',html:'',txt:'Added '+(refs.length===1?'a file':refs.length+' files'),attachments:refs,fileDrop:true});
+    save(); refreshOverviewRow(r.id); openJobPanel(r.id,'files',true);
+    calcFileBytes().then(function(){ var sm=$('#storageMeterWrap'); if(sm)renderStorageMeter(sm); });
+    toast(refs.length===1?'File added':refs.length+' files added');
+  }).catch(function(){ toast('A file could not be saved. Try a smaller file.'); });
+}
+function panelFilesRemove(r,fid){
+  var c=null, idx=-1, att=null;
+  (r.comments||[]).some(function(x){ var i=(x.attachments||[]).findIndex(function(a){return a.id===fid;}); if(i>=0){ c=x; idx=i; att=x.attachments[i]; return true; } return false; });
+  if(!c)return;
+  c.attachments.splice(idx,1);
+  var dropped=false, cIdx=-1;
+  if(c.fileDrop&&!c.attachments.length){ cIdx=r.comments.indexOf(c); r.comments.splice(cIdx,1); dropped=true; }
+  save(); refreshOverviewRow(r.id); openJobPanel(r.id,'files',true);
+  undoToast('Removed '+(att.name||'file'),function(){
+    if(dropped)r.comments.splice(Math.min(cIdx,r.comments.length),0,c);
+    c.attachments.splice(Math.min(idx,c.attachments.length),0,att);
+    save(); refreshOverviewRow(r.id); openJobPanel(r.id,'files',true);
+  },function(){
+    if(att.store==='idb')idbDeleteFile(att.id).then(function(){ calcFileBytes().then(function(){ var sm=$('#storageMeterWrap'); if(sm)renderStorageMeter(sm); }); }).catch(function(){});
+  });
 }
 function panelFilesMount(r,el){
   bindAttachmentLinks(el);
-  el.onclick=function(e){ var g=e.target.closest('[data-pn-goto]'); if(g)openJobPanel(r.id,g.getAttribute('data-pn-goto')); };
+  var input=$('#pnFileIn',el);
+  el.onclick=function(e){
+    var g=e.target.closest('[data-pn-goto]'); if(g){ openJobPanel(r.id,g.getAttribute('data-pn-goto')); return; }
+    if(e.target.closest('[data-pn-addfile]')){ if(input)input.click(); return; }
+    var rm=e.target.closest('[data-pn-rmfile]'); if(rm){ panelFilesRemove(r,rm.getAttribute('data-pn-rmfile')); }
+  };
+  if(input)input.onchange=function(){ var f=input.files; panelFilesAdd(r,f); input.value=''; };
+  var depth=0;
+  el.ondragenter=function(e){ if(e.dataTransfer&&Array.prototype.indexOf.call(e.dataTransfer.types||[],'Files')>=0){ e.preventDefault(); depth++; el.classList.add('pn-drop'); } };
+  el.ondragover=function(e){ if(e.dataTransfer&&Array.prototype.indexOf.call(e.dataTransfer.types||[],'Files')>=0){ e.preventDefault(); e.dataTransfer.dropEffect='copy'; } };
+  el.ondragleave=function(){ depth=Math.max(0,depth-1); if(!depth)el.classList.remove('pn-drop'); };
+  el.ondrop=function(e){ if(!(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length))return; e.preventDefault(); depth=0; el.classList.remove('pn-drop'); panelFilesAdd(r,e.dataTransfer.files); };
 }
 function panelHistoryHtml(r){
   var items=(r.events||[]).slice().sort(function(a,b){return b.t-a.t;});
