@@ -842,7 +842,7 @@ button.wl-tag:hover{ color:var(--accent); text-decoration:underline; }
 .wl-cchip{ border:1px solid var(--line); background:var(--surface); border-radius:20px; padding:3px 12px; font-size:0.8rem; font-weight:650; color:var(--accent-deep); }
 .wl-cchip:hover{ background:var(--accent-soft); }
 .wl-cal{ list-style:none; margin-top:6px; }
-.wl-cal li{ display:grid; grid-template-columns:28px 20px minmax(0,1fr) auto; gap:6px; padding:2px 0; font-size:0.9rem; border-bottom:1px dotted var(--line); min-height:30px; align-items:baseline; cursor:pointer; }
+.wl-cal li{ display:grid; grid-template-columns:28px 20px minmax(0,1fr); gap:6px; padding:2px 0; font-size:0.9rem; border-bottom:1px dotted var(--line); min-height:30px; align-items:baseline; cursor:pointer; }
 .wl-cal li:hover{ background:color-mix(in srgb,var(--ink) 6%,transparent); }
 .wl-cal li b{ font-weight:650; text-align:right; }
 .wl-cal li > span{ color:var(--ink-3); }
@@ -855,8 +855,13 @@ button.wl-tag:hover{ color:var(--accent); text-decoration:underline; }
 .cal-ev[data-fin]{ text-decoration:line-through; color:var(--ink-3); }
 .wl-cal li > div{ display:flex; flex-wrap:wrap; gap:0 18px; min-width:0; background:none; }
 .wl-more2{ font-size:0.8rem; font-weight:650; color:var(--accent); }
-.wl-addcal{ opacity:0; color:var(--ink-3); padding:0 6px; font-size:1rem; }
-.wl-cal li:hover .wl-addcal, .wl-addcal:focus-visible{ opacity:1; }
+.cal-ev{ font:inherit; color:inherit; background:none; border:0; padding:0; text-align:left; cursor:pointer; }
+.cal-ev:hover, .cal-ev:focus-visible{ text-decoration:underline; }
+.cal-ev[data-fin]:hover{ text-decoration:line-through underline; }
+.wl-calnum{ font:inherit; font-weight:650; text-align:right; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+.wl-calnum:hover, .wl-calnum:focus-visible{ color:var(--accent); text-decoration:underline; }
+.wl-calin{ flex:1 1 100%; min-width:0; font:inherit; padding:5px 10px; border:2px solid var(--accent); border-radius:8px; background:var(--paper,#fff); color:var(--ink); margin:2px 0; }
+.wl-cal li.adding{ cursor:default; }
 .wl-subnote{ font-size:0.78rem; color:var(--ink-3); margin-bottom:8px; }
 .wl-slim{ display:flex; gap:8px; margin:8px 0 6px; }
 .wl-slim input, .wl-fut input{ flex:1; min-width:0; padding:7px 10px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--paper); font-size:0.86rem; outline:none; }
@@ -2196,7 +2201,7 @@ function setAppearanceAccent(accent){
   if(view==='settings')render();
 }
 function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
-var CURRENT_SCHEMA_VERSION=19;
+var CURRENT_SCHEMA_VERSION=20;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
   function(data){
@@ -2447,6 +2452,11 @@ var MIGRATIONS=[
     (data.clients||[]).forEach(function(c){ (c.managers||[]).forEach(function(m){ (m.sites||[]).forEach(function(s){ if(typeof s.note!=='string')s.note=''; }); }); });
     (data.scps||[]).forEach(function(p){ if(typeof p.note!=='string')p.note=''; });
     return data;
+  },
+  // v19 -> v20: a task on a day is due that day. Open tasks with no due date take the day they sit on.
+  function(data){
+    (data.lines||[]).forEach(function(l){ if(l&&l.kind==='task'&&!l.done&&l.start&&!l.due&&!l.parentId)l.due=l.start; });
+    return data;
   }
 ];
 
@@ -2650,7 +2660,9 @@ function seed(){
   return runMigrations(d);
 }
 function sampleLine(text,f){
-  return Object.assign({id:'l'+uid(),text:text,kind:'task',start:isoIn(0),month:'',due:'',done:false,doneAt:null,moves:0,linkedWorkId:'',waitingOn:'',collectionId:'',context:'',mark:null,area:'work',ownerId:LOCAL_USER.id,parentId:null,notes:'',created:Date.now(),source:null},f||{});
+  var l=Object.assign({id:'l'+uid(),text:text,kind:'task',start:isoIn(0),month:'',due:'',done:false,doneAt:null,moves:0,linkedWorkId:'',waitingOn:'',collectionId:'',context:'',mark:null,area:'work',ownerId:LOCAL_USER.id,parentId:null,notes:'',created:Date.now(),source:null},f||{});
+  if(l.kind==='task'&&l.start&&!l.due&&!l.parentId)l.due=l.start;
+  return l;
 }
 function icons(){ try{ if(window.lucide) window.lucide.createIcons(); }catch(e){} }
 function showToast(msg){ var w=$('#toasts'); if(!w)return; var t=document.createElement('div'); t.className='toast'; t.innerHTML='<i data-lucide="circle-check-big"></i>'+esc(msg); w.appendChild(t); icons(); setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(function(){t.remove();},300);},2600); }
@@ -3055,9 +3067,10 @@ function openSide(){ var s=$('#side'), b=$('#sideBack'); if(s)s.classList.add('s
 function overdueCount(){ return DB.works.filter(nags).length; }
 /* One rule for jobs and lines, and the due date is the date that matters.
    A task with a due date is Overdue once it has passed, and Due soon within 7
-   days. A past start date never matters when there is a due date. A task with
-   no due date whose start date has passed is "No due date". A waiting task
-   with no due date is Chase on its start date. Nothing finished, held, done
+   days. A past start date never matters when there is a due date. A task is
+   due on the day it sits on. Only a task whose due date was removed by hand, or one
+   left in a past month's list, reads "No due date". A waiting task
+   is Chase on its defer date (else its due date, else now) until the due date passes. Nothing finished, held, done
    or not a task counts. */
 function weeklyReviewDays(){ return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; }
 function weeklyReviewDay(){ var d=getPref('weeklyReviewDay',0);return Number.isInteger(d)&&d>=0&&d<=6?d:0; }
@@ -3066,11 +3079,12 @@ function weeklyReviewRows(today){
   var weekly=weeklyReviewActive(today), seen=getPref('weeklyReviewedTasks',{});
   var reviewed=seen.day===today&&Array.isArray(seen.ids)?seen.ids:[];
   return DB.lines.reduce(function(rows,l){
-    var a=attentionFor('line',l), review=weekly&&reviewed.indexOf(l.id)<0&&l.kind==='task'&&!l.done&&lineDay(l)===today&&!(a&&a.migration);
+    var a=attentionFor('line',l), review=weekly&&reviewed.indexOf(l.id)<0&&l.kind==='task'&&!l.done&&lineDay(l)===today&&!(a&&(a.migration||a.chase));
     if(a||review)rows.push({kind:'line',line:l,date:a?a.date:(l.due||today),over:!!(a&&a.over),chase:!!(a&&a.chase),decide:!!(a&&a.decide),migration:review||!!(a&&a.migration),review:review});
     return rows;
   },[]);
 }
+function lineChaseDay(l){ return validIsoDate(l.defer)?l.defer:(l.due||l.start||isoIn(0)); }
 function attentionFor(kind,rec){
   var today=isoIn(0), wk=isoIn(7), date='', chase=false, decide=false, migration=false;
   if(kind==='job'){
@@ -3078,13 +3092,16 @@ function attentionFor(kind,rec){
     date=rec.dueDate;
   }else{
     if(rec.done||rec.kind!=='task')return null;
-    if(rec.due)date=rec.due;
-    else if(rec.waitingOn&&rec.start){ date=rec.start; chase=true; }
+    /* Waiting on someone: chase on the defer date, else the due date, else straight away.
+       Chasing comes before migration. Only a passed due date sends it there. */
+    if(rec.waitingOn&&!(rec.due&&rec.due<today)){ date=lineChaseDay(rec); chase=true; }
+    else if(rec.due)date=rec.due;
     else if(rec.start&&rec.start<today){ date=rec.start; decide=true; }
-    migration=!!((rec.due&&rec.due<today)||decide||(chase&&date<today));
+    else if(!rec.start&&rec.month&&rec.month<today.slice(0,7)){ date=rec.month+'-'+daysInMonthIso(rec.month); decide=true; }
+    migration=!!((rec.due&&rec.due<today)||decide);
   }
   if(!date||date>wk)return null;
-  return {kind:kind,date:date,over:date<today&&!decide,chase:chase,decide:decide,migration:migration};
+  return {kind:kind,date:date,over:chase?date<=today:(date<today&&!decide),chase:chase,decide:decide,migration:migration};
 }
 function updateNavCounts(){
   var w=$('#nc-works'); if(w){ w.textContent=DB.works.length; w.classList.toggle('amber',overdueCount()>0); }
@@ -3330,7 +3347,11 @@ var  overdue=items.filter(function(it){return  it.over;}).length;
     var t=it.line, lw=t.linkedWorkId?workById(t.linkedWorkId):null;
     var lab=it.review?'Weekly review':it.decide?'No due date':(it.chase?(it.over?'Chase now':'Chase'):(it.over?'Overdue':'Due soon'));
     var meta=[lw?jobSite(lw):'',lw&&lw.wqRef,'Dot Log'].filter(Boolean).map(esc).join(' · ');
-    var actions=(it.over||it.decide||it.review)?'<div class="attn-actions">'+
+    var actions=(it.chase&&it.over)?'<div class="attn-actions">'+
+      '<button type="button" class="btn sm" data-attn-action="done" data-task-id="'+t.id+'">× Done</button>'+
+      '<button type="button" class="btn sm" data-attn-action="chased" data-task-id="'+t.id+'">Chased · again in 3 days</button>'+
+      '<label class="btn sm attn-pick">→ Chase on…<input type="date" data-attn-defer="'+t.id+'" aria-label="Chase '+esc(t.text)+' on" title="Chase on"></label>'+
+    '</div>':(it.over||it.decide||it.review)?'<div class="attn-actions">'+
       '<button type="button" class="btn sm" data-attn-action="done" data-task-id="'+t.id+'">× Done</button>'+
       '<button type="button" class="btn sm" data-attn-action="next-week" data-task-id="'+t.id+'">&gt; Next week</button>'+
       '<button type="button" class="btn sm" data-attn-action="future-month" data-task-id="'+t.id+'">&lt; Future log</button>'+
@@ -3340,7 +3361,7 @@ var  overdue=items.filter(function(it){return  it.over;}).length;
     return '<div class="attn-row task" data-attntask="'+t.id+'">'+
       '<span class="attn-tag '+((it.review||it.decide)?'decide':(it.chase?(it.over?'now':'chase'):(it.over?'over':'soon')))+'"><i data-lucide="'+(it.chase?'phone-call':'calendar')+'"></i>'+lab+'</span>'+
       '<div class="attn-main"><div class="attn-ref">'+esc(t.text)+'</div><div class="attn-desc">'+meta+'</div></div>'+
-      '<span class="attn-due" style="'+(it.over?'color:var(--red)':(it.decide?'color:var(--ink-3);font-weight:550':''))+'">'+(it.decide?'started '+fmtDate(it.date):fmtDate(it.date))+'</span>'+
+      '<span class="attn-due" style="'+(it.over?'color:var(--red)':(it.decide?'color:var(--ink-3);font-weight:550':''))+'">'+(it.decide?(t.start?'on '+fmtDate(it.date):'from '+monthName(t.month)):fmtDate(it.date))+'</span>'+
       actions+
     '</div>';
   };
@@ -4653,14 +4674,14 @@ function lineDay(l){
   if(l.parentId){ var p=lineById(l.parentId); if(p&&p.kind==='task'&&p.due)return p.due; }
   return l.start||'';
 }
-/* The date picked while logging. For a task, a date from today onward is its due date. A past
-   date, or any date on an event or note, is simply the day it goes on. */
-function logDates(kind,pick,todayIsDue){
-  var t=isoIn(0);
-  if(!validIsoDate(pick))return {start:t,due:''};
-  if(kind!=='task'||pick<t)return {start:pick,due:''};
-  if(pick===t&&!todayIsDue)return {start:t,due:''};
-  return {start:t,due:pick};
+/* The date picked while logging. For a task it is always the due date, and with no date
+   picked the task is due today. So a task on a day is due that day. A task only has no due
+   date when the due date is removed by hand. On an event or note the date is just its day. */
+function logDates(kind,pick){
+  var t=isoIn(0), ok=validIsoDate(pick);
+  if(kind!=='task')return {start:ok?pick:t,due:''};
+  if(!ok)return {start:t,due:t};
+  return {start:pick<t?pick:t,due:pick};
 }
 function lineWhen(l){ var d=lineDay(l); return d?fmtDayLong(d):(l.month?monthYear(l.month):''); }
 /* ---- collections ---- */
@@ -4697,8 +4718,10 @@ function addLine(f){
   var start=validIsoDate(f.start)?f.start:'', month=validMonthIso(f.month)?f.month:'';
   if(!start&&!month)start=isoIn(0);
   if(start)month='';
+  var due=validIsoDate(f.due)?f.due:'';
+  if(kind==='task'&&start&&!due&&!f.parentId&&!f.noDue)due=start;
   var col=colById(f.collectionId);
-  var l={id:'l'+uid(),text:text,kind:kind,start:start,month:month,due:validIsoDate(f.due)?f.due:'',
+  var l={id:'l'+uid(),text:text,kind:kind,start:start,month:month,due:due,defer:validIsoDate(f.defer)?f.defer:'',
     done:false,doneAt:null,moves:0,linkedWorkId:f.linkedWorkId||'',waitingOn:String(f.waitingOn||'').trim(),
     context:String(f.context||'').trim(),collectionId:col?col.id:'',mark:mark,
     area:col?col.area:(logArea(f.area)?f.area:defaultLogArea()),ownerId:LOCAL_USER.id,parentId:f.parentId||null,
@@ -4724,8 +4747,9 @@ function parseLineText(raw,kind,mark){
 }
 function lineWarnings(l){
   var out=[], w=l.linkedWorkId?workById(l.linkedWorkId):null;
-  if(l.due&&l.start&&l.start>l.due)out.push('The start date is after the due date. Adjust the due date, or move the start date.');
+  if(l.due&&l.start&&l.start>l.due)out.push('The due date is before the day this was logged. Pick a later due date.');
   else if(l.due&&l.month&&l.month>l.due.slice(0,7))out.push('The planned month is after the due date. Adjust the due date, or move the task to an earlier month.');
+  if(l.due&&l.defer&&l.defer>l.due)out.push('The defer date is after the due date. Chase before it is due.');
   if(l.due&&w&&w.dueDate&&l.due>w.dueDate)out.push('This is due after the job itself ('+fmtDate(w.dueDate)+'). That is allowed. It is only a heads-up.');
   return out;
 }
@@ -4828,9 +4852,9 @@ function lineRowHtml(l,o){
   var w=l.linkedWorkId?workById(l.linkedWorkId):null, col=colById(l.collectionId), kids=lineKids(l.id), par=l.parentId?lineById(l.parentId):null;
   if(w){ var jc=jobChipText(w); chips+='<span class="wl-chip job" data-openwork="'+w.id+'" title="Open the job: '+esc(workLabel(w)+(w.description?' · '+w.description:''))+'"><b>'+esc(jc.ref)+'</b>'+(jc.more?'<span class="jm">'+esc(jc.more)+'</span>':'')+'</span>'; }
   if(l.due)chips+='<span class="wl-chip '+(late?'late':'due')+'">'+(late?'overdue ':'due ')+esc(fmtDate(l.due))+'</span>';
-  if(l.kind==='task'&&l.waitingOn&&!l.done)chips+='<span class="wl-chip wait">waiting on '+esc(l.waitingOn)+(l.start?' · chase '+esc(fmtDate(l.start)):'')+'</span>';
+  if(l.kind==='task'&&l.waitingOn&&!l.done)chips+='<span class="wl-chip wait">waiting on '+esc(l.waitingOn)+' · chase '+esc(fmtDate(lineChaseDay(l)))+'</span>';
   if(l.due&&w&&w.dueDate&&l.due>w.dueDate)chips+='<span class="wl-chip warnc" title="Due after the job itself ('+esc(fmtDate(w.dueDate))+')">after job due</span>';
-  if(l.due&&l.start&&l.start>l.due&&!l.done)chips+='<span class="wl-chip warnc" title="Start date is after the due date">starts after due</span>';
+  if(l.due&&l.start&&l.start>l.due&&!l.done)chips+='<span class="wl-chip warnc" title="The due date is before the day it was logged">due before logged</span>';
   if(kids.length)chips+='<span class="wl-chip">'+kids.filter(function(k){return k.done;}).length+'/'+kids.length+' subtasks</span>';
   if(o.showDay&&lineWhen(l))quiet+='<span class="wl-q">'+esc(lineWhen(l))+'</span>';
   if(l.struck)quiet+='<span class="wl-q">not worth it</span>';
@@ -4864,7 +4888,7 @@ function wlCaptureHtml(logDate,placeholder){
   var jobs='<option value="">None</option>'+DB.works.map(function(w){ return '<option value="'+w.id+'">'+esc(workLabel(w))+'</option>'; }).join('');
   return '<div class="wl-cap"><div class="wl-caprow">'+tg('task','•','Task')+tg('event','○','Event')+tg('note','–','Note')+mk('priority','Priority')+'</div>'+
     '<input id="wlInput" class="wl-input" autocomplete="off" maxlength="540" placeholder="'+esc(placeholder||'Rapid log…  e.g.  . Ring Altair about the PO dates #altair')+'" aria-label="Log a task" title=". task   o event   - note   * priority   then a space. #collection and @context anywhere.">'+
-    '<div class="wl-capfoot"><label class="wl-capdate" title="For a task this is its due date, and the day it shows on. Leave it empty to log it on today with no due date."><span id="wlDateLab">'+(wl.kind==='task'?'Due date':'Day')+'</span><input id="wlDue" type="date" value="'+esc(logDate||'')+'"></label>'+
+    '<div class="wl-capfoot"><label class="wl-capdate" title="For a task this is its due date, and the day it shows on. Leave it empty and it is due today."><span id="wlDateLab">'+(wl.kind==='task'?'Due date':'Day')+'</span><input id="wlDue" type="date" value="'+esc(logDate||'')+'"></label>'+
       '<button type="button" class="wl-more" data-wl-more aria-expanded="'+(!!wl.extras)+'">Optional extras '+(wl.extras?'▴':'▾')+'</button><button class="btn pri" id="wlLog">Log it</button></div>'+
     '<div class="wl-extras'+(wl.extras?' open':'')+'">'+
       '<label>Link a job<select id="wlJob">'+jobs+'</select></label>'+
@@ -4943,14 +4967,16 @@ function viewMonth(){
   for(i=1;i<=n;i++){
     var d=m+'-'+(i<10?'0'+i:i), w=dateFromIso(d).getDay();
     var list=dated.filter(function(l){return lineDay(l)===d;}).sort(function(a,b){return (a.created||0)-(b.created||0);});
-    var body=list.slice(0,3).map(function(l){ return '<span class="cal-ev" data-k="'+l.kind+'"'+(l.done?' data-fin="1"':'')+'>'+esc(l.text)+'</span>'; }).join('')+(list.length>3?'<span class="wl-more2">+'+(list.length-3)+' more</span>':'');
-    cal+='<li class="'+((w===0||w===6)?'wk ':'')+(d===t?'today':'')+'" data-wl-goday="'+d+'"><b>'+i+'</b><span>'+'SMTWTFS'.charAt(w)+'</span><div>'+body+'</div><button type="button" class="wl-addcal" data-wl-addcal="'+d+'" aria-label="Add a task on '+esc(fmtDate(d))+'">+</button></li>';
+    var body=list.map(function(l){ return '<button type="button" class="cal-ev" data-wl-calline="'+l.id+'" data-k="'+l.kind+'"'+(l.done?' data-fin="1"':'')+' title="Edit">'+esc(l.text)+'</button>'; }).join('');
+    /* Click a day to write on it right here. The day number opens its week. */
+    if(wl.calAdd===d)body+='<input class="wl-calin" data-wl-calin="'+d+'" maxlength="540" placeholder="'+esc(fmtDate(d))+': task, or o event, - note" aria-label="Add on '+esc(fmtDate(d))+'">';
+    cal+='<li class="'+((w===0||w===6)?'wk ':'')+(d===t?'today ':'')+(wl.calAdd===d?'adding':'')+'" data-wl-calday="'+d+'"><button type="button" class="wl-calnum" data-wl-goday="'+d+'" title="Open this week">'+i+'</button><span>'+'SMTWTFS'.charAt(w)+'</span><div>'+body+'</div></li>';
   }
   var tasks=DB.lines.filter(function(l){return !lineDay(l)&&l.month===m&&lineVisible(l);}).sort(function(a,b){return (a.created||0)-(b.created||0);});
   var peek=DB.lines.filter(function(l){return lineVisible(l)&&((lineDay(l)&&mOf(lineDay(l))===nm)||(!lineDay(l)&&l.month===nm));}).sort(function(a,b){return (lineDay(a)||'~').localeCompare(lineDay(b)||'~');});
   var glyph={task:'•',event:'○',note:'–'};
   var top=wlTopHtml('<span class="wl-pager"><button class="btn sm" data-wl-month="-1" title="Earlier month">&larr;</button><button class="btn sm" data-wl-month="0"'+(m===mOf(t)?' disabled':'')+'>This month</button><button class="btn sm" data-wl-month="1" title="Later month">&rarr;</button></span><span class="wl-weeklabel">Monthly log</span>');
-  var main='<h2 class="wl-h2">'+esc(monthYear(m))+'</h2><p class="wl-sub">Calendar: everything dated this month. Click a day to open its week, or + to log on it.</p><ul class="wl-cal">'+cal+'</ul>';
+  var main='<h2 class="wl-h2">'+esc(monthYear(m))+'</h2><p class="wl-sub">Calendar: everything dated this month. Click a day to add to it (start with o for an event, - for a note). Click an item to edit it, or the date number to open its week.</p><ul class="wl-cal">'+cal+'</ul>';
   var side='<div class="wl-card"><div class="wl-cardhead"><b>Tasks this month</b></div><p class="wl-subnote">Sometime in '+esc(monthName(m))+', no set day. Once a task is put on a day it lives on the calendar.</p>'+
     (tasks.length?'<ul class="wl-list">'+tasks.map(function(l){return lineRowHtml(l);}).join('')+'</ul>':'<p class="wl-none">No tasks yet.</p>')+
     '<div class="wl-slim"><input data-wl-monthadd="'+m+'" maxlength="540" placeholder="+ Add a task for '+esc(monthName(m))+', then Enter" aria-label="Add a monthly task"><button class="btn sm" data-wl-monthaddbtn="'+m+'">Add</button></div></div>'+
@@ -4997,7 +5023,7 @@ function wlColAdd(){
   var p=parseLineText(inp.value,wl.colType||'task');
   if(!p.text){ toast('Write something first'); return; }
   var di=$('#wlColDate'), d=(di&&validIsoDate(di.value))?di.value:isoIn(0);
-  var ck=wl.colType&&p.kind==='task'?wl.colType:p.kind, cw=logDates(ck,d,false);
+  var ck=wl.colType&&p.kind==='task'?wl.colType:p.kind, cw=logDates(ck,d);
   var l=addLine({text:p.text,kind:ck,mark:p.mark,start:cw.start,due:cw.due,context:p.context,collectionId:(p.collection||c).id});
   if(!l)return;
   wl.colDate=d===isoIn(0)?null:d; render();
@@ -5055,7 +5081,7 @@ function wlLog(){
   var inp=$('#wlInput'); if(!inp)return;
   var p=parseLineText(inp.value,wl.kind,wl.mark);
   if(!p.text){ toast('Write something first'); return; }
-  var pick=($('#wlDue')&&$('#wlDue').value)||'', when=logDates(p.kind,pick,true);
+  var pick=($('#wlDue')&&$('#wlDue').value)||'', when=logDates(p.kind,pick);
   var col=p.collection||((wl.view==='col')?colById(wl.colId):null);
   var l=addLine({text:p.text,kind:p.kind,mark:p.mark,start:when.start,due:when.due,linkedWorkId:($('#wlJob')&&$('#wlJob').value)||'',waitingOn:($('#wlWait')&&$('#wlWait').value)||'',context:p.context,collectionId:col?col.id:'',area:wl.area==='all'?defaultLogArea():wl.area});
   if(!l)return;
@@ -5066,6 +5092,22 @@ function wlLog(){
   var again=$('#wlInput'); if(again)again.focus();
   if(p.unknown)toast('No collection called #'+p.unknown+', so it stayed in the text. Create it from the sidebar.');
   else toast(col&&wl.view==='col'?'Added to '+col.name+' on '+fmtDayLong(day):(l.due?'Logged. Due '+fmtDayLong(l.due):'Logged on '+fmtDayLong(day)));
+}
+function wlCalOpen(d){
+  var keep=$('[data-wl-calin]'), kv=keep&&wl.calAdd===d?keep.value:'';
+  wl.calAdd=d; render();
+  var inp=$('[data-wl-calin="'+d+'"]'); if(inp){ inp.value=kv; inp.focus(); }
+}
+/* Same rule as the log box: on a task the day picked is its due date. */
+function wlCalAdd(inp){
+  var d=inp.getAttribute('data-wl-calin'), p=parseLineText(inp.value,'task');
+  if(!p.text){ wl.calAdd=null; render(); return; }
+  var when=logDates(p.kind,d);
+  var l=addLine({text:p.text,kind:p.kind,mark:p.mark,start:when.start,due:when.due,context:p.context,collectionId:p.collection?p.collection.id:'',area:wl.area==='all'?defaultLogArea():wl.area});
+  if(!l)return;
+  render();
+  var again=$('[data-wl-calin="'+d+'"]'); if(again)again.focus();
+  toast(p.unknown?'No collection called #'+p.unknown+', so it stayed in the text':(l.due?'Added. Due '+fmtDayLong(l.due):'Added to '+fmtDayLong(lineDay(l))));
 }
 function wlAddToMonth(inp,m){
   var p=parseLineText(inp.value,'task');
@@ -5116,8 +5158,9 @@ function lineEditorHtml(l){
   if(!l.done){
     h+='<div class="pm-g">';
     if(isTask){
-      h+='<div class="pm-lab">Move due date</div>'+it('move','n','→','Next day · '+esc(fmtDayLong(relativeTaskDue(l,1))))+it('move','w','⇒','A week later · '+esc(fmtDayLong(relativeTaskDue(l,7))))+
-        '<div class="pm-i pm-day"><b>→</b>Pick a due date…<input type="date" id="lnMoveDay" aria-label="Pick a due date"></div><p class="pj-hint">The task stays on its original day in the log.</p>';
+      h+='<div class="pm-lab">'+(l.due?'Due date · '+esc(fmtDayLong(l.due)):'Due date · none')+'</div>'+(l.due?'':'<p class="pj-hint" id="lnNoDue">'+(l.start?'No due date. It stays on '+esc(fmtDayLong(l.start))+' until you give it one.':'No due date. It sits in the '+esc(monthName(l.month))+' list.')+'</p>')+it('move','n','→','Next day · '+esc(fmtDayLong(relativeTaskDue(l,1))))+it('move','w','⇒','A week later · '+esc(fmtDayLong(relativeTaskDue(l,7))))+
+        '<div class="pm-i pm-day"><b>→</b>'+(l.due?'Pick a due date…':'Set a due date…')+'<input type="date" id="lnMoveDay" value="'+esc(l.due||'')+'" aria-label="Pick a due date"></div>'+
+        (l.due?it('cleardue','','×','Remove the due date'):'');
     }else{
       if(l.start){ var base=l.start<t?t:l.start; h+=it('move','n','→','Next day · '+esc(fmtDayLong(addDaysIso(base,1))))+it('move','w','⇒','A week later · '+esc(fmtDayLong(addDaysIso(base,7)))); }
       else h+=it('move','t','→','Put on today · '+esc(fmtDayLong(t)));
@@ -5136,11 +5179,10 @@ function lineEditorHtml(l){
     '<div class="pm-files">'+(l.files||[]).map(function(f){ return '<span class="pm-file"><a class="tl-file" href="#" data-file-id="'+esc(f.id)+'" download="'+esc(f.name)+'" target="_blank"><i data-lucide="paperclip"></i><span>'+esc(f.name)+'</span></a><button type="button" data-pa="filerm" data-v="'+esc(f.id)+'" aria-label="Remove '+esc(f.name)+'">×</button></span>'; }).join('')+'</div>'+
     it('attach','','📎','Attach a file…')+'<input type="file" id="lnFile" multiple hidden></div>';
   h+='<div class="pm-g"><div class="pm-lab">Details</div>'+
-    '<div class="grid-2"><div class="field"><label>Start date</label><input id="lnStart" type="date" value="'+esc(l.start||'')+'"></div><div class="field"><label>Month (if no day)</label><input id="lnMonth" type="month" value="'+esc(l.month||'')+'"></div></div>'+
-    '<div class="grid-2"><div class="field"><label>Due date</label><input id="lnDue" type="date" value="'+esc(l.due||'')+'"></div><div class="field"><label>Area</label><select id="lnArea"'+(col?' disabled':'')+'>'+logAreaOptions(l.area)+'</select></div></div>'+
+    lineDateFieldsHtml(l)+'<div class="field"><label>Area</label><select id="lnArea"'+(col?' disabled':'')+'>'+logAreaOptions(l.area)+'</select></div></div>'+
     '<div id="lnWarn"></div>'+
     '<div class="field"><label>Linked job</label><select id="lnJob"><option value="">None</option>'+DB.works.map(function(w){return '<option value="'+w.id+'" '+(l.linkedWorkId===w.id?'selected':'')+'>'+esc(workLabel(w))+'</option>';}).join('')+'</select></div>'+
-    '<div class="field"><label>Waiting on (optional)</label><input id="lnWait" value="'+esc(l.waitingOn||'')+'" placeholder="Who owes you? The start date is the day to chase."></div>'+
+    (l.kind==='task'?'<div class="grid-2"><div class="field"><label>Waiting on (optional)</label><input id="lnWait" value="'+esc(l.waitingOn||'')+'" placeholder="Who owes you?"></div><div class="field"><label>Defer until (chase on)</label><input id="lnDefer" type="date" value="'+esc(l.defer||'')+'" title="The day Chase now shows. Pick a day before the due date."></div></div>':'<input id="lnWait" value="'+esc(l.waitingOn||'')+'" hidden><input id="lnDefer" type="date" value="'+esc(l.defer||'')+'" hidden>')+
     '<div class="field"><label>Context</label><input id="lnCtx" value="'+esc(l.context||'')+'" placeholder="calls, office, errands"></div></div>'+
     '<div style="display:flex;gap:10px;align-items:center;margin-top:8px"><button class="btn danger" id="lnDelete"><i data-lucide="trash-2"></i>Delete</button><span class="pj-hint" id="lnSaved" style="margin:0 0 0 auto">Saves as you go</span></div></div>';
   return h;
@@ -5186,7 +5228,7 @@ function moveLine(l,start,month){
   lineKids(l.id).filter(function(k){return !k.done;}).forEach(function(k){ k.start=l.start; k.month=l.month; k.moves=(k.moves||0)+1; });
   var to=lineWhen(l);
   if(l.linkedWorkId){ var w=workById(l.linkedWorkId); if(w)logEvent(w,'Task moved',l.text+': '+from+' to '+to,l.id,{name:l.text,from:from,to:to}); }
-  var warning=lineWarnings(l).filter(function(m){return m.indexOf('The start date is after the due date.')===0||m.indexOf('The planned month is after the due date.')===0;})[0];
+  var warning=lineWarnings(l).filter(function(m){return m.indexOf('The due date is before the day this was logged.')===0||m.indexOf('The planned month is after the due date.')===0;})[0];
   save(); render(); lineRepaint(); toast(warning?'Moved to '+to+'. '+warning+' The due date was not changed.':'Moved to '+to);
 }
 function linePanelAction(a,v){
@@ -5198,7 +5240,8 @@ function linePanelAction(a,v){
   else if(a==='sched'){ var r=$('#lnFutRow'); if(r){ r.hidden=!r.hidden; var f=$('#lnFut'); if(!r.hidden&&f)f.focus(); } return; }
   else if(a==='move'){ var days=v==='w'?7:1; if(l.kind==='task')return moveDue(l,relativeTaskDue(l,days)); var base=(l.start&&l.start>t)?l.start:t; if(v==='t')return moveLine(l,t,''); return moveLine(l,addDaysIso(base,days),''); }
   else if(a==='mark'){ l.mark=v==='priority'?'priority':null; }
-  else if(a==='kind'){ l.kind=LINE_KINDS[v]?v:'task'; if(l.kind!=='task'){ l.done=false; l.struck=false; l.doneAt=null; } }
+  else if(a==='cleardue'){ if(!l.due)return; var was=l.due; l.due=''; if(l.linkedWorkId){ var wk2=workById(l.linkedWorkId); if(wk2)logEvent(wk2,'Task moved',l.text+': due '+fmtDate(was)+' to no due date',l.id,{name:l.text,from:'due '+fmtDate(was),to:'no due date'}); } toast('Due date removed'); }
+  else if(a==='kind'){ var wasTask=l.kind==='task'; l.kind=LINE_KINDS[v]?v:'task'; if(l.kind!=='task'){ l.done=false; l.struck=false; l.doneAt=null; if(wasTask&&l.due){ l.start=l.due; l.month=''; l.due=''; } } else if(!wasTask&&l.start&&!l.due&&!l.parentId)l.due=l.start; }
   else if(a==='subtoggle'){ var k=lineById(v); if(k){ k.done=!k.done; k.doneAt=k.done?Date.now():null; } }
   else if(a==='open-parent'){ lineOpenEditor(v); return; }
   else if(a==='job-tasks'){ if(l.linkedWorkId)openJobPanel(l.linkedWorkId,'tasks'); return; }
@@ -5228,6 +5271,7 @@ function bindLinePanel(){
   el.addEventListener('change',function(e){
     if(PANEL_KEY!=='line')return;
     var tg=e.target, l=lineById(wl.editingId); if(!l)return;
+    if(tg.id==='lnMonth'&&l.kind==='task'&&validMonthIso(tg.value)&&$('#lnStart')){ $('#lnStart').value=''; }
     if(tg.id==='lnMoveDay'&&validIsoDate(tg.value)){ if(l.kind==='task')moveDue(l,tg.value); else moveLine(l,tg.value,''); return; }
     if(tg.id==='lnFut'&&validMonthIso(tg.value)){ moveDue(l,sameDayInMonth(l.due||l.start,tg.value)); return; }
     if(tg.matches('[data-pa="subtoggle"]')){ linePanelAction('subtoggle',tg.getAttribute('data-v')); return; }
@@ -5247,6 +5291,19 @@ function bindLinePanel(){
     render(); lineRepaint(); var again=$('#lnSub'); if(again)again.focus();
   });
 }
+/* Tasks only show a due date. The day logged is kept behind the scenes, not edited.
+   Events and notes show their day. A month only shows on lines that have no day. */
+function lineDateFieldsHtml(l){
+  var monthOnly=!l.start&&!!l.month, task=l.kind==='task';
+  var hid=function(id,type,v){ return '<input id="'+id+'" type="'+type+'" value="'+esc(v||'')+'" hidden>'; };
+  if(task){
+    /* The due date is set in the section above. With no due date, a month can hold it instead. */
+    var mf=l.due?hid('lnMonth','month',l.month):'<div class="field"><label>Month (if no due date)</label><input id="lnMonth" type="month" value="'+esc(monthOnly?l.month:'')+'"></div>';
+    return hid('lnStart','date',l.start)+hid('lnDue','date',l.due)+'<div class="grid-2">'+(l.due?'':mf)+(l.due?mf:'');
+  }
+  var first=monthOnly?'<div class="field"><label>Month</label><input id="lnMonth" type="month" value="'+esc(l.month||'')+'"></div>':'<div class="field"><label>Day</label><input id="lnStart" type="date" value="'+esc(l.start||'')+'"></div>';
+  return hid('lnDue','date',l.due)+(monthOnly?hid('lnStart','date',l.start):hid('lnMonth','month',l.month))+'<div class="grid-2">'+first;
+}
 function lineOpenEditor(id){
   lineFlush();
   var l=lineById(id); if(!l)return;
@@ -5257,7 +5314,7 @@ function lineOpenEditor(id){
 }
 function lineWarn(){
   var box=$('#lnWarn'); if(!box||!$('#lnStart'))return;
-  var probe={start:$('#lnStart').value,month:$('#lnMonth').value,due:$('#lnDue').value,linkedWorkId:$('#lnJob').value};
+  var probe={start:$('#lnStart').value,month:$('#lnMonth').value,due:$('#lnDue').value,defer:$('#lnDefer')?$('#lnDefer').value:'',waitingOn:$('#lnWait')?$('#lnWait').value:'',linkedWorkId:$('#lnJob').value};
   box.innerHTML=lineWarnings(probe).map(function(m){return '<div class="pj-warn">'+esc(m)+'</div>';}).join('');
 }
 function lineCommit(){
@@ -5270,7 +5327,7 @@ function lineCommit(){
   if(validIsoDate(sd)){ l.start=sd; l.month=''; }
   else { l.start=''; l.month=validMonthIso(mo)?mo:isoIn(0).slice(0,7); $('#lnMonth').value=l.month; }
   l.due=validIsoDate($('#lnDue').value)?$('#lnDue').value:'';
-  l.linkedWorkId=$('#lnJob').value; l.waitingOn=$('#lnWait').value.trim();
+  l.linkedWorkId=$('#lnJob').value; l.waitingOn=$('#lnWait').value.trim(); l.defer=validIsoDate($('#lnDefer').value)?$('#lnDefer').value:'';
   l.context=$('#lnCtx').value.trim().replace(/^@/,'');
   if($('#lnNotes'))l.notes=$('#lnNotes').value;
   save(); render(); lineWarn();
@@ -5288,7 +5345,7 @@ function bindView(){
       if(e.target.closest('#toggleDashPinned')){ dashPinned=!dashPinned; render(); return; }
       if(e.target.closest('#dashPinAll')){ dashPinned=false; render(); return; }
       if(e.target.closest('[data-weekly-finish]')){setPref('weeklyReviewFinished',isoIn(0));render();return;}
-      var pickBox=e.target.closest('[data-attn-date]');
+      var pickBox=e.target.closest('[data-attn-date],[data-attn-defer]');
       if(pickBox){ if(pickBox.showPicker){ try{ pickBox.showPicker(); }catch(x){} } return; }
       var action=e.target.closest('[data-attn-action]');
       if(action){
@@ -5297,6 +5354,7 @@ function bindView(){
         if(act==='done'||act==='strike'){
           task.done=true; task.struck=act==='strike'; task.doneAt=Date.now(); save(); render(); return;
         }
+        if(act==='chased'){ task.defer=addDaysIso(isoIn(0),3); save(); render(); toast('Chase again on '+fmtDayLong(task.defer)+(task.due&&task.defer>task.due?'. That is after the due date':'')); return; }
         if(act==='next-week')return moveDue(task,sameDayNextWeek(task.due||task.start));
         if(act==='future-month')return moveDue(task,sameDayNextMonth(task.due||task.start));
       }
@@ -5305,6 +5363,7 @@ function bindView(){
       var t=e.target.closest('[data-attntask]'); if(t){ lineOpenEditor(t.getAttribute('data-attntask')); return; }
     };
     c.onchange=function(e){
+      var dp=e.target.closest('[data-attn-defer]'); if(dp&&validIsoDate(dp.value)){ var tk=lineById(dp.getAttribute('data-attn-defer')); if(tk){ tk.defer=dp.value; save(); render(); toast('Chase on '+fmtDayLong(dp.value)); } return; }
       var pick=e.target.closest('[data-attn-date]'); if(!pick||!validIsoDate(pick.value))return;
       var task=lineById(pick.getAttribute('data-attn-date')); if(task)moveDue(task,pick.value);
     };
@@ -5383,7 +5442,7 @@ if(sortButton){
       if(e.target.closest('[data-wl-history]')){ wl.history=!wl.history; render(); return; }
       var gl=e.target.closest('[data-wl-goline]'); if(gl){ e.stopPropagation(); wlGoLine(gl.getAttribute('data-wl-goline')); return; }
       var wk=e.target.closest('[data-wl-week]'); if(wk){ var v=+wk.getAttribute('data-wl-week'); wl.week=v===0?0:wl.week+v; wl.logDate=null; render(); return; }
-      var mo=e.target.closest('[data-wl-month]'); if(mo){ var mv0=+mo.getAttribute('data-wl-month'); wl.month=mv0===0?null:addMonthsIso(wl.month||isoIn(0).slice(0,7),mv0); wl.view='month'; render(); return; }
+      var mo=e.target.closest('[data-wl-month]'); if(mo){ wl.calAdd=null; var mv0=+mo.getAttribute('data-wl-month'); wl.month=mv0===0?null:addMonthsIso(wl.month||isoIn(0).slice(0,7),mv0); wl.view='month'; render(); return; }
       var ar=e.target.closest('[data-wl-area]'); if(ar){ wl.area=ar.getAttribute('data-wl-area'); render(); return; }
       var kd=e.target.closest('[data-wl-kind]'); if(kd){ wl.kind=kd.getAttribute('data-wl-kind'); var dl=$('#wlDateLab'); if(dl)dl.textContent=wl.kind==='task'?'Due date':'Day'; $$('[data-wl-kind]',c).forEach(function(b){ b.classList.toggle('on',b===kd); }); var inp=$('#wlInput'); if(inp)inp.focus(); return; }
       var mk=e.target.closest('[data-wl-mark]'); if(mk){ var mv=mk.getAttribute('data-wl-mark'); wl.mark=(wl.mark===mv)?null:mv; $$('[data-wl-mark]',c).forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-wl-mark')===wl.mark); }); var i2=$('#wlInput'); if(i2)i2.focus(); return; }
@@ -5391,8 +5450,10 @@ if(sortButton){
       if(e.target.closest('#wlLog')){ wlLog(); return; }
       var mab=e.target.closest('[data-wl-monthaddbtn]'); if(mab){ var mi=$('[data-wl-monthadd="'+mab.getAttribute('data-wl-monthaddbtn')+'"]',c); if(mi)wlAddToMonth(mi,mab.getAttribute('data-wl-monthaddbtn')); return; }
       var ad=e.target.closest('[data-wl-addday]'); if(ad){ wlGoToDay(ad.getAttribute('data-wl-addday'),true); return; }
-      var ac=e.target.closest('[data-wl-addcal]'); if(ac){ e.stopPropagation(); wlGoToDay(ac.getAttribute('data-wl-addcal'),true); return; }
-      var gd=e.target.closest('[data-wl-goday]'); if(gd){ wlGoToDay(gd.getAttribute('data-wl-goday'),false); return; }
+      var gd=e.target.closest('[data-wl-goday]'); if(gd){ wl.calAdd=null; wlGoToDay(gd.getAttribute('data-wl-goday'),false); return; }
+      if(e.target.closest('[data-wl-calin]'))return;
+      var cl=e.target.closest('[data-wl-calline]'); if(cl){ lineOpenEditor(cl.getAttribute('data-wl-calline')); return; }
+      var cd0=e.target.closest('[data-wl-calday]'); if(cd0){ wlCalOpen(cd0.getAttribute('data-wl-calday')); return; }
       var ct=e.target.closest('[data-wl-coltype]'); if(ct){ var kept=$('[data-wl-colin]'); var kv=kept?kept.value:''; var cd=$('#wlColDate'); if(cd&&validIsoDate(cd.value))wl.colDate=cd.value===isoIn(0)?null:cd.value; wl.colType=ct.getAttribute('data-wl-coltype'); render(); var ni=$('[data-wl-colin]'); if(ni){ ni.value=kv; ni.focus(); } return; }
       if(e.target.closest('[data-wl-coladd]')){ wlColAdd(); return; }
       var nc=e.target.closest('[data-wl-newcol]'); if(nc){ openColDialog(null,nc.getAttribute('data-wl-newcol'),nc.getAttribute('data-parent')||''); return; }
@@ -5413,11 +5474,13 @@ if(sortButton){
       render(); var n=$('#wlSearch'); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(x){} }
     };
     c.onkeydown=function(e){
+      if(e.key==='Escape'&&e.target.hasAttribute('data-wl-calin')){ e.stopPropagation(); wl.calAdd=null; render(); return; }
       if(e.key==='Escape'&&e.target.id==='wlSearch'){ wl.q=''; if(wl.view==='search')wl.view=wl.prev||'week'; render(); return; }
       if(e.key!=='Enter')return;
       if(e.target.matches('[data-log-area-name]')){ e.preventDefault(); e.target.blur(); }
       else if(e.target.id==='wlInput'){ e.preventDefault(); wlLog(); }
       else if(e.target.hasAttribute('data-wl-colin')){ e.preventDefault(); wlColAdd(); }
+      else if(e.target.hasAttribute('data-wl-calin')){ e.preventDefault(); wlCalAdd(e.target); }
       else if(e.target.hasAttribute('data-wl-monthadd')){ e.preventDefault(); wlAddToMonth(e.target,e.target.getAttribute('data-wl-monthadd')); }
       else if(e.target.hasAttribute('data-wl-futadd')){ e.preventDefault(); wlAddToMonth(e.target,e.target.getAttribute('data-wl-futadd')); }
     };
