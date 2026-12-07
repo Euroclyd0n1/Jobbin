@@ -731,6 +731,19 @@ body.resizing-panel{ cursor:col-resize; user-select:none; -webkit-user-select:no
 .pn-fmeta{ font-size:0.72rem; color:var(--ink-3); margin-top:5px; }
 .pn-fmeta button{ font-weight:650; color:var(--accent); }
 .pn-fmeta .pn-frm{ color:var(--red); }
+.set-tabs{ display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:16px; overflow-x:auto; }
+.set-tab{ padding:9px 14px; font-weight:600; font-size:0.9rem; color:var(--ink-3); border-bottom:2px solid transparent; white-space:nowrap; background:none; margin-bottom:-1px; }
+.set-tab:hover{ color:var(--ink-2); }
+.set-tab.on{ color:var(--ink); border-color:var(--accent); }
+.store-strip{ display:flex; align-items:center; gap:10px; padding:10px 14px; margin-bottom:16px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--paper); font-size:0.86rem; color:var(--ink-2); }
+.store-strip svg{ width:16px; height:16px; flex:0 0 auto; color:var(--ink-3); }
+.bk-pair{ display:grid; grid-template-columns:1fr 1fr; gap:0; padding:0; }
+.bk-half{ padding:16px; min-width:0; }
+.bk-half + .bk-half{ border-left:1px solid var(--line-soft); }
+@media (max-width:860px){ .bk-pair{ grid-template-columns:1fr; } .bk-half + .bk-half{ border-left:0; border-top:1px solid var(--line-soft); } }
+.bk-sub{ margin-top:16px; padding-top:16px; border-top:1px solid var(--line-soft); }
+.bk-sub h4{ margin:0 0 10px; font-size:0.92rem; }
+.bk-danger{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:10px 14px; border:1px dashed var(--line); border-radius:var(--r-sm); font-size:0.84rem; color:var(--ink-3); }
 .rp-row{ display:flex; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--line-soft); }
 .rp-main{ flex:1; min-width:0; }
 .rp-sub{ font-size:0.78rem; color:var(--ink-3); margin-top:2px; }
@@ -4553,12 +4566,7 @@ function storageMeterHtml(){
   var reg=JSON.stringify(DB).length;
   var regS= reg>=1048576?(reg/1048576).toFixed(2)+' MB':(reg/1024).toFixed(1)+' KB';
   var files= FILE_BYTES>=1048576?(FILE_BYTES/1048576).toFixed(2)+' MB':(FILE_BYTES/1024).toFixed(0)+' KB';
-  return '<div class="ph"><div><h3>Device storage</h3><p>Everything is stored in IndexedDB on this device, with no practical size limit. A cloud copy syncs to Google Drive.</p></div></div>'+
-    '<div class="storage-meter">'+
-    '<div class="storage-line"><span>Register &amp; jobs</span><span>'+regS+'</span></div>'+
-    '<div class="storage-line"><span>Attachments</span><span>'+files+'</span></div>'+
-    '<div class="storage-note">In v31 the register moved from localStorage into IndexedDB, so the old ~5MB cap no longer applies. Jobs (with or without attachments) all live in the same expandable store.</div>'+
-    '</div>';
+  return '<div class="store-strip"><i data-lucide="hard-drive"></i><span>Using <b>'+regS+'</b> here for your register and <b>'+files+'</b> for attached files. Restore points and the recycle bin are kept on this device too.</span></div>';
 }
 function renderStorageMeter(el){ el.innerHTML=storageMeterHtml(); icons(); }
 /* ---- The status editor (V31.5.1B). Keys are permanent; labels, order and
@@ -4934,33 +4942,43 @@ function openStatusPanel(){
     });
   });
 }
+/* Settings is split into tabs so it stays easy to find things as it grows. A tab only exists once there is something in it. */
+var SETTINGS_TABS=[['backup','Backup and storage'],['jobs','Jobs and tasks'],['look','Look and feel']];
+function settingsTab(){ var t=getPref('settingsTab','backup'); return SETTINGS_TABS.some(function(x){return x[0]===t;})?t:'backup'; }
 function viewSettings(){
-  var theme=(DB.settings&&DB.settings.theme)||'system';
-  return '<div style="max-width:720px">'+
-    '<div class="panel" style="margin-bottom:16px" id="storageMeterWrap">'+storageMeterHtml()+'</div>'+
-    '<div class="panel" style="margin-bottom:16px" id="driveWrap">'+drivePanelHtml()+'</div>'+
-    '<div class="panel" style="margin-bottom:16px" id="rpWrap"></div>'+
-    '<div class="panel" style="margin-bottom:16px" id="binWrap"></div>'+
+  var theme=(DB.settings&&DB.settings.theme)||'system', tab=settingsTab();
+  var bar='<div class="set-tabs" role="tablist">'+SETTINGS_TABS.map(function(x){ return '<button type="button" role="tab" class="set-tab'+(x[0]===tab?' on':'')+'" aria-selected="'+(x[0]===tab)+'" data-stab="'+x[0]+'">'+x[1]+'</button>'; }).join('')+'</div>';
+  var backup='' +
+    '<div id="storageMeterWrap">'+storageMeterHtml()+'</div>'+
+    '<div class="panel bk-pair" style="margin-bottom:16px"><div class="bk-half" id="rpWrap"></div><div class="bk-half" id="binWrap"></div></div>'+
+    '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Copies outside this device</h3><p>A Google Drive copy that follows you around, or a file you keep yourself. Restore points and the bin cover undo. These cover a lost device.</p></div></div>'+
+    '<div id="driveWrap">'+drivePanelHtml()+'</div>'+
+    '<div class="bk-sub"><h4>Export and import</h4>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
+    '<button class="btn pri" id="exportBtn"><i data-lucide="download"></i>Export JSON backup</button>'+
+    '<button class="btn" id="csvBtn"><i data-lucide="table"></i>Export Overview to CSV</button>'+
+    '<label class="btn" style="cursor:pointer"><i data-lucide="upload"></i>Import backup<input type="file" id="importFile" accept="application/json" style="display:none"></label>'+
+    '</div>'+
+    '<p style="font-size:0.76rem;color:var(--ink-3);margin-top:12px">JSON backup covers register data and attachment references. Attachment blobs remain in this browser IndexedDB.</p></div>'+
+    '</div>'+
+    '<div class="bk-danger"><span>Wipe everything on this device and start fresh.</span><button class="btn danger" id="wipeBtn"><i data-lucide="trash-2"></i>Reset all data</button></div>'
+;
+  var jobs=''+
       '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Job statuses</h3><p>Rename, reorder, add and remove the statuses on each job track. Jobs keep their place because every status has a permanent key.</p></div></div>'+
     '<button class="btn pri" id="openStatusEditor"><i data-lucide="list-checks"></i>Edit job statuses</button></div>'+
-    '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Accent colour</h3><p>Changes selected navigation, primary actions, job references and other interface highlights. Status colours stay fixed.</p></div></div>'+
-    '<div class="accent-picker" id="accentPicker">'+
-    [['green','Green'],['blue','Blue'],['red','Red'],['orange','Orange']].map(function(a){return '<button type="button" class="accent-choice '+(appearanceAccent()===a[0]?'on':'')+'" data-accent-opt="'+a[0]+'"><span class="accent-swatch '+a[0]+'"></span>'+a[1]+'</button>';}).join('')+
-    '</div></div>'+
     '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Master trades</h3><p>Every SCP card pulls its available trades from this list.</p></div></div>'+
     '<div id="tradeChips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">'+DB.trades.map(function(t){return '<span class="tag" style="display:inline-flex;align-items:center;gap:6px">'+esc(t)+'<button class="trm" data-rmmaster="'+esc(t)+'" style="width:18px;height:18px"><i data-lucide="x"></i></button></span>';}).join('')+'</div>'+
     '<div style="display:flex;gap:8px"><input id="newTrade" placeholder="Add a trade…" style="flex:1 1 auto;padding:9px 11px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);outline:none"><button class="btn pri" id="addTradeBtn"><i data-lucide="plus"></i>Add</button></div>'+
     '</div>'+
     templatesSettingsHtml()+
-    '<div class="panel"><div class="ph"><div><h3>Backup & export</h3><p>Export a JSON snapshot to re-import, or a CSV of your register that opens straight in Excel.</p></div></div>'+
-    '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
-    '<button class="btn pri" id="exportBtn"><i data-lucide="download"></i>Export JSON backup</button>'+
-    '<button class="btn" id="csvBtn"><i data-lucide="table"></i>Export Overview to CSV</button>'+
-    '<label class="btn" style="cursor:pointer"><i data-lucide="upload"></i>Import backup<input type="file" id="importFile" accept="application/json" style="display:none"></label>'+
-    '<button class="btn danger" id="wipeBtn"><i data-lucide="trash-2"></i>Reset all data</button>'+
-    '</div>'+
-    '<p style="font-size:0.76rem;color:var(--ink-3);margin-top:12px">JSON backup covers register data and attachment references. Attachment blobs remain in this browser IndexedDB.</p>'+
-    '</div></div>';
+''+'';
+  var look=''+
+    '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Accent colour</h3><p>Changes selected navigation, primary actions, job references and other interface highlights. Status colours stay fixed.</p></div></div>'+
+    '<div class="accent-picker" id="accentPicker">'+
+    [['green','Green'],['blue','Blue'],['red','Red'],['orange','Orange']].map(function(a){return '<button type="button" class="accent-choice '+(appearanceAccent()===a[0]?'on':'')+'" data-accent-opt="'+a[0]+'"><span class="accent-swatch '+a[0]+'"></span>'+a[1]+'</button>';}).join('')+
+    '</div></div>'+
+''+'';
+  return '<div style="max-width:'+(tab==='backup'?'1040':'720')+'px">'+bar+(tab==='jobs'?jobs:tab==='look'?look:backup)+'</div>';
 }
 /* ---- Dot Log (test branch). Every task, event and note is a "line". A line sits
    on one start day, or, if it has no day yet, on a month. It may belong to one
@@ -5890,6 +5908,7 @@ if((b=e.target.closest('[data-editscp]'))){
       var rm=e.target.closest('[data-rmmaster]'); if(rm){ var t=rm.getAttribute('data-rmmaster'); DB.trades=DB.trades.filter(function(x){return x!==t;}); DB.scps.forEach(function(s){ s.trades=s.trades.filter(function(x){return x.trade!==t;}); }); save(); render(); toast('Trade removed from master list'); return; }
       if(e.target.closest('#exportBtn')){ exportBackup(); return; }
       if(e.target.closest('#csvBtn')){ exportCSV(); return; }
+      var stb=e.target.closest('[data-stab]'); if(stb){ setPref('settingsTab',stb.getAttribute('data-stab')); render(); return; }
       if(e.target.closest('#driveSaveId')){ driveSaveId(); return; }
       if(e.target.closest('#driveConnect')){ driveConnect(); return; }
       if(e.target.closest('#driveDisconnect')){ driveDisconnect(); return; }
