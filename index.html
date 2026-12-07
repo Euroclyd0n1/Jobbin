@@ -735,6 +735,15 @@ body.resizing-panel{ cursor:col-resize; user-select:none; -webkit-user-select:no
 .set-tab{ padding:9px 14px; font-weight:600; font-size:0.9rem; color:var(--ink-3); border-bottom:2px solid transparent; white-space:nowrap; background:none; margin-bottom:-1px; }
 .set-tab:hover{ color:var(--ink-2); }
 .set-tab.on{ color:var(--ink); border-color:var(--accent); }
+.lens-strip{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+.lens{ display:inline-flex; align-items:center; gap:7px; padding:7px 12px; border:1px solid transparent; border-radius:var(--r-sm); background:none; color:var(--ink-2); font-size:0.86rem; white-space:nowrap; }
+.lens svg, .lens i{ width:15px; height:15px; color:var(--lc); flex:0 0 auto; }
+.lens b{ font-size:1.02rem; font-variant-numeric:tabular-nums; color:var(--ink); }
+.lens:hover{ background:var(--surface-2); }
+.lens.zero{ color:var(--ink-3); } .lens.zero b{ color:var(--ink-3); } .lens.zero svg{ opacity:.55; }
+.lens.on{ border-color:var(--lc); background:var(--lbg); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.10); font-weight:600; }
+.lens-hint{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:-4px 0 12px; font-size:0.84rem; color:var(--ink-2); }
+@media (max-width:640px){ .lens.lens-lg:not(.on){ display:none; } .lens{ padding:7px 10px; } }
 .store-strip{ display:flex; align-items:center; gap:10px; padding:10px 14px; margin-bottom:16px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--paper); font-size:0.86rem; color:var(--ink-2); }
 .store-strip svg{ width:16px; height:16px; flex:0 0 auto; color:var(--ink-3); }
 .bk-pair{ display:grid; grid-template-columns:1fr 1fr; gap:0; padding:0; }
@@ -3454,6 +3463,7 @@ function render(){
   try{ refreshJobPanel(); }catch(e){}
   try{ markLineRow(); }catch(e){}
   if(view==='settings'){ driveScheduleStart(); rpRender(); binRender(); }
+  rememberView();
 }
 var fStatus='', fClient='';
 
@@ -3462,8 +3472,90 @@ var boardFilters={
   sortDirection:'',
   values:{},
   hideCompleted:false,
-  pinnedOnly:false
+  pinnedOnly:false,
+  lens:'active'
 };
+
+/* ---- The counts along the top of the Job Board (V31.7). Each count is also a filter.
+   Six is the cap: to add a seventh, one has to go. Colours come from the status roles,
+   never written here. Every count is worked out from the rows left after the search,
+   the column filters, the project and the Pinned filter, so the numbers never lie. ---- */
+var QUOTE_AGEING_DAYS=7;
+function daysInStatus(w){
+  var t=0, ev=(w&&w.events)||[];
+  for(var i=ev.length-1;i>=0;i--){ if(ev[i]&&ev[i].cat==='Status'&&ev[i].t){ t=ev[i].t; break; } }
+  if(!t&&w&&w.dateReceived){ var d=new Date(w.dateReceived+'T00:00:00'); if(!isNaN(d))t=d.getTime(); }
+  if(!t)return 0;
+  return Math.floor((Date.now()-t)/86400000);
+}
+function jobSiteClosed(w){ var hit=(w&&w.siteId)?siteById(w.siteId):null; return !!(hit&&buildingClosureInfo(hit.site)); }
+var BOARD_LENSES=[
+  {key:'active',label:'Active',icon:'activity',small:true,hint:'Jobs that are not finished',
+    tone:function(){return STATUS_BUCKET_META.active;},test:function(w){return !statusIsFinished(w);}},
+  {key:'new',label:'New today',icon:'sparkles',hint:'Jobs received today',
+    tone:function(){return STATUS_BUCKET_META.open;},test:function(w){return !!w.dateReceived&&w.dateReceived===isoIn(0);}},
+  {key:'quote',label:'Awaiting quote',icon:'file-text',hint:'Jobs waiting for a quote to come in',
+    tone:function(){return STATUS_BUCKET_META.open;},test:function(w){return w.statusKey==='awaiting-quote';}},
+  {key:'ageing',label:'Quote ageing',icon:'hourglass',small:true,hint:'Waiting for a quote for '+QUOTE_AGEING_DAYS+' days or more',
+    tone:function(){return statusDefinitionVisualMeta({phase:'pre-work'});},test:function(w){return w.statusKey==='awaiting-quote'&&daysInStatus(w)>=QUOTE_AGEING_DAYS;}},
+  {key:'hold',label:'On hold',icon:'circle-pause',small:true,hint:'Jobs that are paused',
+    tone:function(){return STATUS_BUCKET_META['on-hold'];},test:function(w){return statusIsOnHold(w);}},
+  {key:'closedsite',label:'Closed sites',icon:'building-2',hint:'Open jobs at a building that is closed or due to close',
+    tone:function(){return STATUS_BUCKET_META.closed;},test:function(w){return !statusIsFinished(w)&&jobSiteClosed(w);}}
+];
+function boardLens(key){ return BOARD_LENSES.filter(function(l){return l.key===key;})[0]||null; }
+function lensMatch(lens,row){ return lens.test(workById(row.id)||row); }
+function lensStripHtml(){
+  var base=filteredRows(true), cur=boardFilters.lens;
+  var strip='<div class="lens-strip" role="group" aria-label="Job counts. Each one filters the board.">'+BOARD_LENSES.map(function(l){
+    var n=base.filter(function(r){return lensMatch(l,r);}).length, tone=l.tone()||{}, on=l.key===cur;
+    return '<button type="button" class="lens'+(on?' on':'')+(n?'':' zero')+(l.small?'':' lens-lg')+'" data-lens="'+l.key+'" aria-pressed="'+(on?'true':'false')+'" title="'+esc(l.hint)+(on?'. Click again to show every job':'')+'" style="--lc:'+tone.c+';--lbg:'+tone.bg+'"><i data-lucide="'+l.icon+'"></i><b>'+n+'</b><span>'+esc(l.label)+'</span></button>';
+  }).join('')+'</div>';
+  var lens=boardLens(cur), hint='';
+  if(lens){
+    var shown=base.filter(function(r){return lensMatch(lens,r);}).length, outside=base.length-shown;
+    if(outside>0&&(q.trim()||!shown)) hint='<div class="lens-hint"><span><b>'+outside+' more '+(outside===1?'job matches':'jobs match')+'</b> outside '+esc(lens.label)+'.</span><button type="button" class="pin-link" id="lensShowAll">Show all</button></div>';
+  }
+  return strip+hint;
+}
+/* ---- One record of what the Job Board is showing (V31.7). The counts, the export and
+   remembering your view after a refresh all read this one record. A card or Kanban
+   layout later adds a field here rather than a second record. ---- */
+function boardViewState(){
+  var vals={}; Object.keys(boardFilters.values).forEach(function(k){ vals[k]=Object.assign({},boardFilters.values[k]); });
+  return {lens:boardFilters.lens||'',sortField:boardFilters.sortField||'',sortDirection:boardFilters.sortDirection||'',values:vals,hideCompleted:!!boardFilters.hideCompleted,pinnedOnly:!!boardFilters.pinnedOnly,search:q};
+}
+function boardViewApply(st){
+  if(!st||typeof st!=='object')return;
+  boardFilters.lens=(st.lens===''||boardLens(st.lens))?st.lens:'active';
+  boardFilters.sortField=(st.sortField&&BOARD_FIELD_TYPES[st.sortField])?st.sortField:'';
+  boardFilters.sortDirection=(boardFilters.sortField&&(st.sortDirection==='asc'||st.sortDirection==='desc'))?st.sortDirection:'';
+  if(!boardFilters.sortDirection)boardFilters.sortField='';
+  var vals={};
+  if(st.values&&typeof st.values==='object')Object.keys(st.values).forEach(function(k){ var f=st.values[k]; if(f&&typeof f==='object'&&f.type&&(BOARD_FIELD_TYPES[k]||k==='project'))vals[k]=Object.assign({},f); });
+  boardFilters.values=vals;
+  boardFilters.hideCompleted=!!st.hideCompleted;
+  boardFilters.pinnedOnly=!!st.pinnedOnly;
+}
+/* Remember the page and the board view in the one per-person store, so a refresh
+   reopens where you were. Search text is not kept: it is a moment, not a view. */
+var _viewMemo='', _viewTimer=null;
+function rememberView(){
+  if(!DB)return;
+  var st=boardViewState(); delete st.search;
+  var rec={view:view,board:st}, json=JSON.stringify(rec);
+  if(!_viewMemo){ var saved=getPref('lastView',null); _viewMemo=JSON.stringify(saved||{view:'dashboard',board:{lens:'active',sortField:'',sortDirection:'',values:{},hideCompleted:false,pinnedOnly:false}}); }
+  if(json===_viewMemo)return;
+  clearTimeout(_viewTimer);
+  _viewTimer=setTimeout(function(){ if(json===_viewMemo)return; _viewMemo=json; setPref('lastView',rec); },500);
+}
+function restoreView(){
+  var rec=getPref('lastView',null);
+  if(!rec||typeof rec!=='object')return;
+  _viewMemo=JSON.stringify(rec);
+  if(rec.view&&TITLES[rec.view])view=rec.view;
+  boardViewApply(rec.board);
+}
 
 var BOARD_FIELD_TYPES={
   wqRef:'text',
@@ -3733,7 +3825,7 @@ var  overdue=items.filter(function(it){return  it.over;}).length;
     '</div></div>';
 }
 var q='';
-function filteredRows(){
+function filteredRows(noLens){
   /* Display copies: the three linked fields carry the CURRENT name resolved
      from its record, so search, filters and sort all read live values.
      Edits still write IDs to the real record via workById. */
@@ -3811,6 +3903,9 @@ function filteredRows(){
     });
   }
 
+  var lens=noLens?null:boardLens(boardFilters.lens);
+  if(lens){ rows=rows.filter(function(row){ return lensMatch(lens,row); }); }
+
   if(boardFilters.sortField && boardFilters.sortDirection){
     var field=boardFilters.sortField;
     var direction=boardFilters.sortDirection==='asc' ? 1 : -1;
@@ -3852,6 +3947,7 @@ function hasBoardState(){
     Object.keys(boardFilters.values).length ||
     boardFilters.hideCompleted ||
     boardFilters.pinnedOnly ||
+    boardFilters.lens!=='active' ||
     q.trim()
   );
 }
@@ -3862,6 +3958,7 @@ function clearBoardState(){
   boardFilters.values={};
   boardFilters.hideCompleted=false;
   boardFilters.pinnedOnly=false;
+  boardFilters.lens='active';
   fStatus='';
   fClient='';
   q='';
@@ -4163,6 +4260,7 @@ function viewOverview(){
   var rows=filteredRows();
 
   return '<div id="selBarWrap">'+selBarHtml()+'</div>'+
+    '<div id="lensWrap">'+lensStripHtml()+'</div>'+
     '<div class="tbl-tools">'+
 
     '<div class="search">'+
@@ -4190,7 +4288,7 @@ function viewOverview(){
     projectSelectHtml()+
     '<div style="flex:1"></div>'+
 
-    '<button class="btn" id="csvBtn2">'+
+    '<button class="btn" id="csvBtn2" title="Exports the jobs shown here, in this order">'+
       '<i data-lucide="table"></i>Export CSV'+
     '</button>'+
 
@@ -4231,6 +4329,8 @@ function viewOverview(){
         '</div>'
       : boardFilters.pinnedOnly
       ? '<div class="pin-empty">'+(pinList().length?'<b>No pinned jobs match.</b> Try clearing the search or filters.':'<b>Nothing pinned yet.</b> Point at a job and click its pin.')+' <button type="button" class="pin-link" id="pinShowAll">Show all jobs</button></div>'
+      : (DB.works||[]).length
+      ? '<div class="pin-empty"><b>No jobs match this view.</b> Try another count, or clear the search and filters.'+(hasBoardState()?' <button type="button" class="pin-link" id="lensReset">Clear all</button>':' <button type="button" class="pin-link" id="lensShowAll">Show all jobs</button>')+'</div>'
       : emptyState(
           'clipboard-list',
           'No works logged',
@@ -4951,12 +5051,11 @@ function viewSettings(){
   var backup='' +
     '<div id="storageMeterWrap">'+storageMeterHtml()+'</div>'+
     '<div class="panel bk-pair" style="margin-bottom:16px"><div class="bk-half" id="rpWrap"></div><div class="bk-half" id="binWrap"></div></div>'+
-    '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Copies outside this device</h3><p>A Google Drive copy that follows you around, or a file you keep yourself. Restore points and the bin cover undo. These cover a lost device.</p></div></div>'+
+    '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Copies outside this device</h3><p>A Google Drive copy that follows you around, or a file you keep yourself. Restore points and the bin cover undo. These cover a lost device. To export jobs to a spreadsheet, use Export CSV on the Job Board.</p></div></div>'+
     '<div id="driveWrap">'+drivePanelHtml()+'</div>'+
     '<div class="bk-sub"><h4>Export and import</h4>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
     '<button class="btn pri" id="exportBtn"><i data-lucide="download"></i>Export JSON backup</button>'+
-    '<button class="btn" id="csvBtn"><i data-lucide="table"></i>Export Overview to CSV</button>'+
     '<label class="btn" style="cursor:pointer"><i data-lucide="upload"></i>Import backup<input type="file" id="importFile" accept="application/json" style="display:none"></label>'+
     '</div>'+
     '<p style="font-size:0.76rem;color:var(--ink-3);margin-top:12px">JSON backup covers register data and attachment references. Attachment blobs remain in this browser IndexedDB.</p></div>'+
@@ -5713,6 +5812,9 @@ function bindView(){
       var pinB=e.target.closest('[data-pin]'); if(pinB){ var pid=rowIdOf(pinB); if(pid)togglePin(pid); return; }
       if(e.target.closest('#togglePinned')){ boardFilters.pinnedOnly=!boardFilters.pinnedOnly; render(); return; }
       if(e.target.closest('#pinShowAll')){ boardFilters.pinnedOnly=false; render(); return; }
+      var lensB=e.target.closest('[data-lens]'); if(lensB){ var lk=lensB.getAttribute('data-lens'); boardFilters.lens=(boardFilters.lens===lk)?'':lk; render(); return; }
+      if(e.target.closest('#lensShowAll')){ boardFilters.lens=''; render(); return; }
+      if(e.target.closest('#lensReset')){ closeBoardFilterMenu(); clearBoardState(); render(); return; }
       var sortButton=e.target.closest('[data-board-sort]');
       if(e.target.closest('#clearBoardFilters')){
   closeBoardFilterMenu();
@@ -5773,7 +5875,7 @@ if(sortButton){
       if(e.target.closest('[data-comment]')){ openJobPanel(rowIdOf(e.target),'updates'); return; }
       var ed=e.target.closest('td.edit'); if(ed){ startEdit(ed); return; }
     };
-    c.oninput=function(e){ if(e.target.id==='q'){ q=e.target.value; var tb=$('#content tbody'); if(tb){ tb.innerHTML=filteredRows().map(rowHtml).join(''); icons(); } } };
+    c.oninput=function(e){ if(e.target.id==='q'){ q=e.target.value; var tb=$('#content tbody'), lw=$('#lensWrap'); if(lw)lw.innerHTML=lensStripHtml(); if(tb){ tb.innerHTML=filteredRows().map(rowHtml).join(''); } icons(); } };
     c.onchange=function(e){ if(e.target.id==='fStatus'){ fStatus=e.target.value; render(); } else if(e.target.id==='fClient'){ fClient=e.target.value; render(); } else if(e.target.id==='fProject'){ setProjectFilter(e.target.value); } };
   } else if(view==='tasks'){
     c.onclick=function(e){
@@ -5907,7 +6009,7 @@ if((b=e.target.closest('[data-editscp]'))){
       if(e.target.closest('#addTradeBtn')){ addMasterTrade(); return; }
       var rm=e.target.closest('[data-rmmaster]'); if(rm){ var t=rm.getAttribute('data-rmmaster'); DB.trades=DB.trades.filter(function(x){return x!==t;}); DB.scps.forEach(function(s){ s.trades=s.trades.filter(function(x){return x.trade!==t;}); }); save(); render(); toast('Trade removed from master list'); return; }
       if(e.target.closest('#exportBtn')){ exportBackup(); return; }
-      if(e.target.closest('#csvBtn')){ exportCSV(); return; }
+
       var stb=e.target.closest('[data-stab]'); if(stb){ setPref('settingsTab',stb.getAttribute('data-stab')); render(); return; }
       if(e.target.closest('#driveSaveId')){ driveSaveId(); return; }
       if(e.target.closest('#driveConnect')){ driveConnect(); return; }
@@ -5940,18 +6042,25 @@ function exportBackup(){
     toast('Backup exported');
   }catch(e){ toast('Export failed in this preview'); }
 }
+/* Export follows the Job Board: the jobs shown, in the order shown. The board's own
+   columns come first, in board order, then the detail columns the board has no room for. */
 function exportCSV(){
   try{
-    var cols=[['wqRef','Job Ref'],['client','Client'],['site','Site'],['description','Description'],['supplier','Supplier'],['value','Value (£)'],['status','Status'],['stageOwner','Stage Owner'],['actionOwner','Action Owner'],['nextAction','Next Action'],['dueDate','Due Date'],['dateReceived','Date Received'],['summary','Summary'],['project','Project'],['projectName','Project name']];
+    var rows=filteredRows();
+    if(!rows.length){ toast('Nothing to export. No jobs match this view.'); return; }
+    var cols=[['wqRef','Job Ref'],['client','Client'],['site','Site'],['description','Description'],['supplier','Supplier'],['value','Value (£)'],['status','Status'],['nextAction','Next Action'],['dueDate','Due Date'],['dateReceived','Date Received'],['stageOwner','Stage Owner'],['actionOwner','Action Owner'],['summary','Summary'],['project','Project'],['projectName','Project name']];
+    var isDate={dueDate:1,dateReceived:1};
+    var ukDate=function(v){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'')); return m?m[3]+'-'+m[2]+'-'+m[1]:(v||''); };
     var qq=function(v){ v=(v==null?'':String(v)); if(/^[=+\-@\t\r]/.test(v))v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
     var lines=[cols.map(function(c){return qq(c[1]);}).join(',')];
-    DB.works.forEach(function(w){ var r=Object.assign({},w,{client:jobClient(w),site:jobSite(w),supplier:jobSupplier(w),project:projectCodeOf(w),projectName:(projectOf(w)||{}).name||''}); lines.push(cols.map(function(c){return qq(r[c[0]]);}).join(',')); });
+    rows.forEach(function(r){ lines.push(cols.map(function(c){ return qq(isDate[c[0]]?ukDate(r[c[0]]):r[c[0]]); }).join(',')); });
     var csv='\ufeff'+lines.join('\r\n');
     var blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
     var url=URL.createObjectURL(blob); var a=document.createElement('a');
-    a.href=url; a.download='jobbin-overview-'+new Date().toISOString().slice(0,10)+'.csv';
+    a.href=url; a.download='jobbin-job-board-'+new Date().toISOString().slice(0,10)+'.csv';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(url);},1000);
-    toast('CSV exported — opens in Excel');
+    var all=(DB.works||[]).length;
+    toast('Exported '+rows.length+(rows.length===1?' job':' jobs')+(rows.length<all?' of '+all+', matching what is on screen':''));
   }catch(e){ toast('CSV export failed in this preview'); }
 }
 function importBackup(e){
@@ -7155,6 +7264,7 @@ function wireChrome(){
 function afterLoad(){
   applyTheme();
   try{ if(driveCfg().clientId) driveInitClient(); }catch(e){}
+    restoreView();
     go(view);
   icons();
   calcFileBytes().then(function(){ return migrateLegacyAttachments(); }).then(function(){ var sm=$('#storageMeterWrap'); if(sm)renderStorageMeter(sm); }).catch(function(){});
