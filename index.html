@@ -2169,7 +2169,7 @@ function idbPutFile(file){var id='f'+uid();return idbPutRec({id:id,name:file.nam
 function idbGetFile(id){return idbOpen().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction(FILE_STORE,'readonly'),req=tx.objectStore(FILE_STORE).get(id);req.onsuccess=function(){db.close();resolve(req.result||null);};req.onerror=function(){db.close();reject(req.error);};});});}
 function idbDeleteFileRaw(id){return idbOpen().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction(FILE_STORE,'readwrite');tx.objectStore(FILE_STORE).delete(id);tx.oncomplete=function(){db.close();resolve(true);};tx.onerror=function(){db.close();reject(tx.error);};});});}
 /* A file a restore point still points at is never deleted from this device. */
-function idbDeleteFile(id){ return rpFileIds().then(function(used){ if(used[id])return false; return idbDeleteFileRaw(id); }); }
+function idbDeleteFile(id){ var live={}; try{ driveFileRefs().forEach(function(r){ live[r.id]=1; }); }catch(e){} if(live[id])return Promise.resolve(false); return rpFileIds().then(function(used){ if(used[id])return false; return idbDeleteFileRaw(id); }); }
 function idbGetState(){return idbOpen().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction(STATE_STORE,'readonly'),req=tx.objectStore(STATE_STORE).get(STATE_KEY);req.onsuccess=function(){db.close();resolve(req.result||null);};req.onerror=function(){db.close();reject(req.error);};});});}
 function idbPutState(obj){return idbOpen().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction(STATE_STORE,'readwrite');tx.objectStore(STATE_STORE).put(obj,STATE_KEY);tx.oncomplete=function(){db.close();resolve(true);};tx.onerror=function(){db.close();reject(tx.error);};});});}
 function dataURLtoBlob(url){return fetch(url).then(function(r){return r.blob();});}
@@ -2215,8 +2215,8 @@ function setAppearanceAccent(accent){
   applyAccent();
   if(view==='settings')render();
 }
-function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
-var CURRENT_SCHEMA_VERSION=20;
+function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],bin:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
+var CURRENT_SCHEMA_VERSION=21;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
   function(data){
@@ -2472,7 +2472,9 @@ var MIGRATIONS=[
   function(data){
     (data.lines||[]).forEach(function(l){ if(l&&l.kind==='task'&&!l.done&&l.start&&!l.due&&!l.parentId)l.due=l.start; });
     return data;
-  }
+  },
+  // v20 -> v21: the recycle bin. Everything except jobs goes here when deleted.
+  function(data){ if(!Array.isArray(data.bin))data.bin=[]; return data; }
 ];
 
 /* ---- The one per-person settings store (V31.5.1A) ----
@@ -2676,6 +2678,85 @@ function rpRestore(t){
   });
 }
 function rpMakeNow(){ return rpTake(DB,'manual').then(function(){ rpRender(); toast('Restore point made'); }); }
+/* ---- Recycle bin (V31.6.3): everything except jobs goes here when deleted, until the bin is emptied by hand ----
+   Jobs are never deleted. They are cancelled. The bin lives inside the register, so restore points and the Drive
+   backup carry it, and a file that belongs to something in the bin is never deleted from the device. */
+var BIN_LABEL={contact:'Contact',client:'Client',manager:'Manager',site:'Site',siteperson:'Site person',scp:'Supplier',trade:'Trade',scpperson:'Supplier person',comment:'Job update',line:'Dot Log',collection:'Collection',template:'Template'};
+function binAdd(type,name,where,payload,ref){
+  if(!Array.isArray(DB.bin))DB.bin=[];
+  var rec={id:'b'+uid(),type:type,name:String(name||'(no name)').slice(0,120),where:where||'',at:Date.now(),payload:payload,ref:ref||{}};
+  DB.bin.unshift(rec); return rec;
+}
+/* Take one item out of a list and put it in the bin. idOrFn is an id, or a function that finds the item. */
+function binDo(type,arr,idOrFn,nameFn,where,ref,quiet){
+  var i=arr.findIndex(typeof idOrFn==='function'?idOrFn:function(x){return x&&x.id===idOrFn;}); if(i<0)return null;
+  var item=arr.splice(i,1)[0];
+  var rec=binAdd(type,nameFn(item),where,item,Object.assign({index:i},ref||{}));
+  if(!quiet){ save(); render(); binToast(rec); }
+  return rec;
+}
+function binToast(rec){
+  undoToast((BIN_LABEL[rec.type]||'Item')+' moved to the recycle bin',function(){ var r=binRestoreRec(rec.id); toast(r.ok?'Restored':r.why); },null);
+}
+function binRestoreRec(id){
+  var rec=(DB.bin||[]).filter(function(r){return r.id===id;})[0];
+  if(!rec)return {ok:false,why:'It is no longer in the bin.'};
+  var p=rec.payload, ref=rec.ref||{};
+  var fail=function(why){ return {ok:false,why:why}; };
+  var put=function(arr,item){ arr.splice(Math.min(Math.max(+ref.index||0,0),arr.length),0,item); };
+  var has=function(arr){ return (arr||[]).some(function(x){return x&&x.id===p.id;}); };
+  var cl, mg, st, sp, w;
+  switch(rec.type){
+    case 'contact': if(has(DB.internal))return fail('It is already back.'); put(DB.internal,p); break;
+    case 'client': if(has(DB.clients))return fail('It is already back.'); put(DB.clients,p); break;
+    case 'scp': if(has(DB.scps))return fail('It is already back.'); put(DB.scps,p); break;
+    case 'manager': cl=clientById(ref.clientId); if(!cl)return fail('Its client is not here. Restore the client first.'); cl.managers=cl.managers||[]; if(has(cl.managers))return fail('It is already back.'); put(cl.managers,p); break;
+    case 'site': cl=clientById(ref.clientId); mg=cl&&byId(cl.managers||[],ref.managerId); if(!mg)return fail('Its manager is not here. Restore the client or manager first.'); mg.sites=mg.sites||[]; if(has(mg.sites))return fail('It is already back.'); put(mg.sites,p); break;
+    case 'siteperson': cl=clientById(ref.clientId); mg=cl&&byId(cl.managers||[],ref.managerId); st=mg&&byId(mg.sites||[],ref.siteId); if(!st)return fail('Its site is not here. Restore the site first.'); st.people=st.people||[]; if(has(st.people))return fail('It is already back.'); put(st.people,p); break;
+    case 'trade': sp=scpById(ref.scpId); if(!sp)return fail('Its supplier is not here. Restore the supplier first.'); sp.trades=sp.trades||[]; if(sp.trades.some(function(t){return t.trade===p.trade;}))return fail('That supplier already has this trade.'); put(sp.trades,p); break;
+    case 'scpperson': sp=scpById(ref.scpId); if(!sp)return fail('Its supplier is not here. Restore the supplier first.'); sp.people=sp.people||[]; if(has(sp.people))return fail('It is already back.'); put(sp.people,p); break;
+    case 'comment': w=workById(ref.workId); if(!w)return fail('Its job is not here.'); w.comments=w.comments||[]; if(has(w.comments))return fail('It is already back.'); put(w.comments,p); break;
+    case 'line':
+      if(lineById(p.line.id))return fail('It is already back.');
+      if(p.line.collectionId&&!colById(p.line.collectionId))p.line.collectionId='';
+      if(p.line.parentId&&!lineById(p.line.parentId))p.line.parentId=null;
+      put(DB.lines,p.line);
+      (p.kids||[]).forEach(function(k){ if(!lineById(k.id)){ if(k.collectionId&&!colById(k.collectionId))k.collectionId=''; DB.lines.push(k); } });
+      break;
+    case 'collection':
+      if(colById(p.id))return fail('It is already back.');
+      put(DB.collections,p);
+      (ref.tagged||[]).forEach(function(lid){ var l=lineById(lid); if(l&&!l.collectionId)l.collectionId=p.id; });
+      (ref.kids||[]).forEach(function(cid){ var k=colById(cid); if(k&&!k.parentId)k.parentId=p.id; });
+      break;
+    case 'template': var list=taskTemplates().slice(); if(list.some(function(t){return t.id===p.id;}))return fail('It is already back.'); list.splice(Math.min(Math.max(+ref.index||0,0),list.length),0,p); setPref('taskTemplates',list); break;
+    default: return fail('This kind of item cannot be restored.');
+  }
+  DB.bin=DB.bin.filter(function(r){return r.id!==id;});
+  save(); render();
+  return {ok:true,rec:rec};
+}
+function binPurge(id,quiet){
+  var rec=(DB.bin||[]).filter(function(r){return r.id===id;})[0]; if(!rec)return;
+  var ids=rpFilesIn({payload:rec.payload});
+  DB.bin=DB.bin.filter(function(r){return r.id!==id;});
+  save();
+  ids.forEach(function(fid){ idbDeleteFile(fid).catch(function(){}); });
+  calcFileBytes().then(function(){ var sm=$('#storageMeterWrap'); if(sm)renderStorageMeter(sm); });
+  if(!quiet){ render(); toast('Deleted for good'); }
+}
+function binWhen(t){ return new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }
+function binRender(){
+  var el=$('#binWrap'); if(!el)return;
+  var list=DB.bin||[];
+  var rows=list.map(function(r){
+    return '<div class="rp-row"><div class="rp-main"><b>'+esc(r.name)+'</b> <span class="rp-pill other">'+esc(BIN_LABEL[r.type]||'Item')+'</span><div class="rp-sub">'+esc(r.where||'')+(r.where?' · ':'')+'deleted '+esc(binWhen(r.at))+'</div></div>'+
+      '<button class="btn" data-bin-restore="'+esc(r.id)+'">Restore</button><button class="btn danger" data-bin-purge="'+esc(r.id)+'">Delete for good</button></div>';
+  }).join('');
+  el.innerHTML='<div class="ph"><div><h3>Recycle bin</h3><p>Contacts, clients, suppliers, Dot Log tasks and collections, job updates and templates wait here after you delete them, until you empty the bin yourself. Jobs are never deleted. They are cancelled, with a reason.</p></div></div>'+
+    (list.length?'<div class="rp-bar"><button class="btn danger" data-bin-empty>Empty the bin ('+list.length+')</button><span class="rp-hint">Emptying is permanent. A restore point is the only way back after that.</span></div>'+rows:'<p class="rp-none">Nothing in the bin.</p>');
+  icons();
+}
 var DB, SAVE_CHAIN=Promise.resolve(), SAVE_PENDING=0;
 function save(){
   var snapshot;
@@ -3359,7 +3440,7 @@ function render(){
   try{ bindView(); }catch(e){}
   try{ refreshJobPanel(); }catch(e){}
   try{ markLineRow(); }catch(e){}
-  if(view==='settings'){ driveScheduleStart(); rpRender(); }
+  if(view==='settings'){ driveScheduleStart(); rpRender(); binRender(); }
 }
 var fStatus='', fClient='';
 
@@ -4859,6 +4940,7 @@ function viewSettings(){
     '<div class="panel" style="margin-bottom:16px" id="storageMeterWrap">'+storageMeterHtml()+'</div>'+
     '<div class="panel" style="margin-bottom:16px" id="driveWrap">'+drivePanelHtml()+'</div>'+
     '<div class="panel" style="margin-bottom:16px" id="rpWrap"></div>'+
+    '<div class="panel" style="margin-bottom:16px" id="binWrap"></div>'+
       '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Job statuses</h3><p>Rename, reorder, add and remove the statuses on each job track. Jobs keep their place because every status has a permanent key.</p></div></div>'+
     '<button class="btn pri" id="openStatusEditor"><i data-lucide="list-checks"></i>Edit job statuses</button></div>'+
     '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Accent colour</h3><p>Changes selected navigation, primary actions, job references and other interface highlights. Status colours stay fixed.</p></div></div>'+
@@ -5297,10 +5379,12 @@ function deleteCollection(id){
   var c=colById(id); if(!c)return;
   var k=DB.lines.filter(function(l){return l.collectionId===c.id;}), kids=colKids(c.id);
   confirmDel('Delete '+c.name+'?','Its page goes. The '+k.length+' tagged task'+(k.length===1?'':'s')+' stay in your log, just untagged.'+(kids.length?' Collections inside it move up to the top level.':''),function(){
+    var taggedIds=k.map(function(l){return l.id;}), kidIds=kids.map(function(x){return x.id;}), at=DB.collections.indexOf(c);
     k.forEach(function(l){ l.collectionId=''; });
     kids.forEach(function(x){ x.parentId=null; });
     DB.collections=DB.collections.filter(function(x){return x.id!==c.id;});
-    if(wl.view!=='manage')wl.view='week'; wl.colId=null; save(); render(); toast('Collection deleted');
+    var rec=binAdd('collection',c.name,'Dot Log · collections',c,{index:at,tagged:taggedIds,kids:kidIds});
+    if(wl.view!=='manage')wl.view='week'; wl.colId=null; save(); render(); binToast(rec);
   },'Delete collection');
 }
 /* ---- logging ---- */
@@ -5353,7 +5437,13 @@ function wlAddToMonth(inp,m){
   toast(p.unknown?'No collection called #'+p.unknown+', so it stayed in the text':'Added to '+monthName(m));
 }
 function wlToggle(id){ var l=lineById(id); if(!l||l.kind!=='task')return; l.done=!l.done; l.struck=false; l.doneAt=l.done?Date.now():null; save(); render(); }
-function wlDelete(id){ DB.lines=DB.lines.filter(function(l){return l.id!==id&&l.parentId!==id;}); save(); render(); toast('Task deleted'); }
+function wlDelete(id){
+  var l=lineById(id); if(!l)return;
+  var kids=DB.lines.filter(function(k){return k.parentId===id;}), idx=DB.lines.indexOf(l);
+  DB.lines=DB.lines.filter(function(x){return x.id!==id&&x.parentId!==id;});
+  var rec=binAdd('line',l.text,'Dot Log · '+lineWord(l),{line:l,kids:kids},{index:idx});
+  save(); render(); binToast(rec);
+}
 function makeTaskFromComment(work,comment){
   if(comment.taskId&&taskById(comment.taskId)){ toast('Already linked to a task'); return; }
   var raw=(comment.txt||strip(comment.html)||'Follow up update').trim();
@@ -5498,7 +5588,7 @@ function bindLinePanel(){
     if(PANEL_KEY!=='line')return;
     var b=e.target.closest('[data-pa]');
     if(b){ if(b.tagName==='INPUT')return; e.preventDefault(); if(lnTimer){ clearTimeout(lnTimer); lnTimer=null; lineCommit(); } linePanelAction(b.getAttribute('data-pa'),b.getAttribute('data-v')||''); return; }
-    if(e.target.closest('#lnDelete')){ var l=lineById(wl.editingId); var n=l?lineKids(l.id).length:0; confirmDel('Delete '+lineWord(l)+'?','This '+lineWord(l)+(n?' and its '+n+' subtask'+(n===1?'':'s'):'')+' will be permanently removed.',function(){ var del=wl.editingId; wl.editingId=null; closePanel(); wlDelete(del); }); }
+    if(e.target.closest('#lnDelete')){ var l=lineById(wl.editingId); var n=l?lineKids(l.id).length:0; confirmDel('Delete '+lineWord(l)+'?','This '+lineWord(l)+(n?' and its '+n+' subtask'+(n===1?'':'s'):'')+' goes to the recycle bin in Settings.',function(){ var del=wl.editingId; wl.editingId=null; closePanel(); wlDelete(del); }); }
   });
   el.addEventListener('input',function(e){ if(PANEL_KEY==='line'&&e.target.matches('#lnText,#lnWait,#lnCtx,#lnNotes'))queue(); });
   el.addEventListener('change',function(e){
@@ -5722,7 +5812,7 @@ if(sortButton){
       var sg=e.target.closest('#segInternal [data-v]'); if(sg){ viInternal=sg.dataset.v; render(); return; }
       var cg=e.target.closest('#colsInternal [data-c]'); if(cg){ internalCols=+cg.dataset.c; render(); return; }
       if(e.target.closest('[data-edit]')){ editInternal(cardIdOf(e.target)); return; }
-      if(e.target.closest('[data-del]')){ var id=cardIdOf(e.target); var p=byId(DB.internal,id); confirmDel('Delete contact?',p.name+' will be removed.',function(){ DB.internal=DB.internal.filter(function(x){return x.id!==id;}); save(); render(); toast('Contact deleted'); }); return; }
+      if(e.target.closest('[data-del]')){ var id=cardIdOf(e.target); var p=byId(DB.internal,id); confirmDel('Delete contact?',p.name+' goes to the recycle bin in Settings.',function(){ binDo('contact',DB.internal,id,function(x){return x.name;},'Contacts'); }); return; }
     };
   } else if(view==='clients'){
     c.onclick=function(e){
@@ -5731,15 +5821,15 @@ if(sortButton){
       var cg=e.target.closest('#colsClients [data-c]'); if(cg){ clientCols=+cg.dataset.c; render(); return; }
       var b;
       if((b=e.target.closest('[data-editclient]'))){ editClient(b.getAttribute('data-editclient')); return; }
-      if((b=e.target.closest('[data-delclient]'))){ var id=b.getAttribute('data-delclient'),cc=clientById(id); if(blockLinkedDelete(cc.name,jobsUsingClient(cc)))return; confirmDel('Delete client?',cc.name+' and all its managers, sites & people will be removed.',function(){ DB.clients=DB.clients.filter(function(x){return x.id!==id;}); save(); render(); toast('Client deleted'); }); return; }
+      if((b=e.target.closest('[data-delclient]'))){ var id=b.getAttribute('data-delclient'),cc=clientById(id); if(blockLinkedDelete(cc.name,jobsUsingClient(cc)))return; confirmDel('Delete client?',cc.name+' and all its managers, sites & people go to the recycle bin in Settings.',function(){ binDo('client',DB.clients,id,function(x){return x.name;},'Clients'); }); return; }
       if((b=e.target.closest('[data-addmgr]'))){ editMgr(b.getAttribute('data-addmgr')); return; }
       if((b=e.target.closest('[data-editmgr]'))){ var p=b.getAttribute('data-editmgr').split(':'); editMgr(p[0],p[1]); return; }
-      if((b=e.target.closest('[data-delmgr]'))){ var p2=b.getAttribute('data-delmgr').split(':'),cx=clientById(p2[0]),mx=byId(cx.managers,p2[1]); if(blockLinkedDelete(mx.name,jobsUsingManager(mx)))return; confirmDel('Delete manager?',mx.name+' and their sites will be removed.',function(){ cx.managers=cx.managers.filter(function(x){return x.id!==p2[1];}); save(); render(); toast('Manager deleted'); }); return; }
+      if((b=e.target.closest('[data-delmgr]'))){ var p2=b.getAttribute('data-delmgr').split(':'),cx=clientById(p2[0]),mx=byId(cx.managers,p2[1]); if(blockLinkedDelete(mx.name,jobsUsingManager(mx)))return; confirmDel('Delete manager?',mx.name+' and their sites go to the recycle bin in Settings.',function(){ binDo('manager',cx.managers,p2[1],function(x){return x.name;},'Clients · '+cx.name,{clientId:cx.id}); }); return; }
       if((b=e.target.closest('[data-addsite]'))){ var p3=b.getAttribute('data-addsite').split(':'); editSite(p3[0],p3[1]); return; }
       if((b=e.target.closest('[data-editsite]'))){ var p4=b.getAttribute('data-editsite').split(':'); editSite(p4[0],p4[1],p4[2]); return; }
-      if((b=e.target.closest('[data-delsite]'))){ var p5=b.getAttribute('data-delsite').split(':'),cy=clientById(p5[0]),my=byId(cy.managers,p5[1]),sy=byId(my.sites,p5[2]); if(blockLinkedDelete(sy.name,jobsUsingSite(sy)))return; confirmDel('Delete site?',sy.name+' will be removed.',function(){ my.sites=my.sites.filter(function(x){return x.id!==p5[2];}); save(); render(); toast('Site deleted'); }); return; }
+      if((b=e.target.closest('[data-delsite]'))){ var p5=b.getAttribute('data-delsite').split(':'),cy=clientById(p5[0]),my=byId(cy.managers,p5[1]),sy=byId(my.sites,p5[2]); if(blockLinkedDelete(sy.name,jobsUsingSite(sy)))return; confirmDel('Delete site?',sy.name+' goes to the recycle bin in Settings.',function(){ binDo('site',my.sites,p5[2],function(x){return x.name;},'Clients · '+cy.name+' · '+my.name,{clientId:cy.id,managerId:my.id}); }); return; }
       if((b=e.target.closest('[data-editsiteperson]'))){ var p7=b.getAttribute('data-editsiteperson').split(':'); editSitePerson(p7[0],p7[1],p7[2],p7[3]); return; }
-      if((b=e.target.closest('[data-delsiteperson]'))){ var p8=b.getAttribute('data-delsiteperson').split(':'),cz=clientById(p8[0]),mz=byId(cz.managers,p8[1]),sz=byId(mz.sites,p8[2]),pz=byId(sz.people,p8[3]); confirmDel('Remove person?',(pz&&pz.name||'This person')+' will be removed from '+sz.name+'.',function(){ sz.people=sz.people.filter(function(x){return x.id!==p8[3];}); openSet[sz.id]=1; save(); render(); toast('Person removed'); }); return; }
+      if((b=e.target.closest('[data-delsiteperson]'))){ var p8=b.getAttribute('data-delsiteperson').split(':'),cz=clientById(p8[0]),mz=byId(cz.managers,p8[1]),sz=byId(mz.sites,p8[2]),pz=byId(sz.people,p8[3]); confirmDel('Remove person?',(pz&&pz.name||'This person')+' is removed from '+sz.name+' and goes to the recycle bin in Settings.',function(){ openSet[sz.id]=1; binDo('siteperson',sz.people,p8[3],function(x){return x.name||'Person';},'Clients · '+sz.name,{clientId:cz.id,managerId:mz.id,siteId:sz.id}); }); return; }
       if((b=e.target.closest('[data-addperson]'))){ var p6=b.getAttribute('data-addperson').split(':'); editSitePerson(p6[0],p6[1],p6[2]); return; }
       var tg=e.target.closest('[data-toggle]'); if(tg && !e.target.closest('.icon-btn') && !e.target.closest('.trm')){ var k=tg.getAttribute('data-toggle'); if(openSet[k])delete openSet[k]; else openSet[k]=1; render(); return; }
     };
@@ -5779,11 +5869,11 @@ if((b=e.target.closest('[data-rate]'))){
 if((b=e.target.closest('[data-editscp]'))){
  editScp(cardIdOf(e.target)); return; }
       if((b=e.target.closest('[data-editcoverage]'))){ editScpCoverage(cardIdOf(e.target)); return; }
-      if((b=e.target.closest('[data-delscp]'))){ var id=cardIdOf(e.target),s=scpById(id); if(blockLinkedDelete(s.company,jobsUsingScp(s)))return; confirmDel('Delete SCP?',s.company+' will be removed.',function(){ DB.scps=DB.scps.filter(function(x){return x.id!==id;}); save(); render(); toast('SCP deleted'); }); return; }
-      if((b=e.target.closest('[data-rmtrade]'))){ var p=b.getAttribute('data-rmtrade').split('|'),sp=scpById(p[0]); confirmDel('Remove trade?','“'+p[1]+'” will be removed from '+sp.company+'.',function(){ sp.trades=sp.trades.filter(function(t){return t.trade!==p[1];}); save(); render(); toast('Trade removed'); }); return; }
+      if((b=e.target.closest('[data-delscp]'))){ var id=cardIdOf(e.target),s=scpById(id); if(blockLinkedDelete(s.company,jobsUsingScp(s)))return; confirmDel('Delete SCP?',s.company+' goes to the recycle bin in Settings.',function(){ binDo('scp',DB.scps,id,function(x){return x.company;},'Suppliers'); }); return; }
+      if((b=e.target.closest('[data-rmtrade]'))){ var p=b.getAttribute('data-rmtrade').split('|'),sp=scpById(p[0]); confirmDel('Remove trade?','“'+p[1]+'” is removed from '+sp.company+' and goes to the recycle bin in Settings.',function(){ binDo('trade',sp.trades,function(t){return t.trade===p[1];},function(t){return t.trade;},'Suppliers · '+sp.company,{scpId:sp.id}); }); return; }
       if((b=e.target.closest('[data-editscpperson]'))){ var pe=b.getAttribute('data-editscpperson').split('|'); editScpPerson(pe[0],pe[1]); return; }
       if((b=e.target.closest('[data-addscpperson]'))){ addScpPerson(b.getAttribute('data-addscpperson')); return; }
-      if((b=e.target.closest('[data-rmscpperson]'))){ var p2=b.getAttribute('data-rmscpperson').split('|'),s2=scpById(p2[0]),per=byId(s2.people||[],p2[1]); confirmDel('Remove person?',(per&&per.name||'This person')+' will be removed from '+s2.company+'.',function(){ s2.people=(s2.people||[]).filter(function(x){return x.id!==p2[1];}); openSet[s2.id+':people']=1; save(); render(); toast('Person removed'); }); return; }
+      if((b=e.target.closest('[data-rmscpperson]'))){ var p2=b.getAttribute('data-rmscpperson').split('|'),s2=scpById(p2[0]),per=byId(s2.people||[],p2[1]); confirmDel('Remove person?',(per&&per.name||'This person')+' is removed from '+s2.company+' and goes to the recycle bin in Settings.',function(){ openSet[s2.id+':people']=1; binDo('scpperson',s2.people||[],p2[1],function(x){return x.name||'Person';},'Suppliers · '+s2.company,{scpId:s2.id}); }); return; }
       var tg=e.target.closest('[data-scptoggle]'); if(tg && !e.target.closest('.icon-btn') && !e.target.closest('.trm')){ var k=tg.getAttribute('data-scptoggle'); if(openSet[k])delete openSet[k]; else openSet[k]=1; render(); return; }
     };
     c.onchange=function(e){
@@ -5805,6 +5895,9 @@ if((b=e.target.closest('[data-editscp]'))){
       if(e.target.closest('#driveDisconnect')){ driveDisconnect(); return; }
       if(e.target.closest('#driveBackupNow')){ drivePush(); return; }
       if(e.target.closest('[data-rp-now]')){ rpMakeNow(); return; }
+      var bres=e.target.closest('[data-bin-restore]'); if(bres){ var br=binRestoreRec(bres.getAttribute('data-bin-restore')); toast(br.ok?'Restored':br.why); return; }
+      var bpur=e.target.closest('[data-bin-purge]'); if(bpur){ var bid=bpur.getAttribute('data-bin-purge'), brec=(DB.bin||[]).filter(function(r){return r.id===bid;})[0]; confirmDel('Delete '+(brec?brec.name:'this')+' for good?','This cannot be undone. A restore point is the only way back.',function(){ binPurge(bid); },'Delete for good'); return; }
+      if(e.target.closest('[data-bin-empty]')){ confirmDel('Empty the recycle bin?','Everything in it ('+(DB.bin||[]).length+') is deleted for good. A restore point is the only way back.',function(){ (DB.bin||[]).slice().forEach(function(r){ binPurge(r.id,true); }); render(); toast('Recycle bin emptied'); },'Empty the bin'); return; }
       var rpb=e.target.closest('[data-rp-restore]'); if(rpb){ rpRestore(+rpb.getAttribute('data-rp-restore')); return; }
       if(e.target.closest('#driveRestoreBtn')){ confirmDel('Restore from Drive?','This replaces the data on this device with the copy from Google Drive, and brings back any attached files that are missing here.',function(){ drivePull(); },'Restore'); return; }
       if(e.target.closest('#wipeBtn')){ confirmDel('Reset everything?','All works, clients, contacts, suppliers and tasks on this device will be wiped. This cannot be undone.',function(){ DB=seed(); save(); applyTheme(); go('dashboard'); toast('Data reset'); },'Reset'); return; }
@@ -6298,7 +6391,7 @@ function addTemplate(){
 }
 function removeTemplate(i){
   var list=taskTemplates().slice(), t=list[i]; if(!t)return;
-  confirmDel('Remove '+t.name+'?','Tasks you made with it are not changed.',function(){ list.splice(i,1); setPref('taskTemplates',list); render(); toast('Template removed'); },'Remove');
+  confirmDel('Remove '+t.name+'?','Tasks you made with it are not changed. The template goes to the recycle bin in Settings.',function(){ var rec=binAdd('template',t.name,'Settings · templates',t,{index:i}); list.splice(i,1); setPref('taskTemplates',list); save(); render(); binToast(rec); },'Remove');
 }
 
 /* ---- Log a task, from any page. Same route as the Dot Log box: parseLineText, then addLine. ---- */
@@ -6701,7 +6794,7 @@ function findComment(r,id){ return (r.comments||[]).find(function(c){return c.id
 function bindTimeline(r,tl,refreshAll){
   $$('[data-mktask]',tl).forEach(function(b){ b.addEventListener('click',function(){ var c=findComment(r,b.getAttribute('data-mktask')); if(!c)return; makeTaskFromComment(r,c); refreshAll(); refreshOverviewRow(r.id); }); });
   $$('[data-pin]',tl).forEach(function(b){ b.addEventListener('click',function(){ var c=findComment(r,b.getAttribute('data-pin')); if(!c)return; c.pinned=!c.pinned; save(); refreshAll(); refreshOverviewRow(r.id); toast(c.pinned?'Comment pinned':'Comment unpinned'); }); });
-  $$('[data-cdel]',tl).forEach(function(b){ b.addEventListener('click',function(){ var id=b.getAttribute('data-cdel'); confirmDel('Delete comment?','This update will be permanently removed.',function(){ var c=findComment(r,id); (c&&c.attachments||[]).forEach(function(a){ if(a.store==='idb')idbDeleteFile(a.id).then(function(){calcFileBytes();}); }); r.comments=r.comments.filter(function(x){return x.id!==id;}); save(); refreshAll(); refreshOverviewRow(r.id); toast('Comment deleted'); }); }); });
+  $$('[data-cdel]',tl).forEach(function(b){ b.addEventListener('click',function(){ var id=b.getAttribute('data-cdel'); confirmDel('Delete update?','This update and its files go to the recycle bin in Settings.',function(){ binDo('comment',r.comments,id,function(c){return (c.txt||'Update').slice(0,60);},'Job '+(r.wqRef||'')+' · update',{workId:r.id},true); save(); refreshAll(); refreshOverviewRow(r.id); var rc=(DB.bin||[])[0]; if(rc)binToast(rc); }); }); });
   $$('[data-cedit]',tl).forEach(function(b){ b.addEventListener('click',function(){ startCommentEdit(r,b.getAttribute('data-cedit'),tl,refreshAll); }); });
 }
 function startCommentEdit(r,id,tl,refreshAll){
@@ -7002,7 +7095,7 @@ noteField('Note for every job with this contractor','sNote',s.note)+
     if(id)Object.assign(s,data); else DB.scps.push(Object.assign({id:uid()},data));
     save(); close(); render(); toast(id?'SCP saved':'SCP added');
   });
-  if(id){ $('#scpDel').addEventListener('click',function(){ if(blockLinkedDelete(s.company,jobsUsingScp(s)))return; confirmDel('Delete SCP?',s.company+' will be removed.',function(){ DB.scps=DB.scps.filter(function(x){return x.id!==id;}); save(); close(); render(); toast('SCP deleted'); }); }); }
+  if(id){ $('#scpDel').addEventListener('click',function(){ if(blockLinkedDelete(s.company,jobsUsingScp(s)))return; confirmDel('Delete SCP?',s.company+' goes to the recycle bin in Settings.',function(){ binDo('scp',DB.scps,id,function(x){return x.company;},'Suppliers'); close(); }); }); }
 }
 function editScpCoverage(id){
   var s=scpById(id); if(!s)return;
