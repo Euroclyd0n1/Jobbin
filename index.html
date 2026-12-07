@@ -1508,7 +1508,7 @@ select.f:focus,
         <button class="cog" id="cogBtn" title="Settings"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="settings" class="lucide lucide-settings"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 0-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
       </div>
     </div>
-    <div id="content"><div style="max-width:720px"><div class="panel" style="margin-bottom:16px" id="storageMeterWrap"><div class="ph"><div><h3>Device storage</h3><p>Everything is stored in IndexedDB on this device, with no practical size limit. A cloud copy syncs to Google Drive.</p></div></div><div class="storage-meter"><div class="storage-line"><span>Register &amp; jobs</span><span>8.4 KB</span></div><div class="storage-line"><span>Attachments</span><span>0 KB</span></div><div class="storage-note">In v31 the register moved from localStorage into IndexedDB, so the old ~5MB cap no longer applies. Jobs (with or without attachments) all live in the same expandable store.</div></div></div><div class="panel" style="margin-bottom:16px" id="driveWrap"><div class="ph"><div><h3>Google Drive backup</h3><p>Back up and sync your register to your own Google Drive. Uses a hidden app-data folder, so nothing clutters your Drive. Attachments stay on this device.</p></div></div><div class="field"><label>Google OAuth Client ID</label><input id="driveClientId" placeholder="xxxxxxxx.apps.googleusercontent.com" value="952577016031-fueaaj5n79bbnnsr7b4s2rsfcig6fmet.apps.googleusercontent.com"></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" id="driveSaveId"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="save" class="lucide lucide-save"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path><path d="M7 3v4a1 1 0 0 0 1 1h7"></path></svg>Save ID</button><button class="btn pri" id="driveConnect"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="cloud" class="lucide lucide-cloud"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>Connect</button></div><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft)"><label style="display:inline-flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:600;color:var(--ink-3);cursor:not-allowed"><input type="checkbox" id="driveAuto" disabled="">Automatic backup</label><select class="f" id="driveInterval" disabled=""><option value="0" selected="">On every change</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option></select><span id="driveNext" style="font-size:0.8rem;color:var(--ink-3);font-variant-numeric:tabular-nums"></span><span style="font-size:0.78rem;color:var(--ink-3)">Connect to enable automatic backups</span></div><div class="storage-line" style="margin-top:12px"><span id="driveStatus" style="color:var(--ink-3)">Not connected</span><span style="color:var(--ink-3)">Last backup: never</span></div><p style="font-size:0.76rem;color:var(--ink-3);margin-top:10px">First-time setup: in Google Cloud Console create an OAuth 2.0 Client ID (Web application), add this page URL to Authorised JavaScript origins, enable the Drive API, then paste the Client ID above. Back up writes your register to Drive; Restore replaces this device with the Drive copy.</p></div><div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Appearance</h3><p>Light, dark, or follow your system setting. Saved on this device.</p></div></div><div class="theme-seg" id="themeSeg"><button data-theme-opt="system" class="">System</button><button data-theme-opt="light" class="">Light</button><button data-theme-opt="dark" class="on">Dark</button></div></div><div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Master trades</h3><p>Every SCP card pulls its available trades from this list.</p></div></div><div id="tradeChips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Electrical<button class="trm" data-rmmaster="Electrical" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Mechanical<button class="trm" data-rmmaster="Mechanical" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Plumbing<button class="trm" data-rmmaster="Plumbing" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Fabric<button class="trm" data-rmmaster="Fabric" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">HVAC<button class="trm" data-rmmaster="HVAC" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Fire Safety<button class="trm" data-rmmaster="Fire Safety" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Grounds<button class="trm" data-rmmaster="Grounds" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Cleaning<button class="trm" data-rmmaster="Cleaning" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Roofing<button class="trm" data-rmmaster="Roofing" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Drainage<button class="trm" data-rmmaster="Drainage" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span></div><div style="display:flex;gap:8px"><input id="newTrade" placeholder="Add a trade…" style="flex:1 1 auto;padding:9px 11px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);outline:none"><button class="btn pri" id="addTradeBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Add</button></div></div><div class="panel"><div class="ph"><div><h3>Backup &amp; export</h3><p>Export a JSON snapshot to re-import, or a CSV of your register that opens straight in Excel.</p></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" id="exportBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" class="lucide lucide-download"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>Export JSON backup</button><button class="btn" id="csvBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="table" class="lucide lucide-table"><path d="M12 3v18"></path><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M3 15h18"></path></svg>Export Overview to CSV</button><label class="btn" style="cursor:pointer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="upload" class="lucide lucide-upload"><path d="M12 3v12"></path><path d="m17 8-5-5-5 5"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg>Import backup<input type="file" id="importFile" accept="application/json" style="display:none"></label><button class="btn danger" id="wipeBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" class="lucide lucide-trash-2"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Reset all data</button></div><p style="font-size:0.76rem;color:var(--ink-3);margin-top:12px">JSON backup covers register data and attachment references. Attachment blobs remain in this browser IndexedDB.</p></div></div></div>
+    <div id="content"><div style="max-width:720px"><div class="panel" style="margin-bottom:16px" id="storageMeterWrap"><div class="ph"><div><h3>Device storage</h3><p>Everything is stored in IndexedDB on this device, with no practical size limit. A cloud copy syncs to Google Drive.</p></div></div><div class="storage-meter"><div class="storage-line"><span>Register &amp; jobs</span><span>8.4 KB</span></div><div class="storage-line"><span>Attachments</span><span>0 KB</span></div><div class="storage-note">In v31 the register moved from localStorage into IndexedDB, so the old ~5MB cap no longer applies. Jobs (with or without attachments) all live in the same expandable store.</div></div></div><div class="panel" style="margin-bottom:16px" id="driveWrap"><div class="ph"><div><h3>Google Drive backup</h3><p>Back up and sync your register to your own Google Drive. Uses a hidden app-data folder, so nothing clutters your Drive. Attached files are copied there too, once each.</p></div></div><div class="field"><label>Google OAuth Client ID</label><input id="driveClientId" placeholder="xxxxxxxx.apps.googleusercontent.com" value="952577016031-fueaaj5n79bbnnsr7b4s2rsfcig6fmet.apps.googleusercontent.com"></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" id="driveSaveId"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="save" class="lucide lucide-save"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path><path d="M7 3v4a1 1 0 0 0 1 1h7"></path></svg>Save ID</button><button class="btn pri" id="driveConnect"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="cloud" class="lucide lucide-cloud"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>Connect</button></div><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft)"><label style="display:inline-flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:600;color:var(--ink-3);cursor:not-allowed"><input type="checkbox" id="driveAuto" disabled="">Automatic backup</label><select class="f" id="driveInterval" disabled=""><option value="0" selected="">On every change</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option></select><span id="driveNext" style="font-size:0.8rem;color:var(--ink-3);font-variant-numeric:tabular-nums"></span><span style="font-size:0.78rem;color:var(--ink-3)">Connect to enable automatic backups</span></div><div class="storage-line" style="margin-top:12px"><span id="driveStatus" style="color:var(--ink-3)">Not connected</span><span style="color:var(--ink-3)">Last backup: never</span></div><p style="font-size:0.76rem;color:var(--ink-3);margin-top:10px">First-time setup: in Google Cloud Console create an OAuth 2.0 Client ID (Web application), add this page URL to Authorised JavaScript origins, enable the Drive API, then paste the Client ID above. Back up writes your register and attached files to Drive; Restore replaces this device with the Drive copy and brings back any files that are missing here.</p></div><div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Appearance</h3><p>Light, dark, or follow your system setting. Saved on this device.</p></div></div><div class="theme-seg" id="themeSeg"><button data-theme-opt="system" class="">System</button><button data-theme-opt="light" class="">Light</button><button data-theme-opt="dark" class="on">Dark</button></div></div><div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Master trades</h3><p>Every SCP card pulls its available trades from this list.</p></div></div><div id="tradeChips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Electrical<button class="trm" data-rmmaster="Electrical" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Mechanical<button class="trm" data-rmmaster="Mechanical" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Plumbing<button class="trm" data-rmmaster="Plumbing" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Fabric<button class="trm" data-rmmaster="Fabric" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">HVAC<button class="trm" data-rmmaster="HVAC" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Fire Safety<button class="trm" data-rmmaster="Fire Safety" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Grounds<button class="trm" data-rmmaster="Grounds" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Cleaning<button class="trm" data-rmmaster="Cleaning" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Roofing<button class="trm" data-rmmaster="Roofing" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Drainage<button class="trm" data-rmmaster="Drainage" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span></div><div style="display:flex;gap:8px"><input id="newTrade" placeholder="Add a trade…" style="flex:1 1 auto;padding:9px 11px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);outline:none"><button class="btn pri" id="addTradeBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Add</button></div></div><div class="panel"><div class="ph"><div><h3>Backup &amp; export</h3><p>Export a JSON snapshot to re-import, or a CSV of your register that opens straight in Excel.</p></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" id="exportBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" class="lucide lucide-download"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>Export JSON backup</button><button class="btn" id="csvBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="table" class="lucide lucide-table"><path d="M12 3v18"></path><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M3 15h18"></path></svg>Export Overview to CSV</button><label class="btn" style="cursor:pointer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="upload" class="lucide lucide-upload"><path d="M12 3v12"></path><path d="m17 8-5-5-5 5"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg>Import backup<input type="file" id="importFile" accept="application/json" style="display:none"></label><button class="btn danger" id="wipeBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" class="lucide lucide-trash-2"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Reset all data</button></div><p style="font-size:0.76rem;color:var(--ink-3);margin-top:12px">JSON backup covers register data and attachment references. Attachment blobs remain in this browser IndexedDB.</p></div></div></div>
   </main>
   <aside class="pshell" id="pShell" role="dialog" aria-modal="false" aria-labelledby="pShellTitle"></aside>
 </div>
@@ -2710,25 +2710,122 @@ function driveFind(){
     .then(function(r){return r.json();})
     .then(function(j){ if(j.files&&j.files.length){ drive.fileId=j.files[0].id; return drive.fileId; } return null; });
 }
+/* ---- Drive file copies (V31.6.3): every attached file is copied once into the same hidden folder ---- */
+var DRIVE_FILE_PREFIX='jbf-', DRIVE_BIG_FILE=4*1024*1024;
+/* Every file the register points at, found by walking it, so a new place that stores files is covered without extra code. */
+function driveFileRefs(){
+  var out={}, seen=(typeof WeakSet==='function')?new WeakSet():null;
+  (function walk(o,key){
+    if(!o||typeof o!=='object')return;
+    if(seen){ if(seen.has(o))return; seen.add(o); }
+    if(Array.isArray(o)){
+      o.forEach(function(x){
+        if(x&&typeof x==='object'&&typeof x.id==='string'&&/^f[a-z0-9]{3,}$/i.test(x.id)&&(key==='files'||key==='attachments'||x.store==='idb')&&!out[x.id])out[x.id]={id:x.id,name:x.name||'attachment',type:x.type||'',size:x.size||0};
+        walk(x,key);
+      });
+      return;
+    }
+    Object.keys(o).forEach(function(k){ walk(o[k],k); });
+  })(DB,'');
+  return Object.keys(out).map(function(k){return out[k];});
+}
+function driveList(){
+  var map={};
+  var page=function(tok){
+    return driveApi('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&pageSize=1000&fields=nextPageToken,files(id,name,size)'+(tok?'&pageToken='+encodeURIComponent(tok):''))
+      .then(function(r){return r.json();}).then(function(j){
+        (j.files||[]).forEach(function(f){ if(f.name&&f.name.indexOf(DRIVE_FILE_PREFIX)===0)map[f.name]={id:f.id,size:+f.size||0}; });
+        return j.nextPageToken?page(j.nextPageToken):map;
+      });
+  };
+  return page('');
+}
+function driveUploadBlob(name,blob){
+  var type=blob.type||'application/octet-stream', meta={name:name,parents:['appDataFolder'],mimeType:type};
+  var multipart=function(){
+    var b='----jbf'+uid();
+    var body=new Blob(['--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n',JSON.stringify(meta),'\r\n--'+b+'\r\nContent-Type: '+type+'\r\n\r\n',blob,'\r\n--'+b+'--']);
+    return driveApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:body}).then(function(r){return r.json();});
+  };
+  if(blob.size<=DRIVE_BIG_FILE)return multipart();
+  return driveApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id',{method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':type,'X-Upload-Content-Length':String(blob.size)},body:JSON.stringify(meta)})
+    .then(function(r){
+      var loc=r.headers.get('Location'); if(!loc)return multipart();
+      return fetch(loc,{method:'PUT',headers:{'Content-Type':type},body:blob}).then(function(u){ if(!u.ok)throw new Error('Drive upload '+u.status); return u.json(); });
+    });
+}
+/* Uploads only the files Drive does not already hold. A file that fails is counted and retried on the next backup. */
+function drivePushFiles(refs){
+  return driveList().then(function(map){
+    var todo=refs.filter(function(r){return !map[DRIVE_FILE_PREFIX+r.id];}), i=0;
+    var res={total:refs.length,already:refs.length-todo.length,uploaded:0,missing:0,failed:0,count:0,bytes:0};
+    Object.keys(map).forEach(function(k){ res.count++; res.bytes+=map[k].size; });
+    var next=function(){
+      if(i>=todo.length)return Promise.resolve(res);
+      var r=todo[i++]; driveStatus('Backing up files '+i+' of '+todo.length+'…');
+      return idbGetFile(r.id).then(function(rec){
+        if(!rec||!rec.blob){ res.missing++; return; }
+        return driveUploadBlob(DRIVE_FILE_PREFIX+r.id,rec.blob).then(function(){ res.uploaded++; res.count++; res.bytes+=rec.blob.size||0; });
+      }).catch(function(){ res.failed++; }).then(next);
+    };
+    return next();
+  });
+}
+/* Brings back any file the register points at that this device does not have. */
+function drivePullFiles(){
+  var refs=driveFileRefs(), res={total:refs.length,restored:0,already:0,notOnDrive:0,failed:0};
+  if(!refs.length)return Promise.resolve(res);
+  return driveList().then(function(map){
+    var i=0;
+    var next=function(){
+      if(i>=refs.length)return Promise.resolve(res);
+      var r=refs[i++];
+      return idbGetFile(r.id).then(function(rec){
+        if(rec&&rec.blob){ res.already++; return; }
+        var hit=map[DRIVE_FILE_PREFIX+r.id]; if(!hit){ res.notOnDrive++; return; }
+        driveStatus('Restoring files '+i+' of '+refs.length+'…');
+        return driveApi('https://www.googleapis.com/drive/v3/files/'+hit.id+'?alt=media').then(function(x){return x.blob();}).then(function(b){
+          var blob=r.type&&b.type!==r.type?new Blob([b],{type:r.type}):b;
+          return idbPutRec({id:r.id,name:r.name,type:r.type||blob.type,size:blob.size,blob:blob,created:Date.now()}).then(function(){ res.restored++; });
+        });
+      }).catch(function(){ res.failed++; }).then(next);
+    };
+    return next();
+  });
+}
+function driveFilesNote(f){
+  if(!f||!f.total)return '';
+  var bits=[];
+  if(f.failed)bits.push(f.failed+' file'+(f.failed===1?'':'s')+' could not be copied and will be tried again');
+  if(f.missing)bits.push(f.missing+' file'+(f.missing===1?' is':'s are')+' missing on this device');
+  return bits.join(' · ');
+}
 function drivePush(){
-  var cfg=driveCfg(); if(drive.busy)return Promise.resolve(); if(!cfg.enabled){ driveStatus('Connect Google Drive first','err'); return Promise.resolve(); } drive.busy=true; driveStatus('Backing up to Drive…');
-  var payload=JSON.stringify({app:'jobbin',appVersion:'31.6.2',schemaVersion:CURRENT_SCHEMA_VERSION,savedAt:Date.now(),data:DB});
-  return driveFind().then(function(id){
-    var meta={name:DRIVE_FILE, mimeType:'application/json'};
-    if(!id) meta.parents=['appDataFolder'];
-    var boundary='----jobbin'+uid();
-    var body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+payload+'\r\n--'+boundary+'--';
-    var method=id?'PATCH':'POST';
-    var url=id?('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=multipart')
-              :'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
-    return driveApi(url,{method:method,headers:{'Content-Type':'multipart/related; boundary='+boundary},body:body});
+  var cfg=driveCfg(); if(drive.busy){ drive.again=true; return Promise.resolve(); } if(!cfg.enabled){ driveStatus('Connect Google Drive first','err'); return Promise.resolve(); } drive.busy=true; driveStatus('Backing up to Drive…');
+  var refs=driveFileRefs(), fres=null;
+  return drivePushFiles(refs).catch(function(){ return {total:refs.length,failed:refs.length,missing:0,count:0,bytes:0,uploaded:0,already:0,error:true}; }).then(function(fr){
+    fres=fr;
+    var payload=JSON.stringify({app:'jobbin',appVersion:'31.6.2',schemaVersion:CURRENT_SCHEMA_VERSION,savedAt:Date.now(),data:DB,files:refs});
+    return driveFind().then(function(id){
+      var meta={name:DRIVE_FILE, mimeType:'application/json'};
+      if(!id) meta.parents=['appDataFolder'];
+      var boundary='----jobbin'+uid();
+      var body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+payload+'\r\n--'+boundary+'--';
+      var method=id?'PATCH':'POST';
+      var url=id?('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=multipart')
+                :'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+      return driveApi(url,{method:method,headers:{'Content-Type':'multipart/related; boundary='+boundary},body:body});
+    });
   }).then(function(r){return r.json();}).then(function(j){
     if(j&&j.id)drive.fileId=j.id; cfg.lastSync=cfg.lastPush=Date.now();
+    if(fres&&!fres.error)cfg.filesOnDrive={count:fres.count,bytes:fres.bytes,at:Date.now()};
     try{ idbPutState(DB); }catch(e){}
-    driveStatus('Backed up just now','ok'); drive.busy=false;
+    var note=driveFilesNote(fres);
+    driveStatus(note?('Backed up just now · '+note):'Backed up just now',note?'err':'ok'); drive.busy=false;
     if(cfg.auto && cfg.interval>0) drive.nextAt=Date.now()+cfg.interval*60000;
     var w=$('#driveWrap'); if(w&&view==='settings')renderDrivePanel(w);
-  }).catch(function(e){ drive.busy=false; driveStatus('Backup failed: '+(e.message||e),'err'); });
+    if(drive.again){ drive.again=false; driveAutoSync(); }
+  }).catch(function(e){ drive.busy=false; driveStatus('Backup failed: '+(e.message||e),'err'); if(drive.again){ drive.again=false; driveAutoSync(); } });
 }
 function drivePull(){
   if(drive.busy)return Promise.resolve(); drive.busy=true; driveStatus('Restoring from Drive…');
@@ -2740,9 +2837,14 @@ function drivePull(){
         DB=next;
         var cfg=driveCfg(); cfg.lastSync=cfg.lastPull=Date.now();
         return idbPutState(DB);
-      });
+      }).then(function(){ driveStatus('Restoring files…'); return drivePullFiles().catch(function(){ return {total:0,restored:0,notOnDrive:0,failed:0}; }); });
     })
-    .then(function(){ applyTheme(); driveStatus('Restored from Drive','ok'); drive.busy=false; go('dashboard'); showToast('Restored from Google Drive'); })
+    .then(function(f){
+      applyTheme(); drive.busy=false; go('dashboard');
+      var bits=[]; if(f&&f.restored)bits.push(f.restored+' file'+(f.restored===1?'':'s')+' restored'); if(f&&f.notOnDrive)bits.push(f.notOnDrive+' not on Drive'); if(f&&f.failed)bits.push(f.failed+' could not be downloaded');
+      var msg='Restored from Drive'+(bits.length?' · '+bits.join(' · '):'');
+      driveStatus(msg,(f&&(f.notOnDrive||f.failed))?'err':'ok'); showToast(msg);
+    })
     .catch(function(e){ drive.busy=false; driveStatus('Restore failed: '+(e.message||e),'err'); });
 }
 function driveConnect(){
@@ -2786,7 +2888,7 @@ function driveFmt(ts){ return ts?new Date(ts).toLocaleString('en-GB',{day:'numer
 function drivePanelHtml(){
   var cfg=driveCfg(); var connected=cfg.enabled;
   var intervals=[['0','On every change'],['15','Every 15 minutes'],['30','Every 30 minutes'],['60','Every hour']];
-  return '<div class="ph"><div><h3>Google Drive backup</h3><p>Back up and sync your register to your own Google Drive. Uses a hidden app-data folder, so nothing clutters your Drive. Attachments stay on this device.</p></div></div>'+
+  return '<div class="ph"><div><h3>Google Drive backup</h3><p>Back up and sync your register to your own Google Drive. Uses a hidden app-data folder, so nothing clutters your Drive. Attached files are copied there too, once each.</p></div></div>'+
     '<div class="field"><label>Google OAuth Client ID</label><input id="driveClientId" placeholder="xxxxxxxx.apps.googleusercontent.com" value="'+esc(cfg.clientId||'')+'"></div>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">'+
       '<button class="btn" id="driveSaveId"><i data-lucide="save"></i>Save ID</button>'+
@@ -2802,7 +2904,8 @@ function drivePanelHtml(){
       (connected?'':'<span style="font-size:0.78rem;color:var(--ink-3)">Connect to enable automatic backups</span>')+
     '</div>'+
     '<div class="storage-line" style="margin-top:12px"><span id="driveStatus" style="color:var(--ink-3)">'+(connected?'Connected':'Not connected')+'</span><span style="color:var(--ink-3)">Last backup: '+driveFmt(cfg.lastSync)+'</span></div>'+
-    '<p style="font-size:0.76rem;color:var(--ink-3);margin-top:10px">First-time setup: in Google Cloud Console create an OAuth 2.0 Client ID (Web application), add this page URL to Authorised JavaScript origins, enable the Drive API, then paste the Client ID above. Back up writes your register to Drive; Restore replaces this device with the Drive copy.</p>';
+    (connected&&cfg.filesOnDrive?'<p style="font-size:0.8rem;color:var(--ink-3);margin-top:8px">Files on Drive: '+cfg.filesOnDrive.count+' · '+((cfg.filesOnDrive.bytes||0)/1048576).toFixed(1)+' MB, counted against your Google storage.</p>':'')+
+    '<p style="font-size:0.76rem;color:var(--ink-3);margin-top:10px">First-time setup: in Google Cloud Console create an OAuth 2.0 Client ID (Web application), add this page URL to Authorised JavaScript origins, enable the Drive API, then paste the Client ID above. Back up writes your register and attached files to Drive; Restore replaces this device with the Drive copy and brings back any files that are missing here.</p>';
 }
 function renderDrivePanel(el){ el.innerHTML=drivePanelHtml(); icons(); updateDriveClock(); }
 /* ---- inline single-click dropdown for table cells ---- */
@@ -5572,7 +5675,7 @@ if((b=e.target.closest('[data-editscp]'))){
       if(e.target.closest('#driveConnect')){ driveConnect(); return; }
       if(e.target.closest('#driveDisconnect')){ driveDisconnect(); return; }
       if(e.target.closest('#driveBackupNow')){ drivePush(); return; }
-      if(e.target.closest('#driveRestoreBtn')){ confirmDel('Restore from Drive?','This replaces the data on this device with the copy from Google Drive.',function(){ drivePull(); },'Restore'); return; }
+      if(e.target.closest('#driveRestoreBtn')){ confirmDel('Restore from Drive?','This replaces the data on this device with the copy from Google Drive, and brings back any attached files that are missing here.',function(){ drivePull(); },'Restore'); return; }
       if(e.target.closest('#wipeBtn')){ confirmDel('Reset everything?','All works, clients, contacts, suppliers and tasks on this device will be wiped. This cannot be undone.',function(){ DB=seed(); save(); applyTheme(); go('dashboard'); toast('Data reset'); },'Reset'); return; }
     };
     c.onchange=function(e){
