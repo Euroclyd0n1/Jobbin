@@ -731,6 +731,14 @@ body.resizing-panel{ cursor:col-resize; user-select:none; -webkit-user-select:no
 .pn-fmeta{ font-size:0.72rem; color:var(--ink-3); margin-top:5px; }
 .pn-fmeta button{ font-weight:650; color:var(--accent); }
 .pn-fmeta .pn-frm{ color:var(--red); }
+.rp-row{ display:flex; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--line-soft); }
+.rp-main{ flex:1; min-width:0; }
+.rp-sub{ font-size:0.78rem; color:var(--ink-3); margin-top:2px; }
+.rp-pill{ display:inline-block; font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.03em; padding:2px 8px; border-radius:999px; background:var(--accent-soft); color:var(--accent-deep,var(--accent)); }
+.rp-pill.weekly{ background:var(--amber-soft); color:var(--amber-deep); }
+.rp-pill.monthly,.rp-pill.other{ background:var(--surface-2); color:var(--ink-2); }
+.rp-bar{ display:flex; align-items:center; gap:12px; margin:4px 0 10px; }
+.rp-hint,.rp-none{ font-size:0.8rem; color:var(--ink-3); }
 .pn-fbar{ display:flex; align-items:center; gap:10px; margin-bottom:6px; }
 .pn-fhint{ font-size:0.78rem; color:var(--ink-3); }
 .pn-drop{ outline:2px dashed var(--accent); outline-offset:-4px; background:color-mix(in srgb,var(--accent) 8%,transparent); border-radius:var(--r-md); }
@@ -2159,7 +2167,9 @@ function idbOpen(){return new Promise(function(resolve,reject){var req=indexedDB
 function idbPutRec(rec){return idbOpen().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction(FILE_STORE,'readwrite');tx.objectStore(FILE_STORE).put(rec);tx.oncomplete=function(){db.close();resolve(rec);};tx.onerror=function(){db.close();reject(tx.error);};});});}
 function idbPutFile(file){var id='f'+uid();return idbPutRec({id:id,name:file.name,type:file.type,size:file.size,blob:file,created:Date.now()}).then(function(){return {id:id,name:file.name,type:file.type,size:file.size,store:'idb'};});}
 function idbGetFile(id){return idbOpen().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction(FILE_STORE,'readonly'),req=tx.objectStore(FILE_STORE).get(id);req.onsuccess=function(){db.close();resolve(req.result||null);};req.onerror=function(){db.close();reject(req.error);};});});}
-function idbDeleteFile(id){return idbOpen().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction(FILE_STORE,'readwrite');tx.objectStore(FILE_STORE).delete(id);tx.oncomplete=function(){db.close();resolve(true);};tx.onerror=function(){db.close();reject(tx.error);};});});}
+function idbDeleteFileRaw(id){return idbOpen().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction(FILE_STORE,'readwrite');tx.objectStore(FILE_STORE).delete(id);tx.oncomplete=function(){db.close();resolve(true);};tx.onerror=function(){db.close();reject(tx.error);};});});}
+/* A file a restore point still points at is never deleted from this device. */
+function idbDeleteFile(id){ return rpFileIds().then(function(used){ if(used[id])return false; return idbDeleteFileRaw(id); }); }
 function idbGetState(){return idbOpen().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction(STATE_STORE,'readonly'),req=tx.objectStore(STATE_STORE).get(STATE_KEY);req.onsuccess=function(){db.close();resolve(req.result||null);};req.onerror=function(){db.close();reject(req.error);};});});}
 function idbPutState(obj){return idbOpen().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction(STATE_STORE,'readwrite');tx.objectStore(STATE_STORE).put(obj,STATE_KEY);tx.oncomplete=function(){db.close();resolve(true);};tx.onerror=function(){db.close();reject(tx.error);};});});}
 function dataURLtoBlob(url){return fetch(url).then(function(r){return r.blob();});}
@@ -2551,13 +2561,129 @@ function prepareRegister(raw){
   });
   return next;
 }
+/* ---- Restore points (V31.6.3): full copies of the register, kept on this device ----
+   Each point is the whole register as it stood, never just what changed. One is made automatically the
+   first time Jobbin is used each day, from the data as it was before that day's first change. Points are
+   thinned to 7 daily, 4 weekly and 6 monthly. Attached files are stored once, not copied into each point. */
+var RP_PREFIX='rp:', RP_MAX_DAILY=7, RP_MAX_WEEKLY=4, RP_MAX_MONTHLY=6, RP_MAX_OTHER=5, rpLastAutoDay='';
+function rpIdbOp(mode,fn){ return idbOpen().then(function(db){ return new Promise(function(resolve,reject){ var tx=db.transaction(STATE_STORE,mode), out; try{ out=fn(tx.objectStore(STATE_STORE)); }catch(e){ db.close(); reject(e); return; } tx.oncomplete=function(){ db.close(); resolve(out&&out.result!==undefined?out.result:out); }; tx.onerror=function(){ db.close(); reject(tx.error); }; tx.onabort=function(){ db.close(); reject(tx.error); }; }); }); }
+function rpListAll(){
+  return idbOpen().then(function(db){ return new Promise(function(resolve,reject){
+    var out=[], tx=db.transaction(STATE_STORE,'readonly'), req=tx.objectStore(STATE_STORE).openCursor(IDBKeyRange.bound(RP_PREFIX,RP_PREFIX+'\uffff'));
+    req.onsuccess=function(){ var c=req.result; if(c){ out.push(c.value); c.continue(); } else { db.close(); resolve(out.sort(function(a,b){return b.t-a.t;})); } };
+    req.onerror=function(){ db.close(); reject(req.error); };
+  }); });
+}
+function rpPut(rec){ return rpIdbOp('readwrite',function(st){ st.put(rec,RP_PREFIX+rec.t); }); }
+function rpDel(t){ return rpIdbOp('readwrite',function(st){ st.delete(RP_PREFIX+t); }); }
+function rpFileIds(){
+  return rpListAll().then(function(list){ var used={}; list.forEach(function(p){ (p.files||[]).forEach(function(id){ used[id]=1; }); }); return used; }).catch(function(){ return {}; });
+}
+function rpCount(data,key,pred){ return (Array.isArray(data&&data[key])?data[key]:[]).filter(pred||function(){return true;}).length; }
+function rpFilesIn(data){
+  var keep=DB; DB=data; var ids; try{ ids=driveFileRefs().map(function(r){return r.id;}); }catch(e){ ids=[]; } DB=keep; return ids;
+}
+/* Take a point from a register snapshot. */
+function rpTake(data,kind,t){
+  if(!data||typeof data!=='object')return Promise.resolve(null);
+  var snap; try{ snap=(typeof structuredClone==='function')?structuredClone(data):JSON.parse(JSON.stringify(data)); }catch(e){ return Promise.resolve(null); }
+  var rec={t:t||Date.now(),kind:kind||'auto',schemaVersion:snap.schemaVersion||1,data:snap,files:rpFilesIn(snap),
+    jobs:rpCount(snap,'works'),tasks:rpCount(snap,'lines',function(l){return l&&l.kind==='task'&&!l.done;}),bytes:0};
+  try{ rec.bytes=JSON.stringify(snap).length; }catch(e){}
+  return rpPut(rec).then(function(){ return rpPrune().then(function(){ return rec; }); });
+}
+/* Which automatic points to keep and what to call each: newest per day for 7 days, then newest per week for
+   4 weeks, then newest per month for 6 months. */
+function rpPlan(autos){
+  var list=autos.slice().sort(function(a,b){return b.t-a.t;}), label={}, i;
+  var dayOf=function(p){ return isoOfDate(new Date(p.t)); };
+  var days=[]; list.forEach(function(p){ var d=dayOf(p); if(days.indexOf(d)<0)days.push(d); });
+  var dailyDays=days.slice(0,RP_MAX_DAILY);
+  list.forEach(function(p){ var d=dayOf(p); if(dailyDays.indexOf(d)>=0&&!label['d'+d]){ label['d'+d]=p; label[p.t]='daily'; } });
+  var older=list.filter(function(p){ return dailyDays.indexOf(dayOf(p))<0; });
+  var weeks=[]; older.forEach(function(p){ var w=weekStartIso(dayOf(p)); if(weeks.indexOf(w)<0)weeks.push(w); });
+  weeks.slice(0,RP_MAX_WEEKLY).forEach(function(w){ var hit=older.filter(function(p){return weekStartIso(dayOf(p))===w;})[0]; if(hit&&!label[hit.t])label[hit.t]='weekly'; });
+  var months=[]; older.forEach(function(p){ var m=dayOf(p).slice(0,7); if(months.indexOf(m)<0)months.push(m); });
+  months.slice(0,RP_MAX_MONTHLY).forEach(function(m){ var hit=older.filter(function(p){return dayOf(p).slice(0,7)===m;})[0]; if(hit&&!label[hit.t])label[hit.t]='monthly'; });
+  var out={}; list.forEach(function(p){ if(label[p.t])out[p.t]=label[p.t]; });
+  return out;
+}
+function rpPrune(){
+  return rpListAll().then(function(all){
+    var autos=all.filter(function(p){return p.kind==='auto';}), others=all.filter(function(p){return p.kind!=='auto';});
+    var keep=rpPlan(autos), drop=[];
+    autos.forEach(function(p){ if(!keep[p.t])drop.push(p.t); });
+    others.slice(RP_MAX_OTHER).forEach(function(p){ drop.push(p.t); });
+    return drop.reduce(function(chain,t){ return chain.then(function(){ return rpDel(t); }); },Promise.resolve());
+  }).catch(function(){});
+}
+/* Before the first change of a new day, keep the register as it was. */
+function rpDayCheck(){
+  var today=isoIn(0); if(rpLastAutoDay===today)return null;
+  rpLastAutoDay=today;
+  return idbGetState().then(function(prev){ return prev?rpTake(prev,'auto'):null; }).catch(function(){});
+}
+function rpBoot(state){
+  var today=isoIn(0), frozen=null;
+  /* Copy it now: loading the register changes the same objects a moment later. */
+  try{ frozen=(typeof structuredClone==='function')?structuredClone(state):JSON.parse(JSON.stringify(state)); }catch(e){ frozen=null; }
+  rpListAll().then(function(all){
+    var lastAuto=all.filter(function(p){return p.kind==='auto';})[0];
+    if(lastAuto&&isoOfDate(new Date(lastAuto.t))===today){ rpLastAutoDay=today; return; }
+    rpLastAutoDay=today;
+    if(frozen)return rpTake(frozen,'auto');
+  }).catch(function(){});
+  rpLastAutoDay=today;
+}
+function rpTierLabel(kind,tier){ return kind==='manual'?'Made by you':kind==='safety'?'Before a restore':(tier||'daily'); }
+function rpFmtSize(b){ return b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB'; }
+function rpWhen(t){ return new Date(t).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }
+function rpRender(){
+  var el=$('#rpWrap'); if(!el)return;
+  rpListAll().then(function(all){
+    var autos=all.filter(function(p){return p.kind==='auto';}), plan=rpPlan(autos);
+    var rows=all.map(function(p){
+      var tier=rpTierLabel(p.kind,plan[p.t]);
+      return '<div class="rp-row"><div class="rp-main"><b>'+esc(rpWhen(p.t))+'</b> <span class="rp-pill '+esc(p.kind==='auto'?(plan[p.t]||'daily'):'other')+'">'+esc(tier)+'</span>'+
+        '<div class="rp-sub">'+p.jobs+' job'+(p.jobs===1?'':'s')+' · '+p.tasks+' open task'+(p.tasks===1?'':'s')+' · '+(p.files||[]).length+' file'+((p.files||[]).length===1?'':'s')+' · '+rpFmtSize(p.bytes||0)+'</div></div>'+
+        '<button class="btn" data-rp-restore="'+p.t+'">Restore everything…</button></div>';
+    }).join('');
+    el.innerHTML='<div class="ph"><div><h3>Restore points</h3><p>Stored on this device. Each one is a full copy of everything as it stood, so restoring Tuesday gives you Monday and Tuesday together. One is made automatically the first time you use Jobbin each day, then thinned to 7 daily, 4 weekly and 6 monthly. Attached files are kept once and shared by all of them.</p></div></div>'+
+      '<div class="rp-bar"><button class="btn pri" data-rp-now><i data-lucide="history"></i>Make a restore point now</button><span class="rp-hint">'+all.length+' kept</span></div>'+
+      (rows||'<p class="rp-none">None yet. The first one is made automatically the next time you open Jobbin on a new day.</p>');
+    icons();
+  }).catch(function(){ el.innerHTML='<div class="ph"><div><h3>Restore points</h3><p>Could not read them on this device.</p></div></div>'; });
+}
+function rpRestore(t){
+  rpListAll().then(function(all){
+    var rec=all.filter(function(p){return p.t===t;})[0]; if(!rec){ toast('That restore point is gone'); return; }
+    confirmDel('Restore everything to '+rpWhen(rec.t)+'?','This replaces everything now on this device with that copy. A restore point of how it is now is made first, so you can come back.',function(){
+      rpTake(DB,'safety').then(function(){
+        var next=prepareRegister(rec.data);
+        return idbPutState(next).then(function(){ DB=next; applyTheme(); });
+      }).then(function(){
+        var refs=driveFileRefs(), missing=0, chain=Promise.resolve();
+        refs.forEach(function(r){ chain=chain.then(function(){ return idbGetFile(r.id).then(function(x){ if(!(x&&x.blob))missing++; }); }); });
+        return chain.then(function(){
+          if(missing&&driveCfg().enabled)return drivePullFiles().then(function(f){ return {missing:missing-(f.restored||0)}; }).catch(function(){ return {missing:missing}; });
+          return {missing:missing};
+        });
+      }).then(function(r){
+        go('dashboard'); rpRender();
+        toast('Restored to '+rpWhen(rec.t)+(r.missing?' · '+r.missing+' file'+(r.missing===1?' is':'s are')+' missing on this device':''));
+      }).catch(function(e){ toast('Restore failed: '+(e.message||e)); });
+    },'Restore');
+  });
+}
+function rpMakeNow(){ return rpTake(DB,'manual').then(function(){ rpRender(); toast('Restore point made'); }); }
 var DB, SAVE_CHAIN=Promise.resolve(), SAVE_PENDING=0;
 function save(){
   var snapshot;
   try{ snapshot=(typeof structuredClone==='function')?structuredClone(DB):JSON.parse(JSON.stringify(DB)); }
   catch(e){ snapshot=DB; }
   SAVE_PENDING++;
-  var write=SAVE_CHAIN.catch(function(){}).then(function(){ return idbPutState(snapshot); });
+  var firstOfDay=rpDayCheck();
+  var write=SAVE_CHAIN.catch(function(){}).then(function(){ return firstOfDay; }).then(function(){ return idbPutState(snapshot); });
   SAVE_CHAIN=write.then(function(){SAVE_PENDING--;},function(){SAVE_PENDING--;throw new Error('save failed');});
   write.catch(function(){ showToast('Could not save to device storage'); });
   var sm=document.getElementById('storageMeterWrap'); if(sm) renderStorageMeter(sm);
@@ -2838,7 +2964,7 @@ function drivePull(){
     .then(function(r){return r.json();})
     .then(function(obj){
       var next=prepareRegister(obj);
-      return idbPutState(next).then(function(){
+      return rpTake(DB,'safety').catch(function(){}).then(function(){ return idbPutState(next); }).then(function(){
         DB=next;
         var cfg=driveCfg(); cfg.lastSync=cfg.lastPull=Date.now();
         return idbPutState(DB);
@@ -3233,7 +3359,7 @@ function render(){
   try{ bindView(); }catch(e){}
   try{ refreshJobPanel(); }catch(e){}
   try{ markLineRow(); }catch(e){}
-  if(view==='settings') driveScheduleStart();
+  if(view==='settings'){ driveScheduleStart(); rpRender(); }
 }
 var fStatus='', fClient='';
 
@@ -4732,6 +4858,7 @@ function viewSettings(){
   return '<div style="max-width:720px">'+
     '<div class="panel" style="margin-bottom:16px" id="storageMeterWrap">'+storageMeterHtml()+'</div>'+
     '<div class="panel" style="margin-bottom:16px" id="driveWrap">'+drivePanelHtml()+'</div>'+
+    '<div class="panel" style="margin-bottom:16px" id="rpWrap"></div>'+
       '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Job statuses</h3><p>Rename, reorder, add and remove the statuses on each job track. Jobs keep their place because every status has a permanent key.</p></div></div>'+
     '<button class="btn pri" id="openStatusEditor"><i data-lucide="list-checks"></i>Edit job statuses</button></div>'+
     '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Accent colour</h3><p>Changes selected navigation, primary actions, job references and other interface highlights. Status colours stay fixed.</p></div></div>'+
@@ -5677,6 +5804,8 @@ if((b=e.target.closest('[data-editscp]'))){
       if(e.target.closest('#driveConnect')){ driveConnect(); return; }
       if(e.target.closest('#driveDisconnect')){ driveDisconnect(); return; }
       if(e.target.closest('#driveBackupNow')){ drivePush(); return; }
+      if(e.target.closest('[data-rp-now]')){ rpMakeNow(); return; }
+      var rpb=e.target.closest('[data-rp-restore]'); if(rpb){ rpRestore(+rpb.getAttribute('data-rp-restore')); return; }
       if(e.target.closest('#driveRestoreBtn')){ confirmDel('Restore from Drive?','This replaces the data on this device with the copy from Google Drive, and brings back any attached files that are missing here.',function(){ drivePull(); },'Restore'); return; }
       if(e.target.closest('#wipeBtn')){ confirmDel('Reset everything?','All works, clients, contacts, suppliers and tasks on this device will be wiped. This cannot be undone.',function(){ DB=seed(); save(); applyTheme(); go('dashboard'); toast('Data reset'); },'Reset'); return; }
     };
@@ -6923,7 +7052,7 @@ function boot(){
   try{
     wireChrome();
     idbGetState().then(function(state){
-      if(state){ DB=runMigrations(Object.assign(blank(),state)); afterLoad(); return; }
+      if(state){ rpBoot(state); DB=runMigrations(Object.assign(blank(),state)); afterLoad(); return; }
       var legacy=null; try{ legacy=lsGet(KEY); }catch(e){}
       if(legacy){
         try{ DB=runMigrations(Object.assign(blank(),JSON.parse(legacy))); idbPutState(DB).then(function(){ toast('Register moved to expanded storage'); }); }
