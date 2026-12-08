@@ -8008,11 +8008,12 @@ function editSite(clientId,mgrId,siteId,presetArea){
   var m=byId(c.managers,mgrId); if(!m)return;
   var s=siteId?byId(m.sites,siteId):{name:'',code:'',email:'',areaId:presetArea||'',address:'',postcode:'',phone:'',note:'',buildingClosed:false,buildingClosedOn:''};
   if(!s)return;
-  var areas=areasUnder(c,m);
+  var areaOptsFor=function(mm,cur){ var l=areasUnder(c,mm); return l.length?'<label>'+esc(levelNamesOf(c)[1])+'</label><select id="fsAreaMgr"><option value="">None</option>'+l.map(function(a){ return '<option value="'+a.id+'"'+(a.id===cur?' selected':'')+'>'+esc(a.name)+'</option>'; }).join('')+'</select>':''; };
   openAdd(siteId?'Edit site':'Add site',
     '<div class="grid-2">'+field('Site code (optional)','fsCode',s.code||'')+field('Site name','fsName',s.name)+'</div>'+
     field('Site email (shared by the whole site)','fsEmail',s.email||'')+
-    (areas.length?'<div class="field"><label>'+esc(levelNamesOf(c)[1])+'</label><select id="fsAreaMgr"><option value="">None</option>'+areas.map(function(a){ return '<option value="'+a.id+'"'+(a.id===s.areaId?' selected':'')+'>'+esc(a.name)+'</option>'; }).join('')+'</select></div>':'')+
+    (c.managers.length>1?'<div class="field"><label>'+esc(levelNamesOf(c)[0])+'</label><select id="fsMgr">'+c.managers.map(function(mm){ return '<option value="'+mm.id+'"'+(mm.id===m.id?' selected':'')+'>'+esc(mm.name)+'</option>'; }).join('')+'</select></div>':'')+
+    '<div class="field" id="fsAreaWrap">'+areaOptsFor(m,s.areaId)+'</div>'+
     '<div class="grid-2">'+field('Address','fsAddr',s.address)+field('Postcode','fsPost',s.postcode)+'</div><p class="st-note" id="fsArea"></p>'+field('Phone','fsPhone',s.phone)+noteField('Note for every job at this site','fsNote',s.note)+
     '<label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input type="checkbox" id="fsClosed" '+(s.buildingClosed?'checked':'')+'>This building is closed or scheduled to close</label>'+
     '<p class="st-note">Warns that access needs arranging. Does not change BAU or the date new work stops, and does not block new jobs.</p>'+
@@ -8030,15 +8031,19 @@ function editSite(clientId,mgrId,siteId,presetArea){
       if(siteCodeTaken(c,code,siteId)){toast('Another site for this client already uses code '+code);return false;}
       var semail=$('#fsEmail').value.trim();
       if(semail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(semail)){toast('That does not look like an email');return false;}
-      s.code=code; s.email=semail; s.areaId=$('#fsAreaMgr')?$('#fsAreaMgr').value:(s.areaId||'');
+      var target=$('#fsMgr')?byId(c.managers,$('#fsMgr').value):m; if(!target)target=m;
+      s.code=code; s.email=semail; s.areaId=$('#fsAreaMgr')?$('#fsAreaMgr').value:'';
+      if(target!==m&&siteId){ var at=m.sites.indexOf(s); if(at>=0)m.sites.splice(at,1); target.sites.push(s); openSet[target.id]=1; }
       s.name=nm; s.address=$('#fsAddr').value.trim(); s.postcode=pc; s.phone=$('#fsPhone').value.trim(); s.note=$('#fsNote').value.trim().slice(0,2000);
       s.buildingClosed=closed; s.buildingClosedOn=closedOn;
       if(!siteId){
         s.id=uid(); s.people=[];
-        m.sites.push(s); openSet[m.id]=1; if(s.areaId)openSet[s.areaId]=1;
+        target.sites.push(s); openSet[target.id]=1; if(s.areaId)openSet[s.areaId]=1;
       }
       save().then(function(){toast(siteId?'Site saved':'Site added');});
     });
+  var mgrSel=$('#fsMgr');
+  if(mgrSel)mgrSel.addEventListener('change',function(){ var nm=byId(c.managers,mgrSel.value); $('#fsAreaWrap').innerHTML=nm?areaOptsFor(nm,''):''; });
   function showArea(){
     var v=normalPostcode($('#fsPost').value), el=$('#fsArea');
     if(!v){ el.textContent='Add the postcode and the area is worked out for you. Nobody sets it by hand.'; return; }
