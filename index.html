@@ -766,6 +766,13 @@ td:hover>.cc-link-edit,.cc-link-edit:focus{ opacity:1; }
 .field label.cc-pick{ text-transform:none; letter-spacing:0; color:var(--ink); }
 .cc-pick{ display:flex; gap:8px; align-items:center; font-size:0.86rem; margin-top:6px; font-weight:400; }
 .cc-pick input{ width:auto; }
+.dir-list{ margin-top:14px; display:flex; flex-direction:column; border-top:1px solid var(--line); }
+.dir-row{ display:flex; align-items:center; gap:12px; padding:10px 2px; border-bottom:1px solid var(--line); }
+.dir-main{ flex:1; display:flex; flex-direction:column; gap:2px; min-width:0; }
+.dir-main b{ font-weight:650; overflow:hidden; text-overflow:ellipsis; }
+.dir-sub{ font-size:0.78rem; color:var(--ink-3); }
+.dir-lock{ font-size:0.74rem; color:var(--ink-3); border:1px solid var(--line); border-radius:999px; padding:2px 8px; }
+.dir-row .btn[disabled]{ opacity:.45; cursor:not-allowed; }
 .hid-note{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 8px; font-size:0.82rem; color:var(--ink-3); }
 .lens-strip{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
 .lens{ display:inline-flex; align-items:center; gap:7px; padding:7px 12px; border:1px solid transparent; border-radius:var(--r-sm); background:none; color:var(--ink-2); font-size:0.86rem; white-space:nowrap; }
@@ -5076,6 +5083,7 @@ function openStatusMenu(pill){
     });
   });
 }
+var viInternal='g', internalCols=3;
 function viewInternal(){
   var list=DB.internal;
   return '<div class="dir-head"><button class="btn pri" id="addInternal"><i data-lucide="user-plus"></i>Add person</button><div class="spacer"></div>'+(list.length?(viInternal==='g'?colSeg(internalCols,'colsInternal'):'')+viewSeg(viInternal,'segInternal'):'')+'</div>'+
@@ -5092,9 +5100,9 @@ function viewClients(){
   var body=DB.clients.length
     ? (list.length?'<div class="cards '+viClients+'" style="--cols:'+clientCols+'">'+list.map(clientCard).join('')+'</div>'
       :'<div class="tbl-wrap"><div class="empty"><div class="ic"><i data-lucide="search-x"></i></div><h3>No matches</h3><p>Nothing matches “'+esc(qClients)+'”. Try a client, site or person name.</p></div></div>')
-    : emptyState('building-2','No clients yet','Start with a client. Nest regional managers under it, sites under each manager, and key people under each site.','Add client','addClient');
+    : '<div class="tbl-wrap"><div class="empty"><div class="ic"><i data-lucide="building-2"></i></div><h3>No clients yet</h3><p>New clients are set up in Settings. Once one exists, add its regional managers, sites and key people here.</p><button class="btn pri" id="goDirSetup"><i data-lucide="settings"></i>Set up a client</button></div></div>';
   return '<div class="dir-head">'+
-    '<button class="btn pri" id="addClient"><i data-lucide="plus"></i>Add client</button>'+
+    '<button class="btn" id="goDirSetup" title="New clients are created and removed in Settings"><i data-lucide="settings"></i>Client setup</button>'+
     '<div class="search" style="max-width:380px"><i data-lucide="search"></i><input id="qClients" placeholder="Search clients, sites & people…" value="'+esc(qClients)+'"></div>'+
     '<div class="spacer"></div>'+(DB.clients.length?(viClients==='g'?colSeg(clientCols,'colsClients'):'')+viewSeg(viClients,'segClients'):'')+'</div>'+body;
 }
@@ -5103,7 +5111,7 @@ function clientCard(c){
   var st=jobStatsFor(c.name);
   var rgmsOpen=t?c.managers.some(function(m){return mgrMatches(m,t);}):!!openSet[c.id+':rgms'];
   return '<div class="pcard'+(!isOffered(c)?' dir-stopped':'')+'" data-id="'+c.id+'">'+
-    '<div class="card-act"><button class="icon-btn" data-editclient="'+c.id+'"><i data-lucide="pen-line"></i></button><button class="icon-btn del" data-delclient="'+c.id+'"><i data-lucide="trash-2"></i></button></div>'+
+    '<div class="card-act"><button class="icon-btn" data-editclient="'+c.id+'"><i data-lucide="pen-line"></i></button></div>'+
     '<div class="nm"><span class="av" style="background:'+avc(c.name)+'">'+initials(c.name)+'</span><span class="namebits">'+esc(c.name)+lifeBadge(c,'client:'+c.id,'',null)+stoppedTag(c)+'</span></div>'+
     '<div class="cstats">'+
     '<div class="open"><div class="lbl"><i data-lucide="loader"></i>Open</div><div class="n">'+st.open+'</div><div class="v">'+money(st.openVal)+'</div></div>'+
@@ -5575,7 +5583,7 @@ function openStatusPanel(){
   });
 }
 /* Settings is split into tabs so it stays easy to find things as it grows. A tab only exists once there is something in it. */
-var SETTINGS_TABS=[['backup','Backup and storage'],['jobs','Jobs and tasks'],['look','Look and feel']];
+var SETTINGS_TABS=[['backup','Backup and storage'],['jobs','Jobs and tasks'],['directory','Directory setup'],['look','Look and feel']];
 function settingsTab(){ var t=getPref('settingsTab','backup'); return SETTINGS_TABS.some(function(x){return x[0]===t;})?t:'backup'; }
 function viewSettings(){
   var theme=(DB.settings&&DB.settings.theme)||'system', tab=settingsTab();
@@ -5609,7 +5617,7 @@ function viewSettings(){
     [['green','Green'],['blue','Blue'],['red','Red'],['orange','Orange']].map(function(a){return '<button type="button" class="accent-choice '+(appearanceAccent()===a[0]?'on':'')+'" data-accent-opt="'+a[0]+'"><span class="accent-swatch '+a[0]+'"></span>'+a[1]+'</button>';}).join('')+
     '</div></div>'+
 ''+'';
-  return '<div style="max-width:'+(tab==='backup'?'1040':'720')+'px">'+bar+(tab==='jobs'?jobs:tab==='look'?look:backup)+'</div>';
+  return '<div style="max-width:'+(tab==='backup'?'1040':'720')+'px">'+bar+(tab==='jobs'?jobs:tab==='directory'?directoryHtml():tab==='look'?look:backup)+'</div>';
 }
 /* ---- Dot Log (test branch). Every task, event and note is a "line". A line sits
    on one start day, or, if it has no day yet, on a month. It may belong to one
@@ -6507,12 +6515,11 @@ if(sortButton){
     };
   } else if(view==='clients'){
     c.onclick=function(e){
-      if(e.target.closest('#addClient')){ editClient(); return; }
+      if(e.target.closest('#goDirSetup')){ setPref('settingsTab','directory'); go('settings'); return; }
       var sg=e.target.closest('#segClients [data-v]'); if(sg){ viClients=sg.dataset.v; render(); return; }
       var cg=e.target.closest('#colsClients [data-c]'); if(cg){ clientCols=+cg.dataset.c; render(); return; }
       var b;
       if((b=e.target.closest('[data-editclient]'))){ editClient(b.getAttribute('data-editclient')); return; }
-      if((b=e.target.closest('[data-delclient]'))){ var id=b.getAttribute('data-delclient'),cc=clientById(id); if(blockLinkedDelete(cc.name,jobsUsingClient(cc)))return; confirmDel('Delete client?',cc.name+' and all its managers, sites & people go to the recycle bin in Settings.',function(){ binDo('client',DB.clients,id,function(x){return x.name;},'Clients'); }); return; }
       if((b=e.target.closest('[data-addmgr]'))){ editMgr(b.getAttribute('data-addmgr')); return; }
       if((b=e.target.closest('[data-editmgr]'))){ var p=b.getAttribute('data-editmgr').split(':'); editMgr(p[0],p[1]); return; }
       if((b=e.target.closest('[data-delmgr]'))){ var p2=b.getAttribute('data-delmgr').split(':'),cx=clientById(p2[0]),mx=byId(cx.managers,p2[1]); if(blockLinkedDelete(mx.name,jobsUsingManager(mx)))return; confirmDel('Delete manager?',mx.name+' and their sites go to the recycle bin in Settings.',function(){ binDo('manager',cx.managers,p2[1],function(x){return x.name;},'Clients · '+cx.name,{clientId:cx.id}); }); return; }
@@ -6581,6 +6588,8 @@ if((b=e.target.closest('[data-editscp]'))){
       var rm=e.target.closest('[data-rmmaster]'); if(rm){ var t=rm.getAttribute('data-rmmaster'); DB.trades=DB.trades.filter(function(x){return x!==t;}); DB.scps.forEach(function(s){ s.trades=s.trades.filter(function(x){return x.trade!==t;}); }); save(); render(); toast('Trade removed from master list'); return; }
       if(e.target.closest('#exportBtn')){ exportBackup(); return; }
 
+      if(e.target.closest('#dirAddClient')){ editClient(); return; }
+      var dd=e.target.closest('[data-dirdel]'); if(dd){ deleteClientById(dd.getAttribute('data-dirdel')); return; }
       var stb=e.target.closest('[data-stab]'); if(stb){ setPref('settingsTab',stb.getAttribute('data-stab')); render(); return; }
       if(e.target.closest('#driveSaveId')){ driveSaveId(); return; }
       if(e.target.closest('#driveConnect')){ driveConnect(); return; }
@@ -7579,6 +7588,24 @@ function editInternal(id){
     field('Name','fName',p.name)+field('Role','fRole',p.role)+field('Email','fEmail',p.email)+field('Department','fDept',p.dept)+
     '<div class="field"><label>Client covered</label><input id="fClientc" list="clientDL" value="'+esc(p.client||'')+'"><datalist id="clientDL">'+DB.clients.map(function(c){return '<option value="'+esc(c.name)+'">';}).join('')+'</datalist></div>',
     function(){ var nm=$('#fName').value.trim(); if(!nm){toast('Name is required');return false;} var rec={id:p.id||uid(),name:nm,role:$('#fRole').value.trim(),email:$('#fEmail').value.trim(),dept:$('#fDept').value.trim(),client:$('#fClientc').value.trim()}; if(id){ var i=DB.internal.findIndex(function(x){return x.id===id;}); DB.internal[i]=rec; } else DB.internal.push(rec); save(); toast(id?'Contact saved':'Contact added'); });
+}
+/* ---- Directory setup (V31.8). Creating and permanently removing a client lives in Settings.
+   The Clients page keeps the everyday work. A client with jobs can never be deleted. ---- */
+function directoryHtml(){
+  var rows=DB.clients.slice().sort(function(a,b){ return String(a.name).localeCompare(String(b.name),undefined,{sensitivity:'base'}); }).map(function(c){
+    var n=jobsUsingClient(c), sites=sitesUnder(c).length;
+    return '<div class="dir-row" data-dirclient="'+c.id+'"><div class="dir-main"><b>'+esc(c.name)+'</b><span class="dir-sub">'+sites+(sites===1?' site':' sites')+' · '+n+(n===1?' job':' jobs')+'</span></div>'+
+      (n?'<span class="dir-lock" title="Clients with jobs cannot be deleted. Use Stop new work from on the Clients page instead.">Has jobs</span>':'')+
+      '<button type="button" class="btn danger" data-dirdel="'+c.id+'"'+(n?' disabled':'')+'><i data-lucide="trash-2"></i>Delete</button></div>';
+  }).join('');
+  return '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Clients</h3><p>Create a new client here, or permanently remove one that has no jobs. Everyday work (managers, sites and people) stays on the Clients page. A deleted client goes to the recycle bin.</p></div></div>'+
+    '<button class="btn pri" id="dirAddClient"><i data-lucide="plus"></i>Add client</button>'+
+    '<div class="dir-list">'+(rows||'<p style="font-size:0.86rem;color:var(--ink-3);margin-top:12px">No clients yet.</p>')+'</div></div>';
+}
+function deleteClientById(id){
+  var cc=clientById(id); if(!cc)return;
+  if(blockLinkedDelete(cc.name,jobsUsingClient(cc)))return;
+  confirmDel('Delete client?',cc.name+' and all its managers, sites & people go to the recycle bin in Settings.',function(){ binDo('client',DB.clients,id,function(x){return x.name;},'Clients'); });
 }
 function editClient(id){
   var c=id?clientById(id):{name:''};
