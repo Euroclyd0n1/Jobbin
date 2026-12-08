@@ -773,6 +773,22 @@ td:hover>.cc-link-edit,.cc-link-edit:focus{ opacity:1; }
 .dir-sub{ font-size:0.78rem; color:var(--ink-3); }
 .dir-lock{ font-size:0.74rem; color:var(--ink-3); border:1px solid var(--line); border-radius:999px; padding:2px 8px; }
 .dir-row .btn[disabled]{ opacity:.45; cursor:not-allowed; }
+#addModal.imp-wide{ width:min(980px,96vw); max-width:96vw; }
+.imp-file{ font-size:0.82rem; color:var(--ink-3); margin-bottom:12px; }
+.imp-sum{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:14px 0 10px; }
+.imp-stat{ border:1px solid var(--line); border-radius:var(--r-sm); padding:10px 12px; display:flex; flex-direction:column; gap:2px; }
+.imp-stat b{ font-size:1.3rem; }
+.imp-stat span{ font-size:0.76rem; color:var(--ink-3); }
+.imp-stat.new b{ color:var(--accent); } .imp-stat.err b{ color:var(--red); }
+.imp-line{ font-size:0.84rem; margin:6px 0; }
+.imp-tblwrap{ max-height:320px; overflow:auto; border:1px solid var(--line); border-radius:var(--r-sm); margin-top:10px; }
+.imp-tbl{ width:100%; border-collapse:collapse; font-size:0.8rem; }
+.imp-tbl th{ position:sticky; top:0; background:var(--surface-2); text-align:left; padding:7px 10px; font-size:0.7rem; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-3); }
+.imp-tbl td{ padding:6px 10px; border-top:1px solid var(--line); vertical-align:top; }
+.imp-pill{ font-size:0.7rem; font-weight:700; padding:1px 8px; border-radius:999px; border:1px solid var(--line); white-space:nowrap; }
+.imp-pill.new{ color:var(--accent); border-color:var(--accent); } .imp-pill.error{ color:var(--red); border-color:var(--red); }
+@media (max-width:640px){ .imp-sum{ grid-template-columns:1fr 1fr; } }
+.site-code{ display:inline-block; font-size:0.72rem; font-weight:700; letter-spacing:.03em; padding:0 6px; margin-right:6px; border-radius:5px; background:var(--accent-soft); color:var(--green-deep); font-variant-numeric:tabular-nums; }
 .hid-note{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 8px; font-size:0.82rem; color:var(--ink-3); }
 .lens-strip{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
 .lens{ display:inline-flex; align-items:center; gap:7px; padding:7px 12px; border:1px solid transparent; border-radius:var(--r-sm); background:none; color:var(--ink-2); font-size:0.86rem; white-space:nowrap; }
@@ -1939,6 +1955,16 @@ function uniqueClients(jobs){
 }
 function scpById(id){ return byId(DB.scps,id); }
 function clientById(id){ return byId(DB.clients,id); }
+/* A client names its own three levels. Level 1 is the regional manager, level 2 the area manager,
+   and level 3 the people at the site (practice manager, practice director, head nurse and so on). */
+var DEFAULT_LEVELS=['Regional manager','Area manager','Site team'];
+function levelNamesOf(c){ var l=(c&&Array.isArray(c.levelNames)&&c.levelNames.length===3)?c.levelNames:DEFAULT_LEVELS; return l.map(function(x,i){ return String(x||'').trim()||DEFAULT_LEVELS[i]; }); }
+function areasOf(c){ if(!c)return []; if(!Array.isArray(c.areas))c.areas=[]; return c.areas; }
+function plural(w){ return /s$/i.test(w)?w:w+'s'; }
+function newClientRec(name){ return {id:uid(),name:name,managers:[],areas:[],levelNames:DEFAULT_LEVELS.slice()}; }
+function siteCodeNormal(v){ v=String(v==null?'':v).trim().toUpperCase().replace(/\s+/g,''); if(/^\d{1,3}$/.test(v))v=('0000'+v).slice(-4); return v; }
+function siteCodeOk(v){ return /^[A-Z0-9-]{1,10}$/.test(v); }
+function siteCodeTaken(c,code,exceptId){ if(!code)return false; return sitesUnder(c).some(function(x){ return x.id!==exceptId&&String(x.code||'').toUpperCase()===code; }); }
 /* ---- Directory availability: BAU or a dated stop on new work. ---- */
 function localDateKey(value){
   var d=value==null?new Date():new Date(value);
@@ -2309,8 +2335,8 @@ function setAppearanceAccent(accent){
   if(view==='settings')render();
 }
 function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],bin:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
-var APP_VERSION='31.7.4';
-var CURRENT_SCHEMA_VERSION=25;
+var APP_VERSION='31.8';
+var CURRENT_SCHEMA_VERSION=26;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
   function(data){
@@ -2619,6 +2645,21 @@ var MIGRATIONS=[
     if(!Array.isArray(data.customColumns))data.customColumns=[];
     (data.works||[]).forEach(function(w){ if(!w.custom||typeof w.custom!=='object'||Array.isArray(w.custom))w.custom={}; });
     return data;
+  },
+  // v25 -> v26: clients get three named levels (regional, area, site team) and a list of area
+  // managers. Sites get a code, a shared email and an area manager. Today's regional managers
+  // stay exactly where they are, as level 1.
+  function(data){
+    (data.clients||[]).forEach(function(c){
+      if(!Array.isArray(c.levelNames)||c.levelNames.length!==3)c.levelNames=['Regional manager','Area manager','Site team'];
+      if(!Array.isArray(c.areas))c.areas=[];
+      (c.managers||[]).forEach(function(m){ (m.sites||[]).forEach(function(st){
+        if(typeof st.code!=='string')st.code='';
+        if(typeof st.email!=='string')st.email='';
+        if(typeof st.areaId!=='string')st.areaId='';
+      }); });
+    });
+    return data;
   }
 ];
 
@@ -2782,7 +2823,7 @@ function rpBoot(state){
   }).catch(function(){});
   rpLastAutoDay=today;
 }
-function rpTierLabel(kind,tier){ return kind==='manual'?'Made by you':kind==='safety'?'Before a restore':(tier||'daily'); }
+function rpTierLabel(kind,tier){ return kind==='import'?'Before an import':kind==='manual'?'Made by you':kind==='safety'?'Before a restore':(tier||'daily'); }
 function rpFmtSize(b){ return b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB'; }
 function rpWhen(t){ return new Date(t).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }
 function rpRender(){
@@ -2826,7 +2867,7 @@ function rpMakeNow(){ return rpTake(DB,'manual').then(function(){ rpRender(); to
 /* ---- Recycle bin (V31.6.3): everything except jobs goes here when deleted, until the bin is emptied by hand ----
    Jobs are never deleted. They are cancelled. The bin lives inside the register, so restore points and the Drive
    backup carry it, and a file that belongs to something in the bin is never deleted from the device. */
-var BIN_LABEL={column:'Board column',contact:'Contact',client:'Client',manager:'Manager',site:'Site',siteperson:'Site person',scp:'Supplier',trade:'Trade',scpperson:'Supplier person',comment:'Job update',line:'Dot Log',collection:'Collection',template:'Template'};
+var BIN_LABEL={area:'Area manager',column:'Board column',contact:'Contact',client:'Client',manager:'Manager',site:'Site',siteperson:'Site person',scp:'Supplier',trade:'Trade',scpperson:'Supplier person',comment:'Job update',line:'Dot Log',collection:'Collection',template:'Template'};
 function binAdd(type,name,where,payload,ref){
   if(!Array.isArray(DB.bin))DB.bin=[];
   var rec={id:'b'+uid(),type:type,name:String(name||'(no name)').slice(0,120),where:where||'',at:Date.now(),payload:payload,ref:ref||{}};
@@ -2852,6 +2893,7 @@ function binRestoreRec(id){
   var has=function(arr){ return (arr||[]).some(function(x){return x&&x.id===p.id;}); };
   var cl, mg, st, sp, w;
   switch(rec.type){
+    case 'area': cl=clientById(ref.clientId); if(!cl)return fail('Its client is not here. Restore the client first.'); if(has(areasOf(cl)))return fail('It is already back.'); put(areasOf(cl),p); break;
     case 'column':
       if(ccById(p.def.id))return fail('It is already back.');
       if(BOARD_COLS.some(function(b){return String(b.label).toLowerCase()===String(p.def.label).toLowerCase();}))return fail('There is already a column called '+p.def.label+'. Rename that one first.');
@@ -5091,9 +5133,9 @@ function viewInternal(){
 }
 var openSet={};
 var viClients='g', clientCols=3, qClients='';
-function clientMatches(c,t){ if(!t)return true; if(c.name.toLowerCase().indexOf(t)>=0)return true; return c.managers.some(function(m){return mgrMatches(m,t);}); }
+function clientMatches(c,t){ if(!t)return true; if(c.name.toLowerCase().indexOf(t)>=0)return true; if(areasOf(c).some(function(a){return [a.name,a.email,a.phone].some(function(v){return (v||'').toLowerCase().indexOf(t)>=0;});}))return true; return c.managers.some(function(m){return mgrMatches(m,t);}); }
 function mgrMatches(m,t){ if(!t)return true; if([m.name,m.email,m.phone].some(function(v){return (v||'').toLowerCase().indexOf(t)>=0;}))return true; return m.sites.some(function(s){return siteMatches(s,t);}); }
-function siteMatches(s,t){ if(!t)return true; if([s.name,s.address,s.postcode,s.phone].some(function(v){return (v||'').toLowerCase().indexOf(t)>=0;}))return true; return s.people.some(function(p){return [p.name,p.role,p.email,p.phone].some(function(v){return (v||'').toLowerCase().indexOf(t)>=0;});}); }
+function siteMatches(s,t){ if(!t)return true; if([s.name,s.code,s.email,s.address,s.postcode,s.phone].some(function(v){return (v||'').toLowerCase().indexOf(t)>=0;}))return true; return s.people.some(function(p){return [p.name,p.role,p.email,p.phone].some(function(v){return (v||'').toLowerCase().indexOf(t)>=0;});}); }
 function viewClients(){
   var t=qClients.toLowerCase();
   var list=t?DB.clients.filter(function(c){return clientMatches(c,t);}):DB.clients;
@@ -5118,8 +5160,15 @@ function clientCard(c){
     '<div class="closed"><div class="lbl"><i data-lucide="circle-check-big"></i>Closed</div><div class="n">'+st.closed+'</div><div class="v">'+money(st.closedVal)+'</div></div>'+
     '</div>'+
     '<div class="nsec'+(rgmsOpen?' open':'')+'">'+
-    '<div class="nsec-head" data-toggle="'+c.id+':rgms"><i data-lucide="chevron-right" class="chev"></i>Regional Managers<span class="count">'+c.managers.length+'</span></div>'+
-    '<div class="nsec-body">'+c.managers.filter(function(m){return !t||mgrMatches(m,t);}).map(function(m){return rgmSub(c,m,t);}).join('')+'<button class="addrow" data-addmgr="'+c.id+'"><i data-lucide="plus"></i>Add regional manager</button></div>'+
+    '<div class="nsec-head" data-toggle="'+c.id+':rgms"><i data-lucide="chevron-right" class="chev"></i>'+esc(plural(levelNamesOf(c)[0]))+'<span class="count">'+c.managers.length+'</span></div>'+
+    '<div class="nsec-body">'+c.managers.filter(function(m){return !t||mgrMatches(m,t);}).map(function(m){return rgmSub(c,m,t);}).join('')+'<button class="addrow" data-addmgr="'+c.id+'"><i data-lucide="plus"></i>Add '+esc(levelNamesOf(c)[0].toLowerCase())+'</button></div>'+
+    '</div>'+
+    '<div class="nsec'+((t?areasOf(c).some(function(a){return [a.name,a.email,a.phone].some(function(v){return (v||'').toLowerCase().indexOf(t)>=0;});}):!!openSet[c.id+':areas'])?' open':'')+'">'+
+    '<div class="nsec-head" data-toggle="'+c.id+':areas"><i data-lucide="chevron-right" class="chev"></i>'+esc(plural(levelNamesOf(c)[1]))+'<span class="count">'+areasOf(c).length+'</span></div>'+
+    '<div class="nsec-body">'+areasOf(c).map(function(a){
+      var n=sitesUnder(c).filter(function(x){return x.areaId===a.id;}).length, sub=[a.email,a.phone].filter(Boolean).map(esc).join(' · ');
+      return '<div class="scp-person" data-pid="'+a.id+'"><div class="sp-main"><span class="sp-name">'+esc(a.name)+'</span><span class="sp-sub">'+(sub?sub+' · ':'')+n+(n===1?' site':' sites')+'</span></div><span class="acts"><button class="icon-btn" data-editarea="'+c.id+':'+a.id+'" title="Edit"><i data-lucide="pen-line"></i></button><button class="trm" data-delarea="'+c.id+':'+a.id+'" title="Delete"><i data-lucide="x"></i></button></span></div>';
+    }).join('')+'<button class="addrow" data-addarea="'+c.id+'"><i data-lucide="plus"></i>Add '+esc(levelNamesOf(c)[1].toLowerCase())+'</button></div>'+
     '</div></div>';
 }
 function rgmSub(c,m,t){
@@ -5134,15 +5183,18 @@ function rgmSub(c,m,t){
     '</div></div>';
 }
 function siteItem(c,m,s,t){
+  if(!Array.isArray(s.people))s.people=[];
   var peopleMatch=t&&s.people.some(function(p){return [p.name,p.role,p.email,p.phone].some(function(v){return (v||'').toLowerCase().indexOf(t)>=0;});});
   var open=t?peopleMatch:!!openSet[s.id];
   var peopleHtml = s.people.length
     ? s.people.map(function(p){ var sub=[p.role,p.email,p.phone].filter(Boolean).map(esc).join(' · '); return '<div class="scp-person" data-pid="'+p.id+'"><div class="sp-main"><span class="sp-name">'+esc(p.name)+'</span>'+(sub?'<span class="sp-sub">'+sub+'</span>':'')+'</div><span class="acts"><button class="icon-btn" data-editsiteperson="'+c.id+':'+m.id+':'+s.id+':'+p.id+'" title="Edit person"><i data-lucide="pen-line"></i></button><button class="trm" data-delsiteperson="'+c.id+':'+m.id+':'+s.id+':'+p.id+'" title="Remove person"><i data-lucide="x"></i></button></span></div>'; }).join('')
-    : '<div style="font-size:12px;color:var(--ink-3);padding:4px 8px">No key people yet.</div>';
+    : '<div style="font-size:12px;color:var(--ink-3);padding:4px 8px">No '+esc(levelNamesOf(c)[2].toLowerCase())+' yet.</div>';
   return '<div class="nitem'+(open?' open':'')+(dirBlock(s,c)&&dirBlock(s,c).state.key==='stopped'?' dir-stopped':'')+'">'+
-    '<div class="nitem-top" data-toggle="'+s.id+'"><i data-lucide="chevron-right" class="chev"></i><span class="nm3"><i data-lucide="map-pin"></i>'+esc(s.name)+'</span>'+lifeBadge(s,'site:'+c.id+':'+m.id+':'+s.id,'sm',c)+'<span class="ct">'+s.people.length+'</span><span class="acts"><button class="icon-btn" data-editsite="'+c.id+':'+m.id+':'+s.id+'"><i data-lucide="pen-line"></i></button><button class="icon-btn del" data-delsite="'+c.id+':'+m.id+':'+s.id+'"><i data-lucide="trash-2"></i></button></span></div>'+
+    '<div class="nitem-top" data-toggle="'+s.id+'"><i data-lucide="chevron-right" class="chev"></i><span class="nm3"><i data-lucide="map-pin"></i>'+(s.code?'<span class="site-code">'+esc(s.code)+'</span>':'')+esc(s.name)+'</span>'+lifeBadge(s,'site:'+c.id+':'+m.id+':'+s.id,'sm',c)+'<span class="ct">'+s.people.length+'</span><span class="acts"><button class="icon-btn" data-editsite="'+c.id+':'+m.id+':'+s.id+'"><i data-lucide="pen-line"></i></button><button class="icon-btn del" data-delsite="'+c.id+':'+m.id+':'+s.id+'"><i data-lucide="trash-2"></i></button></span></div>'+
     closedBuildingBadge(s)+
-    (s.address?'<div class="addr">'+esc(s.address)+(s.phone?' · '+esc(s.phone):'')+'</div>':'')+
+    (s.address?'<div class="addr">'+esc(s.address)+(s.phone?' · '+esc(s.phone):'')+'</div>':(s.phone?'<div class="addr">'+esc(s.phone)+'</div>':''))+
+    (s.email?'<div class="addr">'+esc(s.email)+'</div>':'')+
+    (function(){ var a=byId(areasOf(c),s.areaId); return a?'<div class="addr" title="'+esc(levelNamesOf(c)[1])+'">'+esc(levelNamesOf(c)[1])+': '+esc(a.name)+'</div>':''; })()+
     (s.postcode?'<div class="addr">'+esc(s.postcode)+' · <span title="Worked out from the postcode, not typed in">'+esc(siteAreaLabel(s)||'Area unknown')+'</span></div>':'')+
     (standingNoteText(s)?'<div class="dir-note" title="Shown on every job at this site">'+esc(standingNoteText(s))+'</div>':'')+
     '<div class="nitem-body">'+
@@ -6520,6 +6572,9 @@ if(sortButton){
       var cg=e.target.closest('#colsClients [data-c]'); if(cg){ clientCols=+cg.dataset.c; render(); return; }
       var b;
       if((b=e.target.closest('[data-editclient]'))){ editClient(b.getAttribute('data-editclient')); return; }
+      if((b=e.target.closest('[data-addarea]'))){ editArea(b.getAttribute('data-addarea')); return; }
+      if((b=e.target.closest('[data-editarea]'))){ var pa=b.getAttribute('data-editarea').split(':'); editArea(pa[0],pa[1]); return; }
+      if((b=e.target.closest('[data-delarea]'))){ var pd=b.getAttribute('data-delarea').split(':'),ca=clientById(pd[0]),aa=byId(areasOf(ca),pd[1]); var used=sitesUnder(ca).filter(function(x){return x.areaId===pd[1];}).length; if(used){ toast(aa.name+' is on '+used+(used===1?' site':' sites')+'. Change those sites first.'); return; } confirmDel('Delete '+levelNamesOf(ca)[1].toLowerCase()+'?',aa.name+' goes to the recycle bin in Settings.',function(){ binDo('area',ca.areas,pd[1],function(x){return x.name;},'Clients · '+ca.name,{clientId:ca.id}); }); return; }
       if((b=e.target.closest('[data-addmgr]'))){ editMgr(b.getAttribute('data-addmgr')); return; }
       if((b=e.target.closest('[data-editmgr]'))){ var p=b.getAttribute('data-editmgr').split(':'); editMgr(p[0],p[1]); return; }
       if((b=e.target.closest('[data-delmgr]'))){ var p2=b.getAttribute('data-delmgr').split(':'),cx=clientById(p2[0]),mx=byId(cx.managers,p2[1]); if(blockLinkedDelete(mx.name,jobsUsingManager(mx)))return; confirmDel('Delete manager?',mx.name+' and their sites go to the recycle bin in Settings.',function(){ binDo('manager',cx.managers,p2[1],function(x){return x.name;},'Clients · '+cx.name,{clientId:cx.id}); }); return; }
@@ -6589,6 +6644,7 @@ if((b=e.target.closest('[data-editscp]'))){
       if(e.target.closest('#exportBtn')){ exportBackup(); return; }
 
       if(e.target.closest('#dirAddClient')){ editClient(); return; }
+      if(e.target.closest('#impTemplateBtn')){ impTemplate(); return; }
       var dd=e.target.closest('[data-dirdel]'); if(dd){ deleteClientById(dd.getAttribute('data-dirdel')); return; }
       var stb=e.target.closest('[data-stab]'); if(stb){ setPref('settingsTab',stb.getAttribute('data-stab')); render(); return; }
       if(e.target.closest('#driveSaveId')){ driveSaveId(); return; }
@@ -6605,6 +6661,7 @@ if((b=e.target.closest('[data-editscp]'))){
     };
     c.onchange=function(e){
       var tf=e.target.closest&&e.target.closest('[data-tf]'); if(tf){ templateFieldChanged(tf); return; }
+      if(e.target.id==='impFile'){ impPickFile(e); return; }
       if(e.target.id==='importFile'){ importBackup(e); }
       else if(e.target.id==='driveAuto'){ var cfg=driveCfg(); cfg.auto=e.target.checked; save(); var w=$('#driveWrap'); if(w)renderDrivePanel(w); driveScheduleStart(); driveStatus(cfg.auto?'Automatic backup on':'Automatic backup off', cfg.auto?'ok':null); }
       else if(e.target.id==='driveInterval'){ driveCfg().interval=+e.target.value; save(); driveScheduleStart(); }
@@ -7573,7 +7630,7 @@ function startCommentEdit(r,id,tl,refreshAll){
   ce.addEventListener('keydown',function(e){ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();commit();} if(e.key==='Escape'){refreshAll();} });
 }
 function openAdd(title,bodyHtml,onSave){
-  var m=$('#addModal');
+  var m=$('#addModal'); m.classList.remove('imp-wide');
   m.innerHTML='<div class="modal-head"><h2>'+esc(title)+'</h2><button class="icon-btn" id="addClose"><i data-lucide="x"></i></button></div><div class="modal-body">'+bodyHtml+'</div><div class="modal-foot"><div class="grow"></div><button class="btn" id="addCancel">Cancel</button><button class="btn pri" id="addSave"><i data-lucide="check"></i>Save</button></div>';
   openScrimModal('addScrim','addModal'); icons();
   var close=function(){ closeScrimModal('addScrim','addModal'); };
@@ -7600,7 +7657,250 @@ function directoryHtml(){
   }).join('');
   return '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Clients</h3><p>Create a new client here, or permanently remove one that has no jobs. Everyday work (managers, sites and people) stays on the Clients page. A deleted client goes to the recycle bin.</p></div></div>'+
     '<button class="btn pri" id="dirAddClient"><i data-lucide="plus"></i>Add client</button>'+
-    '<div class="dir-list">'+(rows||'<p style="font-size:0.86rem;color:var(--ink-3);margin-top:12px">No clients yet.</p>')+'</div></div>';
+    '<div class="dir-list">'+(rows||'<p style="font-size:0.86rem;color:var(--ink-3);margin-top:12px">No clients yet.</p>')+'</div></div>'+
+    '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Import clients from a spreadsheet</h3><p>Load clients, their three levels of managers, sites and the people at each site from one CSV file, instead of typing them in one by one. You see exactly what will happen before anything is saved, and a restore point is made first.</p></div></div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
+    '<button class="btn" id="impTemplateBtn"><i data-lucide="download"></i>Download the template</button>'+
+    '<label class="btn pri" style="cursor:pointer"><i data-lucide="upload"></i>Choose a CSV file<input type="file" id="impFile" accept=".csv,text/csv,text/plain" style="display:none"></label>'+
+    '</div>'+
+    '<p class="st-note" style="margin-top:12px">One row per site. Each site needs a name and at least one level filled in (level 1, level 2 or a level 3 person). The site code is optional, and phone numbers can repeat. Save from Excel as CSV, and format the code column as text so leading zeros survive. Internal contacts and contractors are not imported yet.</p></div>';
+}
+/* ---- Bulk import (V31.8). Clients, their regional managers, sites and site people from one CSV.
+   Rules frozen 8 Dec 2026: match by name within the parent, blank cells never wipe anything,
+   nothing is saved until the preview is confirmed, and a restore point is taken first.
+   The same engine runs twice: once on a copy for the preview, once for real. ---- */
+var IMP_COLS=[
+  ['client','Client',['client','client name','customer']],
+  ['l1Name','Level 1 name',['level 1 name','level 1','regional manager','regional manager name','manager','regional fm','rgm']],
+  ['l1Email','Level 1 email',['level 1 email','manager email','regional manager email','regional fm email']],
+  ['l1Phone','Level 1 phone',['level 1 phone','manager phone','regional manager phone','regional fm phone']],
+  ['l2Name','Level 2 name',['level 2 name','level 2','area manager','area manager name']],
+  ['l2Email','Level 2 email',['level 2 email','area manager email']],
+  ['l2Phone','Level 2 phone',['level 2 phone','area manager phone']],
+  ['code','Site code',['site code','code','site number','building code','site no']],
+  ['site','Site',['site','site name','building','building name']],
+  ['address','Address',['address','site address']],
+  ['postcode','Postcode',['postcode','post code','site postcode']],
+  ['sitePhone','Site phone',['site phone','building phone','phone','telephone','building telephone']],
+  ['siteEmail','Site email',['site email','practice email','generic email','building email','shared email']],
+  ['siteNote','Site note',['site note','note','notes']]
+];
+var IMP_SLOTS=3;
+(function(){
+  for(var n=1;n<=IMP_SLOTS;n++){
+    IMP_COLS.push(['c'+n+'Title','Level 3 ('+n+') title',['level 3 ('+n+') title','level 3 title '+n,'contact '+n+' title','contact '+n+' role'].concat(n===1?['person role','role','job title']:[])]);
+    IMP_COLS.push(['c'+n+'Name','Level 3 ('+n+') name',['level 3 ('+n+') name','level 3 name '+n,'contact '+n+' name','contact '+n].concat(n===1?['person','person name','contact','contact name','site person']:[])]);
+    IMP_COLS.push(['c'+n+'Phone','Level 3 ('+n+') phone',['level 3 ('+n+') phone','level 3 phone '+n,'contact '+n+' phone'].concat(n===1?['person phone','contact phone','mobile']:[])]);
+    IMP_COLS.push(['c'+n+'Email','Level 3 ('+n+') email',['level 3 ('+n+') email','level 3 email '+n,'contact '+n+' email'].concat(n===1?['person email','contact email','email']:[])]);
+  }
+})();
+var IMP_MODES=[['fill','Add new and fill blanks'],['new','Add new only'],['over','Overwrite with the file']];
+function impKey(v){ return String(v==null?'':v).replace(/\s+/g,' ').trim().toLowerCase(); }
+function impHead(v){ return String(v==null?'':v).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
+function impClean(v){ return String(v==null?'':v).replace(/\s+/g,' ').trim(); }
+/* Reads CSV text into rows of cells. Handles quotes, commas inside quotes, line breaks inside
+   quotes, and files saved with commas, semicolons or tabs. */
+function impParse(text){
+  text=String(text||'').replace(/^\ufeff/,'');
+  var first=text.split(/\r?\n/)[0]||'', d=',';
+  var count=function(ch){ var n=0,q=false; for(var i=0;i<first.length;i++){ var c=first[i]; if(c==='"')q=!q; else if(c===ch&&!q)n++; } return n; };
+  if(count('\t')>count(d))d='\t'; if(count(';')>count(d))d=';';
+  var rows=[], row=[], cell='', q=false;
+  for(var i=0;i<text.length;i++){
+    var c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){ cell+='"'; i++; } else q=false; } else cell+=c; }
+    else if(c==='"')q=true;
+    else if(c===d){ row.push(cell); cell=''; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n')i++; row.push(cell); cell=''; rows.push(row); row=[]; }
+    else cell+=c;
+  }
+  if(cell!==''||row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(function(r){ return r.some(function(x){ return String(x).trim()!==''; }); });
+}
+/* Turns the raw rows into records keyed by our column names. */
+function impRead(text){
+  var raw=impParse(text);
+  if(!raw.length)return {error:'That file is empty.'};
+  var head=raw[0].map(impHead), map={}, unknown=[];
+  head.forEach(function(h,i){
+    var hit=null; IMP_COLS.forEach(function(c){ if(!hit&&c[2].some(function(a){return impHead(a)===h;}))hit=c[0]; });
+    if(hit&&map[hit]==null)map[hit]=i; else if(h)unknown.push(raw[0][i].trim());
+  });
+  if(map.client==null)return {error:'No Client column found. The first row must be the column names. Download the template to see them.'};
+  var recs=raw.slice(1).map(function(r,i){
+    var o={line:i+2}; IMP_COLS.forEach(function(c){ o[c[0]]=map[c[0]]==null?'':impClean(r[map[c[0]]]); });
+    if(o.siteNote.length>2000)o.siteNote=o.siteNote.slice(0,2000);
+    o.code=siteCodeNormal(o.code);
+    return o;
+  });
+  if(!recs.length)return {error:'The file has column names but no rows under them.'};
+  return {recs:recs,unknown:unknown};
+}
+var IMP_EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function impSlots(r){ var out=[]; for(var n=1;n<=IMP_SLOTS;n++)out.push({n:n,title:r['c'+n+'Title'],name:r['c'+n+'Name'],phone:r['c'+n+'Phone'],email:r['c'+n+'Email']}); return out; }
+function impCheck(r){
+  if(!r.client)return 'No client name.';
+  var slots=impSlots(r), named=slots.filter(function(x){return x.name;});
+  var hasSite=!!(r.site||r.code||r.address||r.postcode||r.sitePhone||r.siteEmail||r.siteNote);
+  if((r.l1Email||r.l1Phone)&&!r.l1Name)return 'Level 1 details given but no level 1 name.';
+  if((r.l2Email||r.l2Phone)&&!r.l2Name)return 'Level 2 details given but no level 2 name.';
+  for(var i=0;i<slots.length;i++){ var x=slots[i]; if((x.title||x.phone||x.email)&&!x.name)return 'Level 3 ('+x.n+') details given but no name.'; }
+  if(hasSite&&!r.site)return 'Site details given but no site name.';
+  if(named.length&&!r.site)return 'A level 3 person needs a site.';
+  if(r.site&&!(r.l1Name||r.l2Name||named.length))return 'A site needs at least one level filled in: level 1, level 2 or a level 3 person.';
+  if(r.code&&!siteCodeOk(r.code))return 'Site code "'+r.code+'" can only use letters and numbers, up to 10.';
+  if(r.postcode&&!postcodeShapeOk(r.postcode))return 'Postcode "'+r.postcode+'" does not look like a UK postcode.';
+  var emails=[['Level 1',r.l1Email],['Level 2',r.l2Email],['Site',r.siteEmail]].concat(slots.map(function(x){return ['Level 3 ('+x.n+')',x.email];}));
+  for(var k=0;k<emails.length;k++){ if(emails[k][1]&&!IMP_EMAIL.test(emails[k][1]))return emails[k][0]+' email "'+emails[k][1]+'" does not look like an email.'; }
+  return '';
+}
+/* Runs the import against a list of clients, changing it in place. Called on a copy for the
+   preview and on the real list to apply. Returns what happened to every row.
+   A phone number is never checked for repeats: one building number can be on every person. */
+function impRun(recs,mode,clients){
+  var made={client:0,l1:0,l2:0,site:0,person:0}, changed={l1:0,l2:0,site:0,person:0}, rows=[];
+  var find=function(arr,name){ var k=impKey(name); for(var i=0;i<(arr||[]).length;i++)if(impKey(arr[i].name)===k)return arr[i]; return null; };
+  var touched;
+  var put=function(obj,f,v){
+    if(v===''||mode==='new')return;
+    var cur=obj[f]==null?'':String(obj[f]);
+    if(cur===v)return;
+    if(cur===''||mode==='over'){ obj[f]=v; touched=true; }
+  };
+  recs.forEach(function(r){
+    var why=impCheck(r);
+    if(why){ rows.push({line:r.line,rec:r,state:'error',why:why}); return; }
+    var isNew=false, upd=false, what=[], notes=[];
+    var c=find(clients,r.client);
+    if(!c){ c=newClientRec(r.client); clients.push(c); made.client++; isNew=true; what.push('new client'); }
+    if(!Array.isArray(c.managers))c.managers=[];
+    var areas=areasOf(c), m=null, a=null, st=null;
+    if(r.l1Name){
+      m=find(c.managers,r.l1Name);
+      if(!m){ m={id:uid(),name:r.l1Name,email:r.l1Email,phone:r.l1Phone,sites:[]}; c.managers.push(m); made.l1++; isNew=true; what.push('new level 1'); }
+      else { touched=false; put(m,'email',r.l1Email); put(m,'phone',r.l1Phone); if(touched){ changed.l1++; upd=true; what.push('level 1 updated'); } }
+    }
+    if(r.l2Name){
+      a=find(areas,r.l2Name);
+      if(!a){ a={id:uid(),name:r.l2Name,email:r.l2Email,phone:r.l2Phone}; areas.push(a); made.l2++; isNew=true; what.push('new level 2'); }
+      else { touched=false; put(a,'email',r.l2Email); put(a,'phone',r.l2Phone); if(touched){ changed.l2++; upd=true; what.push('level 2 updated'); } }
+    }
+    if(r.site){
+      var allSites=function(){ var o=[]; c.managers.forEach(function(mm){ (mm.sites||[]).forEach(function(x){ o.push({s:x,m:mm}); }); }); return o; };
+      var owner=null, byCode=false, bad='';
+      if(r.code){ allSites().forEach(function(x){ if(!st&&String(x.s.code||'').toUpperCase()===r.code){ st=x.s; owner=x.m; byCode=true; } }); }
+      if(!st){
+        var cands=(m?(m.sites||[]).map(function(x){return {s:x,m:m};}):allSites()).filter(function(x){
+          return impKey(x.s.name)===impKey(r.site)&&(!r.code||!x.s.code||String(x.s.code).toUpperCase()===r.code);
+        });
+        if(cands.length>1&&!m)bad='Several sites are called "'+r.site+'". Add the site code or level 1 name to say which.';
+        else if(cands.length){ st=cands[0].s; owner=cands[0].m; }
+      }
+      if(bad){ rows.push({line:r.line,rec:r,state:'error',why:bad}); return; }
+      if(!st){
+        if(!m){ m=null; c.managers.forEach(function(mm){ if(mm.none)m=mm; }); if(!m){ m={id:uid(),name:'No '+levelNamesOf(c)[0].toLowerCase(),email:'',phone:'',sites:[],none:true}; c.managers.push(m); } }
+        owner=m;
+        st={id:uid(),name:r.site,code:r.code,email:r.siteEmail,areaId:a?a.id:'',address:r.address,postcode:normalPostcode(r.postcode),phone:r.sitePhone,note:r.siteNote,buildingClosed:false,buildingClosedOn:'',people:[]};
+        owner.sites.push(st); made.site++; isNew=true; what.push('new site');
+      } else {
+        touched=false;
+        put(st,'code',r.code); put(st,'email',r.siteEmail); put(st,'address',r.address); put(st,'postcode',normalPostcode(r.postcode)); put(st,'phone',r.sitePhone); put(st,'note',r.siteNote);
+        if(byCode&&impKey(st.name)!==impKey(r.site)){ if(mode==='over'){ st.name=r.site; touched=true; } else notes.push('code matches "'+st.name+'", name kept'); }
+        if(a)put(st,'areaId',a.id);
+        if(touched){ changed.site++; upd=true; what.push('site updated'); }
+        if(m&&owner&&owner!==m)notes.push('already under '+owner.name+', left there');
+      }
+      if(!Array.isArray(st.people))st.people=[];
+      impSlots(r).forEach(function(x){
+        if(!x.name)return;
+        var ps=find(st.people,x.name);
+        if(!ps){ st.people.push({id:uid(),name:x.name,role:x.title,email:x.email,phone:x.phone}); made.person++; isNew=true; what.push('new level 3 person'); }
+        else { touched=false; put(ps,'role',x.title); put(ps,'email',x.email); put(ps,'phone',x.phone); if(touched){ changed.person++; upd=true; what.push('level 3 person updated'); } }
+      });
+    }
+    rows.push({line:r.line,rec:r,state:isNew?'new':upd?'update':'same',why:(what.join(', ')||'already there, nothing to change')+(notes.length?' ('+notes.join('; ')+')':'')});
+  });
+  var n=function(stt){ return rows.filter(function(x){return x.state===stt;}).length; };
+  return {rows:rows,made:made,changed:changed,nNew:n('new'),nUpdate:n('update'),nSame:n('same'),nError:n('error')};
+}
+function impDownload(name,lines){
+  var qq=function(v){ v=(v==null?'':String(v)); if(/^[=+\-@\t\r]/.test(v))v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
+  var csv='\ufeff'+lines.map(function(l){ return l.map(qq).join(','); }).join('\r\n');
+  try{
+    var blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}), url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(url);},1000);
+  }catch(e){ toast('Download failed in this preview'); }
+}
+function impTemplate(){
+  var row=function(o){ return IMP_COLS.map(function(c){ return o[c[0]]||''; }); };
+  impDownload('jobbin-client-import-template.csv',[
+    IMP_COLS.map(function(c){return c[1];}),
+    row({client:'Example Client Ltd',l1Name:'Sam North',l1Email:'sam.north@example.com',l1Phone:'01234 567890',l2Name:'Alex East',l2Email:'alex.east@example.com',l2Phone:'01234 111222',code:'0101',site:'Riverside Practice',address:'4 Riverside Way, Colchester',postcode:'CO4 5FD',sitePhone:'01206 000000',siteEmail:'riverside@example.com',siteNote:'Report to reception',c1Title:'Practice manager',c1Name:'Jo Key',c1Phone:'01206 000000',c1Email:'jo.key@example.com',c2Title:'Practice director',c2Name:'Dr Pat Gate',c2Phone:'01206 000000',c3Title:'Head nurse',c3Name:'Robin Lane',c3Phone:'01206 000000'}),
+    row({client:'Example Client Ltd',l1Name:'Sam North',l2Name:'Alex East',code:'0102',site:'High Street Practice',address:'1 High Street, Ipswich',postcode:'IP1 1AA',c1Title:'Practice manager',c1Name:'Lee Short'}),
+    row({client:'Another Client',l1Name:'Kit South',site:'Head Office',address:'2 Mill Road, Norwich',postcode:'NR1 1AA'})
+  ]);
+}
+var impState=null;
+function impOpen(text,fileName){
+  var read=impRead(text);
+  if(read.error){ toast(read.error); return; }
+  impState={recs:read.recs,unknown:read.unknown,file:fileName||'file',mode:getPref('importMode','fill')};
+  if(!IMP_MODES.some(function(m){return m[0]===impState.mode;}))impState.mode='fill';
+  impShow();
+}
+function impPreview(){ return impRun(impState.recs,impState.mode,JSON.parse(JSON.stringify(DB.clients||[]))); }
+function impBodyHtml(res){
+  var bit=function(n,one,many){ return n?'<b>'+n+'</b> '+(n===1?one:many):''; };
+  var madeTxt=[bit(res.made.client,'client','clients'),bit(res.made.l1,'level 1 manager','level 1 managers'),bit(res.made.l2,'level 2 manager','level 2 managers'),bit(res.made.site,'site','sites'),bit(res.made.person,'level 3 person','level 3 people')].filter(Boolean).join(', ');
+  var updTxt=[bit(res.changed.l1,'level 1 manager','level 1 managers'),bit(res.changed.l2,'level 2 manager','level 2 managers'),bit(res.changed.site,'site','sites'),bit(res.changed.person,'level 3 person','level 3 people')].filter(Boolean).join(', ');
+  var label={new:'New',update:'Update',same:'No change',error:'Rejected'};
+  var show=res.rows.filter(function(x){return x.state==='error';}).concat(res.rows.filter(function(x){return x.state!=='error';})).slice(0,300);
+  return '<p class="imp-file">'+esc(impState.file)+' · '+impState.recs.length+(impState.recs.length===1?' row':' rows')+'</p>'+
+    '<div class="field"><label>If something is already in Jobbin</label><select id="impMode">'+IMP_MODES.map(function(m){ return '<option value="'+m[0]+'"'+(m[0]===impState.mode?' selected':'')+'>'+m[1]+'</option>'; }).join('')+'</select>'+
+    '<p class="st-note">'+(impState.mode==='new'?'Anything already in Jobbin is left exactly as it is.':impState.mode==='over'?'Where the file has a value, it replaces what Jobbin has.':'Empty details in Jobbin are filled from the file. Anything already filled in is kept.')+' A blank cell in the file never wipes anything.</p></div>'+
+    '<div class="imp-sum">'+
+      '<div class="imp-stat new"><b>'+res.nNew+'</b><span>rows add something new</span></div>'+
+      '<div class="imp-stat upd"><b>'+res.nUpdate+'</b><span>rows update something</span></div>'+
+      '<div class="imp-stat"><b>'+res.nSame+'</b><span>rows change nothing</span></div>'+
+      '<div class="imp-stat err"><b>'+res.nError+'</b><span>rows rejected</span></div>'+
+    '</div>'+
+    '<p class="imp-line" id="impMade">'+(madeTxt?'Will create '+madeTxt+'.':'Nothing new to create.')+(updTxt?' Will update '+updTxt+'.':'')+'</p>'+
+    (impState.unknown.length?'<p class="imp-line">Columns ignored: '+esc(impState.unknown.join(', '))+'.</p>':'')+
+    (res.nError?'<p class="imp-line"><button type="button" class="pin-link" id="impErrCsv">Download the '+res.nError+' rejected '+(res.nError===1?'row':'rows')+' with reasons</button></p>':'')+
+    '<div class="imp-tblwrap"><table class="imp-tbl"><thead><tr><th>Row</th><th>Result</th><th>Client</th><th>Site</th><th>Level 3</th><th>What happens</th></tr></thead><tbody>'+
+    show.map(function(x){ return '<tr class="'+x.state+'"><td>'+x.line+'</td><td><span class="imp-pill '+x.state+'">'+label[x.state]+'</span></td><td>'+esc(x.rec.client||'—')+'</td><td>'+esc(x.rec.site||'—')+'</td><td>'+esc([x.rec.c1Name,x.rec.c2Name,x.rec.c3Name].filter(Boolean).join(', ')||'—')+'</td><td>'+esc(x.why)+'</td></tr>'; }).join('')+
+    '</tbody></table></div>'+
+    (res.rows.length>show.length?'<p class="imp-line">Showing the first '+show.length+' of '+res.rows.length+' rows. Rejected rows are listed first.</p>':'');
+}
+function impShow(){
+  var res=impPreview();
+  openAdd('Check the import before it is saved',impBodyHtml(res),function(){
+    var st=impState; if(!st)return true;
+    var todo=impPreview(); if(!(todo.nNew+todo.nUpdate)){ toast('Nothing to import.'); return false; }
+    impState=null;
+    rpTake(DB,'import').catch(function(){}).then(function(){
+      var done=impRun(st.recs,st.mode,DB.clients);
+      return save().then(function(){
+        render();
+        toast('Imported '+(done.nNew+done.nUpdate)+(done.nNew+done.nUpdate===1?' row':' rows')+(done.nError?', '+done.nError+' rejected':'')+'. A restore point was made first.');
+      });
+    });
+    return true;
+  });
+  var m=$('#addModal'); m.classList.add('imp-wide');
+  var btn=$('#addSave'), n=res.nNew+res.nUpdate;
+  btn.textContent=n?'Import '+n+(n===1?' row':' rows'):'Nothing to import'; btn.disabled=!n;
+  $('#impMode').addEventListener('change',function(e){ impState.mode=e.target.value; setPref('importMode',impState.mode); impShow(); });
+  var ec=$('#impErrCsv'); if(ec)ec.addEventListener('click',function(){
+    impDownload('jobbin-import-rejected-rows.csv',[IMP_COLS.map(function(c){return c[1];}).concat(['Row in file','Why it was rejected'])].concat(res.rows.filter(function(x){return x.state==='error';}).map(function(x){ return IMP_COLS.map(function(c){return x.rec[c[0]];}).concat([x.line,x.why]); })));
+  });
+}
+function impPickFile(e){
+  var f=e.target.files&&e.target.files[0]; if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){ impOpen(String(rd.result||''),f.name); };
+  rd.onerror=function(){ toast('That file could not be read.'); };
+  rd.readAsText(f); e.target.value='';
 }
 function deleteClientById(id){
   var cc=clientById(id); if(!cc)return;
@@ -7608,9 +7908,27 @@ function deleteClientById(id){
   confirmDel('Delete client?',cc.name+' and all its managers, sites & people go to the recycle bin in Settings.',function(){ binDo('client',DB.clients,id,function(x){return x.name;},'Clients'); });
 }
 function editClient(id){
-  var c=id?clientById(id):{name:''};
-  openAdd(id?'Edit client':'Add client', field('Client name','fcName',c.name),
-    function(){ var nm=$('#fcName').value.trim(); if(!nm){toast('Name is required');return false;} if(id){ c.name=nm; } else { DB.clients.push({id:uid(),name:nm,managers:[]}); } save(); toast(id?'Client saved':'Client added'); });
+  var c=id?clientById(id):{name:''}, lv=levelNamesOf(c.managers?c:null);
+  openAdd(id?'Edit client':'Add client', field('Client name','fcName',c.name)+
+    '<p class="st-note" style="margin:14px 0 4px">What this client calls its three levels. They show on the Clients page and in imports.</p>'+
+    '<div class="grid-2">'+field('Level 1 (top)','fcL1',lv[0])+field('Level 2','fcL2',lv[1])+'</div>'+field('Level 3 (the people at each site)','fcL3',lv[2]),
+    function(){
+      var nm=$('#fcName').value.trim(); if(!nm){toast('Name is required');return false;}
+      var names=[$('#fcL1').value,$('#fcL2').value,$('#fcL3').value].map(function(x,i){ return String(x).trim()||DEFAULT_LEVELS[i]; });
+      if(id){ c.name=nm; c.levelNames=names; } else { var nc=newClientRec(nm); nc.levelNames=names; DB.clients.push(nc); }
+      save(); toast(id?'Client saved':'Client added'); });
+}
+function editArea(clientId,areaId){
+  var c=clientById(clientId); if(!c)return;
+  var a=areaId?byId(areasOf(c),areaId):{name:'',email:'',phone:''}, lab=levelNamesOf(c)[1];
+  openAdd(areaId?'Edit '+lab.toLowerCase():'Add '+lab.toLowerCase(),
+    field('Name','faName',a.name)+field('Email','faEmail',a.email)+field('Phone','faPhone',a.phone),
+    function(){
+      var nm=$('#faName').value.trim(); if(!nm){toast('Name is required');return false;}
+      var em=$('#faEmail').value.trim(); if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){toast('That does not look like an email');return false;}
+      if(areasOf(c).some(function(x){ return x.id!==areaId&&impKey(x.name)===impKey(nm); })){ toast('There is already one called '+nm); return false; }
+      if(areaId){ a.name=nm; a.email=em; a.phone=$('#faPhone').value.trim(); } else { areasOf(c).push({id:uid(),name:nm,email:em,phone:$('#faPhone').value.trim()}); openSet[c.id+':areas']=1; }
+      save(); toast(areaId?'Saved':'Added'); });
 }
 function editMgr(clientId,mgrId){
   var c=clientById(clientId); if(!c)return;
@@ -7622,10 +7940,14 @@ function editMgr(clientId,mgrId){
 function editSite(clientId,mgrId,siteId){
   var c=clientById(clientId); if(!c)return;
   var m=byId(c.managers,mgrId); if(!m)return;
-  var s=siteId?byId(m.sites,siteId):{name:'',address:'',postcode:'',phone:'',note:'',buildingClosed:false,buildingClosedOn:''};
+  var s=siteId?byId(m.sites,siteId):{name:'',code:'',email:'',areaId:'',address:'',postcode:'',phone:'',note:'',buildingClosed:false,buildingClosedOn:''};
   if(!s)return;
+  var areas=areasOf(c);
   openAdd(siteId?'Edit site':'Add site',
-    field('Site name','fsName',s.name)+'<div class="grid-2">'+field('Address','fsAddr',s.address)+field('Postcode','fsPost',s.postcode)+'</div><p class="st-note" id="fsArea"></p>'+field('Phone','fsPhone',s.phone)+noteField('Note for every job at this site','fsNote',s.note)+
+    '<div class="grid-2">'+field('Site code (optional)','fsCode',s.code||'')+field('Site name','fsName',s.name)+'</div>'+
+    field('Site email (shared by the whole site)','fsEmail',s.email||'')+
+    (areas.length?'<div class="field"><label>'+esc(levelNamesOf(c)[1])+'</label><select id="fsAreaMgr"><option value="">None</option>'+areas.map(function(a){ return '<option value="'+a.id+'"'+(a.id===s.areaId?' selected':'')+'>'+esc(a.name)+'</option>'; }).join('')+'</select></div>':'')+
+    '<div class="grid-2">'+field('Address','fsAddr',s.address)+field('Postcode','fsPost',s.postcode)+'</div><p class="st-note" id="fsArea"></p>'+field('Phone','fsPhone',s.phone)+noteField('Note for every job at this site','fsNote',s.note)+
     '<label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input type="checkbox" id="fsClosed" '+(s.buildingClosed?'checked':'')+'>This building is closed or scheduled to close</label>'+
     '<p class="st-note">Warns that access needs arranging. Does not change BAU or the date new work stops, and does not block new jobs.</p>'+
     field('Building closure date','fsClosedOn',s.buildingClosedOn,'date'),
@@ -7637,6 +7959,12 @@ function editSite(clientId,mgrId,siteId){
       var closed=$('#fsClosed').checked;
       var closedOn=closed?$('#fsClosedOn').value:'';
       if(closed&&!closedOn){toast('Enter the building closure date');return false;}
+      var code=siteCodeNormal($('#fsCode').value);
+      if(code&&!siteCodeOk(code)){toast('A site code is letters and numbers only, up to 10');return false;}
+      if(siteCodeTaken(c,code,siteId)){toast('Another site for this client already uses code '+code);return false;}
+      var semail=$('#fsEmail').value.trim();
+      if(semail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(semail)){toast('That does not look like an email');return false;}
+      s.code=code; s.email=semail; s.areaId=$('#fsAreaMgr')?$('#fsAreaMgr').value:(s.areaId||'');
       s.name=nm; s.address=$('#fsAddr').value.trim(); s.postcode=pc; s.phone=$('#fsPhone').value.trim(); s.note=$('#fsNote').value.trim().slice(0,2000);
       s.buildingClosed=closed; s.buildingClosedOn=closedOn;
       if(!siteId){
@@ -7662,7 +7990,7 @@ function editSitePerson(clientId,mgrId,siteId,personId){
   var c=clientById(clientId); if(!c)return; var m=byId(c.managers,mgrId); if(!m)return; var s=byId(m.sites,siteId); if(!s)return;
   var p=personId?byId(s.people,personId):{name:'',role:'',email:'',phone:''};
   openAdd(personId?'Edit person':'Add person',
-    field('Name','fpName',p.name)+field('Role','fpRole',p.role)+field('Email','fpEmail',p.email)+field('Phone','fpPhone',p.phone),
+    field('Name','fpName',p.name)+field('Title (practice manager, practice director, head nurse…)','fpRole',p.role)+field('Email','fpEmail',p.email)+field('Phone','fpPhone',p.phone),
     function(){ var nm=$('#fpName').value.trim(); if(!nm){toast('Name is required');return false;} if(personId){ p.name=nm; p.role=$('#fpRole').value.trim(); p.email=$('#fpEmail').value.trim(); p.phone=$('#fpPhone').value.trim(); } else { s.people.push({id:uid(),name:nm,role:$('#fpRole').value.trim(),email:$('#fpEmail').value.trim(),phone:$('#fpPhone').value.trim()}); openSet[s.id]=1; } save(); toast(personId?'Person saved':'Person added'); });
 }
 function addScpPerson(scpId){
