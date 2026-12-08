@@ -596,7 +596,10 @@ tbody tr.sel, tbody tr.sel:hover{ background:var(--accent-soft); }
 .sel-bar .btn{ background:var(--surface); color:var(--accent); border-color:transparent; padding:6px 12px; }
 .sel-bar .btn.ghost{ background:transparent; color:var(--surface); border-color:rgba(255,255,255,.45); }
 .sel-bar .grow{ flex:1; }
-.wq-cell{ display:inline-flex; align-items:center; gap:2px; white-space:nowrap; }
+.wq-cell{ display:flex; align-items:center; gap:6px; white-space:nowrap; }
+/* Project numbers line up down the right edge of the Job Ref column, whatever the length of the reference. */
+.wq-cell .pchip{ margin-left:auto; }
+.wq-cell .pnote{ margin-left:0; }
 .pchip{ display:inline-flex; align-items:center; margin-left:6px; padding:1px 7px; border-radius:6px; border:1px solid var(--green-line); background:var(--accent-soft); color:var(--green-deep); font-size:0.7rem; font-weight:700; letter-spacing:.02em; line-height:1.5; white-space:nowrap; }
 button.pchip:hover{ background:var(--green-soft); }
 .pchip.done{ background:var(--surface-2); border-color:var(--line); color:var(--ink-3); }
