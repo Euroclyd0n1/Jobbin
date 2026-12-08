@@ -287,6 +287,9 @@ a{ color:inherit; }
   }
   .design-ui-credit { display: none !important; }
 }
+.cog-wrap{ position:relative; display:inline-flex; }
+.app-ver{ position:absolute; right:0; top:calc(100% + 2px); font:11px/1 system-ui, sans-serif; letter-spacing:0.02em; color:rgba(128,128,128,0.6); white-space:nowrap; user-select:text; pointer-events:none; }
+@media print{ .app-ver{ display:none; } }
 .dot{ width:7px; height:7px; border-radius:50%; background:var(--accent); flex:0 0 auto; }
 .main{ display:flex; flex-direction:column; min-width:0; min-height:0; }
 .head{ display:flex; align-items:center; gap:16px; padding:17px 26px; border-bottom:1px solid var(--line); background:var(--surface); }
@@ -573,11 +576,6 @@ th.col-pin, td.col-pin{ width:30px; padding-left:2px; padding-right:0; }
 .cmdk-ic .pin-ico .pn{ fill:currentColor; }
 .val{ font-variant-numeric:tabular-nums; font-weight:600; }
 .pill{ display:inline-flex; align-items:center; padding:3px 10px; border-radius:20px; font-size:0.76rem; font-weight:650; cursor:pointer; white-space:nowrap; }
-.comment-btn{ position:relative; display:inline-flex; align-items:center; gap:5px; padding:5px 9px; border-radius:7px; color:var(--ink-2); border:1px solid var(--line); background:var(--surface); transition:background .12s; }
-.comment-btn:hover{ background:var(--surface-2); }
-.comment-btn i{ width:14px; height:14px; }
-.comment-btn .n{ font-size:0.78rem; font-weight:600; font-variant-numeric:tabular-nums; }
-.pindot{ position:absolute; top:-3px; right:-3px; width:9px; height:9px; border-radius:50%; background:var(--red); border:1.5px solid var(--surface); }
 /* ---- Projects (V31.6): the tick column, the project code beside a job ref,
    the project filter and one-line summary, and the Project line in the job
    window. The board can now be scrolled sideways when it is wider than the
@@ -743,6 +741,19 @@ body.resizing-panel{ cursor:col-resize; user-select:none; -webkit-user-select:no
 .trk{ display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.68rem; font-weight:700; letter-spacing:.03em; text-transform:uppercase; white-space:nowrap; }
 .trk.r{ color:var(--amber-deep); background:var(--amber-soft); }
 .trk.q{ color:var(--blue); background:var(--blue-soft); }
+.pnote{ display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--red); margin-left:5px; flex:0 0 auto; }
+.board-tbl tbody tr{ background:var(--surface); }
+.board-tbl th.col-sel, .board-tbl td.col-sel{ position:sticky; left:0; z-index:3; width:46px; min-width:46px; max-width:46px; box-sizing:border-box; background:inherit; }
+.board-tbl th.col-pin, .board-tbl td.col-pin{ position:sticky; left:46px; z-index:3; width:32px; min-width:32px; max-width:32px; box-sizing:border-box; background:inherit; }
+.board-tbl th.col-ref, .board-tbl td.col-ref{ position:sticky; left:78px; z-index:3; background:inherit; box-shadow:inset -1px 0 0 var(--line), 8px 0 8px -8px rgba(0,0,0,.22); }
+.board-tbl thead th.col-sel, .board-tbl thead th.col-pin, .board-tbl thead th.col-ref{ background:var(--surface-2); z-index:5; }
+.board-tbl th{ position:relative; }
+.hid-mark{ position:absolute; left:-2px; top:0; bottom:0; width:7px; border-left:3px double var(--ink-2); cursor:pointer; z-index:6; }
+.hid-mark.r{ left:auto; right:-2px; border-left:0; border-right:3px double var(--ink-2); }
+.board-tbl td.hid-l{ border-left:3px double var(--line); }
+.board-tbl td.hid-r{ border-right:3px double var(--line); }
+.board-tbl th.col-picked{ background:var(--accent-soft,#d9efe4); box-shadow:inset 0 -2px 0 var(--accent,#1f5c46); }
+.hid-note{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 8px; font-size:0.82rem; color:var(--ink-3); }
 .lens-strip{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
 .lens{ display:inline-flex; align-items:center; gap:7px; padding:7px 12px; border:1px solid transparent; border-radius:var(--r-sm); background:none; color:var(--ink-2); font-size:0.86rem; white-space:nowrap; }
 .lens svg, .lens i{ width:15px; height:15px; color:var(--lc); flex:0 0 auto; }
@@ -1532,7 +1543,7 @@ select.f:focus,
       <button data-view="internal"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="users" class="lucide lucide-users"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>Internal</button>
       <button data-view="scps"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="wrench" class="lucide lucide-wrench"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"></path></svg>Supply Chain</button>
     </nav>
-    <div class="side-foot"><span class="dot"></span>v31.6.2<div class="design-ui-credit" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 64 64" style="vertical-align:middle;margin-right:3px"><path d="M32 27.5 L34.4 29.2 L32.9 55 L32 60 L31.1 55 L29.6 29.2 Z" fill="#235C3B"/><circle cx="32" cy="18" r="12.5" fill="#E01E26"/><circle cx="36.2" cy="13.8" r="3.4" fill="#ffffff" opacity="0.35"/></svg>by D'ebon-Heir</div></div>
+    <div class="side-foot"><span class="dot"></span><div class="design-ui-credit" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 64 64" style="vertical-align:middle;margin-right:3px"><path d="M32 27.5 L34.4 29.2 L32.9 55 L32 60 L31.1 55 L29.6 29.2 Z" fill="#235C3B"/><circle cx="32" cy="18" r="12.5" fill="#E01E26"/><circle cx="36.2" cy="13.8" r="3.4" fill="#ffffff" opacity="0.35"/></svg>by D'ebon-Heir</div></div>
   </aside>
   <main class="main">
     <div class="head">
@@ -1548,7 +1559,7 @@ select.f:focus,
           <button type="button" data-mode="dusk" title="Dusk mode" aria-label="Dusk mode"><i data-lucide="sunset"></i></button>
           <button type="button" data-mode="night" title="Night mode" aria-label="Night mode"><i data-lucide="moon"></i></button>
         </div>
-        <button class="cog" id="cogBtn" title="Settings"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="settings" class="lucide lucide-settings"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 0-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+        <div class="cog-wrap"><button class="cog" id="cogBtn" title="Settings"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="settings" class="lucide lucide-settings"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 0-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg></button><span class="app-ver" id="appVer">v31.7.3</span></div>
       </div>
     </div>
     <div id="content"><div style="max-width:720px"><div class="panel" style="margin-bottom:16px" id="storageMeterWrap"><div class="ph"><div><h3>Device storage</h3><p>Everything is stored in IndexedDB on this device, with no practical size limit. A cloud copy syncs to Google Drive.</p></div></div><div class="storage-meter"><div class="storage-line"><span>Register &amp; jobs</span><span>8.4 KB</span></div><div class="storage-line"><span>Attachments</span><span>0 KB</span></div><div class="storage-note">In v31 the register moved from localStorage into IndexedDB, so the old ~5MB cap no longer applies. Jobs (with or without attachments) all live in the same expandable store.</div></div></div><div class="panel" style="margin-bottom:16px" id="driveWrap"><div class="ph"><div><h3>Google Drive backup</h3><p>Back up and sync your register to your own Google Drive. Uses a hidden app-data folder, so nothing clutters your Drive. Attached files are copied there too, once each.</p></div></div><div class="field"><label>Google OAuth Client ID</label><input id="driveClientId" placeholder="xxxxxxxx.apps.googleusercontent.com" value="952577016031-fueaaj5n79bbnnsr7b4s2rsfcig6fmet.apps.googleusercontent.com"></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" id="driveSaveId"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="save" class="lucide lucide-save"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path><path d="M7 3v4a1 1 0 0 0 1 1h7"></path></svg>Save ID</button><button class="btn pri" id="driveConnect"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="cloud" class="lucide lucide-cloud"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>Connect</button></div><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft)"><label style="display:inline-flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:600;color:var(--ink-3);cursor:not-allowed"><input type="checkbox" id="driveAuto" disabled="">Automatic backup</label><select class="f" id="driveInterval" disabled=""><option value="0" selected="">On every change</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option></select><span id="driveNext" style="font-size:0.8rem;color:var(--ink-3);font-variant-numeric:tabular-nums"></span><span style="font-size:0.78rem;color:var(--ink-3)">Connect to enable automatic backups</span></div><div class="storage-line" style="margin-top:12px"><span id="driveStatus" style="color:var(--ink-3)">Not connected</span><span style="color:var(--ink-3)">Last backup: never</span></div><p style="font-size:0.76rem;color:var(--ink-3);margin-top:10px">First-time setup: in Google Cloud Console create an OAuth 2.0 Client ID (Web application), add this page URL to Authorised JavaScript origins, enable the Drive API, then paste the Client ID above. Back up writes your register and attached files to Drive; Restore replaces this device with the Drive copy and brings back any files that are missing here.</p></div><div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Appearance</h3><p>Light, dark, or follow your system setting. Saved on this device.</p></div></div><div class="theme-seg" id="themeSeg"><button data-theme-opt="system" class="">System</button><button data-theme-opt="light" class="">Light</button><button data-theme-opt="dark" class="on">Dark</button></div></div><div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Master trades</h3><p>Every SCP card pulls its available trades from this list.</p></div></div><div id="tradeChips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Electrical<button class="trm" data-rmmaster="Electrical" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Mechanical<button class="trm" data-rmmaster="Mechanical" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Plumbing<button class="trm" data-rmmaster="Plumbing" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Fabric<button class="trm" data-rmmaster="Fabric" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">HVAC<button class="trm" data-rmmaster="HVAC" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Fire Safety<button class="trm" data-rmmaster="Fire Safety" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Grounds<button class="trm" data-rmmaster="Grounds" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Cleaning<button class="trm" data-rmmaster="Cleaning" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Roofing<button class="trm" data-rmmaster="Roofing" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Drainage<button class="trm" data-rmmaster="Drainage" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span></div><div style="display:flex;gap:8px"><input id="newTrade" placeholder="Add a trade…" style="flex:1 1 auto;padding:9px 11px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);outline:none"><button class="btn pri" id="addTradeBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Add</button></div></div><div class="panel"><div class="ph"><div><h3>Backup &amp; export</h3><p>Export a JSON snapshot to re-import, or a CSV of your register that opens straight in Excel.</p></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" id="exportBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" class="lucide lucide-download"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>Export JSON backup</button><button class="btn" id="csvBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="table" class="lucide lucide-table"><path d="M12 3v18"></path><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M3 15h18"></path></svg>Export Overview to CSV</button><label class="btn" style="cursor:pointer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="upload" class="lucide lucide-upload"><path d="M12 3v12"></path><path d="m17 8-5-5-5 5"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg>Import backup<input type="file" id="importFile" accept="application/json" style="display:none"></label><button class="btn danger" id="wipeBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" class="lucide lucide-trash-2"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Reset all data</button></div><p style="font-size:0.76rem;color:var(--ink-3);margin-top:12px">JSON backup covers register data and attachment references. Attachment blobs remain in this browser IndexedDB.</p></div></div></div>
@@ -2278,6 +2289,7 @@ function setAppearanceAccent(accent){
   if(view==='settings')render();
 }
 function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],bin:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
+var APP_VERSION='31.7.3';
 var CURRENT_SCHEMA_VERSION=24;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
@@ -3123,7 +3135,7 @@ function drivePush(){
   var refs=driveFileRefs(), fres=null;
   return drivePushFiles(refs).catch(function(){ return {total:refs.length,failed:refs.length,missing:0,count:0,bytes:0,uploaded:0,already:0,error:true}; }).then(function(fr){
     fres=fr;
-    var payload=JSON.stringify({app:'jobbin',appVersion:'31.6.2',schemaVersion:CURRENT_SCHEMA_VERSION,savedAt:Date.now(),data:DB,files:refs});
+    var payload=JSON.stringify({app:'jobbin',appVersion:APP_VERSION,schemaVersion:CURRENT_SCHEMA_VERSION,savedAt:Date.now(),data:DB,files:refs});
     return driveFind().then(function(id){
       var meta={name:DRIVE_FILE, mimeType:'application/json'};
       if(!id) meta.parents=['appDataFolder'];
@@ -3488,14 +3500,11 @@ function refreshOverviewRow(id){
   if(view!=='overview')return;
   var tr=$('#content tr[data-id="'+id+'"]'); if(!tr)return;
   var r=workById(id); if(!r)return;
-  var btn=tr.querySelector('[data-comment]'); if(!btn)return;
-  var cc=(r.comments&&r.comments.length)||0;
-  var hasPin=(r.comments||[]).some(function(c){return c.pinned;});
-  btn.innerHTML='<i data-lucide="message-square"></i><span class="n">'+cc+'</span>'+(hasPin?'<span class="pindot"></span>':'');
-  icons();
+  tr.outerHTML=rowHtml(boardDisplayRow(r));
+  icons(); markPanelRow();
 }
 var view='dashboard';
-var TITLES={dashboard:['Overview','Overview of your job register'],overview:['Job Board','Job register — click the Job ref to open a job, the speech bubble for updates'],tasks:['Dot Log','One dated log for everything: tasks, events and notes'],clients:['Clients','Client › regional manager › site › people'],internal:['Internal','Your internal colleagues'],scps:['Supply Chain','Partners, trades & performance'],settings:['Settings','Appearance, storage, Drive backup, trades, export']};
+var TITLES={dashboard:['Overview','Overview of your job register'],overview:['Job Board','Job register — click the Job ref to open a job and its updates'],tasks:['Dot Log','One dated log for everything: tasks, events and notes'],clients:['Clients','Client › regional manager › site › people'],internal:['Internal','Your internal colleagues'],scps:['Supply Chain','Partners, trades & performance'],settings:['Settings','Appearance, storage, Drive backup, trades, export']};
 function go(v){ view=v; $$('#nav button').forEach(function(b){ b.classList.toggle('on',b.dataset.view===v); }); var t=TITLES[v]||TITLES.dashboard; $('#ttl').textContent=t[0]; $('#sub').textContent=t[1]; render(); closeSide(); }
 /* ---- File viewer. One viewer for every file link in the app. Nothing is saved or copied:
    it reads the file already kept on this device. ---- */
@@ -3603,6 +3612,7 @@ function updateNavCounts(){
   var tk=$('#nc-tasks'); if(tk)tk.textContent=DB.lines.filter(function(l){return l.kind==='task'&&!l.done;}).length;
 }
 function render(){
+  var _sw=document.querySelector('#boardBody .tbl-wrap'), _sl=_sw?_sw.scrollLeft:0, _st=_sw?_sw.scrollTop:0;
   closeCellMenu();
   updateNavCounts();
   try{ renderSubnav(); }catch(e){}
@@ -3620,6 +3630,7 @@ function render(){
   try{ bindView(); }catch(e){}
   try{ refreshJobPanel(); }catch(e){}
   try{ markLineRow(); }catch(e){}
+  if(view==='overview'&&(_sl||_st)){ var _nw=document.querySelector('#boardBody .tbl-wrap'); if(_nw){ _nw.scrollLeft=_sl; _nw.scrollTop=_st; } }
   if(view==='settings'){ driveScheduleStart(); rpRender(); binRender(); }
   rememberView();
 }
@@ -3733,9 +3744,80 @@ function tidyProjectState(){
   var f=boardFilters.values.project;
   if(f&&!(DB.projects||[]).some(function(p){return p.code===f.value;}))delete boardFilters.values.project;
 }
+/* Shift-click picks a range from the last job you ticked. Ctrl or Cmd-click ticks one job. */
+var boardAnchor='';
+function boardPickRow(id,e){
+  var ids=$$('#content tbody tr[data-id]').map(function(tr){return tr.dataset.id;});
+  if(e&&e.shiftKey&&boardAnchor&&ids.indexOf(boardAnchor)>=0&&ids.indexOf(id)>=0){
+    var a=ids.indexOf(boardAnchor), b=ids.indexOf(id), lo=Math.min(a,b), hi=Math.max(a,b);
+    for(var i=lo;i<=hi;i++)boardSel[ids[i]]=true;
+  }else{
+    if(boardSel[id])delete boardSel[id]; else boardSel[id]=true;
+    boardAnchor=id;
+  }
+  refreshSelUI();
+}
+function bulkDone(msg){ boardSel={}; boardAnchor=''; save(); render(); toast(msg); }
+function bulkStatusMenu(btn){
+  var recs=selIds().map(workById).filter(Boolean); if(!recs.length)return;
+  var common=null;
+  recs.forEach(function(w){ var keys=jobStatusChoices(w).map(function(x){return x.key;}); common=common===null?keys:common.filter(function(k){return keys.indexOf(k)>=0;}); });
+  var opts=(common||[]).map(statusByKey).filter(Boolean).map(function(st){ return {value:st.key,label:st.label,c:statusDefinitionVisualMeta(st).c}; });
+  openCellDropdown(btn,opts,'',function(key){
+    if(key==='cancelled'){ bulkCancelDialog(selIds()); return; }
+    var next=statusByKey(key), moved=0, skipped=0;
+    selIds().map(workById).forEach(function(w){
+      if(w.statusKey===key)return;
+      if(w.statusKey==='cancelled'){ skipped++; return; }
+      if(key==='on-hold')w.preHoldStatusKey=w.statusKey;
+      w.statusKey=key; w.status=next.label; logEvent(w,'Status',next.label); moved++;
+    });
+    bulkDone(moved+(moved===1?' job':' jobs')+' moved to '+next.label+(skipped?'. '+skipped+' cancelled '+(skipped===1?'job was':'jobs were')+' left alone, reopen those one by one.':''));
+  });
+}
+function bulkSupplierMenu(btn){
+  var opts=[''].concat(offeredScps('').map(function(p){return {value:p.id,label:p.company};}));
+  openCellDropdown(btn,opts,'__none__',function(v){
+    var done=0, same=0, blockedMsg='', blocked=0;
+    selIds().map(workById).forEach(function(w){
+      if((w.supplierId||'')===v){ same++; return; }
+      var b=jobLinkBlock(w,{clientId:w.clientId,siteId:w.siteId,supplierId:v})||(jobRefBlock({ref:w.wqRef,selfId:w.id,prevRef:w.wqRef,supplierId:v,prevSupplierId:w.supplierId})||{}).msg||'';
+      if(b){ blocked++; blockedMsg=blockedMsg||b; return; }
+      w.supplierId=v; w.supplier=''; logEvent(w,'Supplier',jobSupplier(w)||'None'); done++;
+    });
+    if(!done){ toast(blocked?blockedMsg:'No change. They already have that contractor.'); return; }
+    bulkDone(done+(done===1?' job':' jobs')+' set to '+(v?(jobSupplier({supplierId:v})||'that contractor'):'no contractor')+(blocked?'. '+blocked+' skipped: '+blockedMsg:''));
+  });
+}
+function bulkCancelDialog(ids){
+  var recs=ids.map(workById).filter(function(w){return w&&w.statusKey!=='cancelled';});
+  if(!recs.length){ toast('Those jobs are already cancelled.'); return; }
+  openAdd('Cancel '+recs.length+(recs.length===1?' job':' jobs'),
+    '<div class="field"><label>Reason for cancellation (shared by all of them)</label><textarea id="statusReason" placeholder="Explain why these jobs are being cancelled"></textarea></div>'+
+    '<p id="statusReasonHelp" style="font-size:0.76rem;color:var(--ink-3)">At least 15 characters required.</p>'+
+    '<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:0.86rem"><input type="checkbox" id="statusInError">Created in error</label>'+
+    '<p style="font-size:0.76rem;color:var(--ink-3);margin-top:6px">Each can be reopened for '+REOPEN_DAYS+' days.</p>',
+    function(){
+      var reason=$('#statusReason').value.trim(); if(reason.length<15)return false;
+      var inErr=!!$('#statusInError').checked, label=statusByKey('cancelled').label;
+      recs.forEach(function(w){
+        if(!Array.isArray(w.cancellations))w.cancellations=[];
+        w.cancellations.push({type:'cancelled',reason:reason,status:label,by:currentUser().name,t:Date.now(),on:localDateKey(),inError:inErr});
+        w.preCancelStatusKey=w.statusKey; w.statusKey='cancelled'; w.status=label; logEvent(w,'Cancelled',reason);
+      });
+      bulkDone(recs.length+(recs.length===1?' job':' jobs')+' cancelled');
+      return true;
+    });
+  var input=$('#statusReason'),button=$('#addSave');
+  button.textContent='Cancel '+recs.length+(recs.length===1?' job':' jobs'); button.disabled=true;
+  input.addEventListener('input',function(){ var n=input.value.trim().length; button.disabled=n<15; $('#statusReasonHelp').textContent=n<15?(15-n)+' more character'+(15-n===1?'':'s')+' required.':'Reason ready.'; });
+}
 function selBarHtml(){
   var c=selIds().length; if(!c)return '';
   return '<div class="sel-bar"><b>'+c+(c===1?' job':' jobs')+' ticked</b>'+
+    '<button type="button" class="btn" data-bulk-status>Change status<i data-lucide="chevron-down"></i></button>'+
+    '<button type="button" class="btn" data-bulk-sup>Set contractor<i data-lucide="chevron-down"></i></button>'+
+    '<button type="button" class="btn" data-bulk-cancel>Cancel jobs</button>'+
     '<button type="button" class="btn" data-pj-group>Group into a project</button>'+
     (DB.projects.length?'<button type="button" class="btn" data-pj-add>Add to a project<i data-lucide="chevron-down"></i></button>':'')+
     '<span class="grow"></span><button type="button" class="btn ghost" data-pj-clear>Clear ticks</button></div>';
@@ -3979,13 +4061,14 @@ var  overdue=items.filter(function(it){return  it.over;}).length;
     '</div></div>';
 }
 var q='';
+function boardDisplayRow(w){
+  return Object.assign({},w,{type:jobTrackLabel(w),client:jobClient(w),site:jobSite(w),supplier:jobSupplier(w),status:statusLabel(w),project:projectCodeOf(w),projectName:(projectOf(w)||{}).name||''});
+}
 function filteredRows(noLens,skipField){
   /* Display copies: the three linked fields carry the CURRENT name resolved
      from its record, so search, filters and sort all read live values.
      Edits still write IDs to the real record via workById. */
-  var rows=(DB.works||[]).map(function(w){
-    return Object.assign({},w,{type:jobTrackLabel(w),client:jobClient(w),site:jobSite(w),supplier:jobSupplier(w),status:statusLabel(w),project:projectCodeOf(w),projectName:(projectOf(w)||{}).name||''});
-  });
+  var rows=(DB.works||[]).map(boardDisplayRow);
   var searchText=q.trim().toLowerCase();
 
   if(boardFilters.pinnedOnly){ var pinSet=pinnedSet(); rows=rows.filter(function(row){ return pinSet[row.id]; }); }
@@ -4439,33 +4522,77 @@ function viewOverview(){
 
   projectStripHtml()+
 
-  (boardFilters.pinnedOnly&&rows.length?'<div class="pin-strip"><span>Showing <b>'+rows.length+' pinned '+(rows.length===1?'job':'jobs')+'</b> of '+DB.works.length+'.</span><button type="button" class="pin-link" id="pinShowAll">Show all</button></div>':'')+
+  '<div id="boardBody">'+boardBodyHtml(rows)+'</div>';
+}
 
+/* ---- The Job Board table (V31.7.3). The tick, pin and job reference stay in view when the table
+   scrolls sideways. A column where every job shown says the same thing is tucked away, and a
+   double line marks the spot, like hidden columns in Excel. Click the line to show them. ---- */
+var BOARD_COLS=[
+  {k:'wqRef',label:'Job Ref',lock:true},{k:'type',label:'Type'},{k:'client',label:'Client',lock:true},
+  {k:'site',label:'Site',sm:true},{k:'description',label:'Description'},{k:'supplier',label:'Supplier',sm:true,lock:true},
+  {k:'value',label:'Value'},{k:'status',label:'Status',lock:true},{k:'nextAction',label:'Next action',sm:true},
+  {k:'startDate',label:'Start',sm:true},{k:'dueDate',label:'Due'}
+];
+var BOARD_HID={}, BOARD_EDGE={}, BOARD_COLSEL={};
+function boardHiddenList(){ var a=getPref('hiddenCols',[]); return Array.isArray(a)?a:[]; }
+function boardLayout(rows){
+  var list=boardHiddenList(), hid={}, edge={}, prevHidden=false, lastVisible=null;
+  BOARD_COLS.forEach(function(c){ if(c.k!=='wqRef'&&list.indexOf(c.k)>=0)hid[c.k]=true; });
+  BOARD_COLS.forEach(function(c){
+    if(hid[c.k]){ prevHidden=true; return; }
+    if(prevHidden)edge[c.k]='l';
+    prevHidden=false; lastVisible=c.k;
+  });
+  if(prevHidden&&lastVisible)edge[lastVisible]=(edge[lastVisible]||'')+'r';
+  BOARD_HID=hid; BOARD_EDGE=edge;
+}
+function boardColLabel(k){ var r=''; BOARD_COLS.forEach(function(c){ if(c.k===k)r=c.label; }); return r; }
+function boardHideCols(keys){
+  var list=boardHiddenList().slice();
+  keys.forEach(function(k){ if(k!=='wqRef'&&list.indexOf(k)<0)list.push(k); });
+  setPref('hiddenCols',list); BOARD_COLSEL={};
+}
+function boardShowCols(keys){
+  var list=boardHiddenList().filter(function(k){ return keys.indexOf(k)<0; });
+  setPref('hiddenCols',list);
+}
+/* The columns hidden right next to a double line: those just before k ('l') or just after k ('r'). */
+function boardGapCols(k,side){
+  var out=[], idx=-1; BOARD_COLS.forEach(function(c,i){ if(c.k===k)idx=i; });
+  var step=side==='l'?-1:1;
+  for(var i=idx+step;i>=0&&i<BOARD_COLS.length&&BOARD_HID[BOARD_COLS[i].k];i+=step)out.push(BOARD_COLS[i].k);
+  return out;
+}
+function boardEdgeCls(k){ var e=BOARD_EDGE[k]||''; return (e.indexOf('l')>=0?' hid-l':'')+(e.indexOf('r')>=0?' hid-r':''); }
+function boardTh(k,label,sm){
+  if(BOARD_HID[k])return '';
+  var e=BOARD_EDGE[k]||'', tip='Hidden columns. Click to show them';
+  return '<th data-col="'+k+'" class="'+(k==='wqRef'?'col-ref':'')+(sm?' hide-sm':'')+boardEdgeCls(k)+(BOARD_COLSEL[k]?' col-picked':'')+'">'+
+    (e.indexOf('l')>=0?'<span class="hid-mark" data-showcols="'+k+':l" title="'+tip+'"></span>':'')+
+    boardHeader(k,label)+
+    (e.indexOf('r')>=0?'<span class="hid-mark r" data-showcols="'+k+':r" title="'+tip+'"></span>':'')+
+  '</th>';
+}
+function boardNoteHtml(){
+  var n=Object.keys(BOARD_HID).length;
+  if(!n)return '';
+  var names=BOARD_COLS.filter(function(c){return BOARD_HID[c.k];}).map(function(c){return c.label;});
+  return '<div class="hid-note"><span><b>'+n+(n===1?' column':' columns')+' hidden</b> ('+esc(names.join(', '))+').</span><button type="button" class="pin-link" data-showcols="all">Show all</button></div>';
+}
+function boardBodyHtml(rows){
+  boardLayout(rows);
+  return (boardFilters.pinnedOnly&&rows.length?'<div class="pin-strip"><span>Showing <b>'+rows.length+' pinned '+(rows.length===1?'job':'jobs')+'</b> of '+DB.works.length+'.</span><button type="button" class="pin-link" id="pinShowAll">Show all</button></div>':'')+
   (
     rows.length
-      ? '<div class="tbl-wrap'+(selIds().length?' has-sel':'')+'">'+
-          '<table>'+
-            '<thead>'+
-              '<tr>'+
-  '<th class="col-sel"><button type="button" class="cb-btn" data-selall aria-label="Tick or untick every job shown"><span class="cb"></span></button></th>'+
-  '<th class="col-pin"></th>'+
-  '<th>'+boardHeader('wqRef','Job Ref')+'</th>'+
-  '<th>'+boardHeader('type','Type')+'</th>'+
-  '<th>'+boardHeader('client','Client')+'</th>'+
-  '<th class="hide-sm">'+boardHeader('site','Site')+'</th>'+
-  '<th>'+boardHeader('description','Description')+'</th>'+
-  '<th class="hide-sm">'+boardHeader('supplier','Supplier')+'</th>'+
-  '<th>'+boardHeader('value','Value')+'</th>'+
-  '<th>'+boardHeader('status','Status')+'</th>'+
-  '<th class="hide-sm">'+boardHeader('nextAction','Next action')+'</th>'+
-  '<th class="hide-sm">'+boardHeader('startDate','Start')+'</th>'+
-  '<th>'+boardHeader('dueDate','Due')+'</th>'+
-  '<th>Updates</th>'+
-'</tr>'+
-            '</thead>'+
-            '<tbody>'+
-              rows.map(rowHtml).join('')+
-            '</tbody>'+
+      ? boardNoteHtml()+'<div class="tbl-wrap'+(selIds().length?' has-sel':'')+'">'+
+          '<table class="board-tbl">'+
+            '<thead><tr>'+
+              '<th class="col-sel"><button type="button" class="cb-btn" data-selall aria-label="Tick or untick every job shown"><span class="cb"></span></button></th>'+
+              '<th class="col-pin"></th>'+
+              BOARD_COLS.map(function(c){ return boardTh(c.k,c.label,c.sm); }).join('')+
+            '</tr></thead>'+
+            '<tbody>'+rows.map(rowHtml).join('')+'</tbody>'+
           '</table>'+
         '</div>'
       : boardFilters.pinnedOnly
@@ -4480,30 +4607,35 @@ function viewOverview(){
           'newBtn2'
         )
   );
-
+}
+function refreshBoardBody(){
+  var el=$('#boardBody'); if(!el){ render(); return; }
+  var w0=el.querySelector('.tbl-wrap'), sl=w0?w0.scrollLeft:0, st=w0?w0.scrollTop:0;
+  el.innerHTML=boardBodyHtml(filteredRows()); icons(); markPanelRow();
+  var w1=el.querySelector('.tbl-wrap'); if(w1){ w1.scrollLeft=sl; w1.scrollTop=st; }
 }
 function rowHtml(r){
   var live=workById(r.id)||r;
   var m=statusVisualMeta(live);
   var overdue=r.dueDate&&r.dueDate<isoIn(0)&&!statusIsFinished(live)&&!statusIsOnHold(live);
-  var cc=(r.comments&&r.comments.length)||0;
   var hasPin=(r.comments||[]).some(function(c){return c.pinned;});
   var ticked=!!boardSel[r.id];
+  function td(k,cls,attrs,inner){ if(BOARD_HID[k])return ''; var c=((cls||'')+boardEdgeCls(k)).trim(); return '<td'+(c?' class="'+c+'"':'')+(attrs?' '+attrs:'')+'>'+inner+'</td>'; }
+  var tip=function(v){ return ' title="'+esc(v||'')+'"'; };
   return '<tr data-id="'+r.id+'"'+(ticked?' class="sel"':'')+'>'+
     '<td class="col-sel"><button type="button" class="cb-btn" data-sel role="checkbox" aria-checked="'+(ticked?'true':'false')+'" aria-label="Tick '+esc(r.wqRef||'this job')+'"><span class="cb'+(ticked?' on':'')+'"></span></button></td>'+
     '<td class="col-pin">'+pinBtnHtml(r.id)+'</td>'+
-    '<td data-openjob><span class="wq-cell"><span class="wqlink">'+esc(r.wqRef||'—')+'<i data-lucide="maximize-2"></i></span>'+projectChipHtml(live)+'</span></td>'+
-    '<td data-f="type"><span class="trk '+(jobTrack(live)==='reactive'?'r':'q')+'" title="'+(jobTrack(live)==='reactive'?'Reactive job':'Quote Request job')+'">'+esc(jobTrackLabel(live))+'</span></td>'+
-    '<td class="edit" data-f="client">'+esc(r.client||'—')+'</td>'+
-    '<td class="edit hide-sm" data-f="site">'+esc(r.site||'—')+'</td>'+
-    '<td class="edit" data-f="description" style="max-width:260px">'+esc(r.description||'—')+'</td>'+
-    '<td class="edit hide-sm" data-f="supplier">'+esc(r.supplier||'—')+'</td>'+
-    '<td class="edit" data-f="value"><span class="val">'+money(r.value)+'</span></td>'+
-    '<td data-f="status"><span class="pill" data-status style="color:'+m.c+';background:'+m.bg+'">'+esc(statusLabel(live))+'</span></td>'+
-    '<td class="edit hide-sm" data-f="nextAction" style="max-width:180px">'+esc(r.nextAction||'—')+'</td>'+
-    '<td class="edit hide-sm" data-f="startDate">'+fmtDate(r.startDate||'')+'</td>'+
-    '<td class="edit" data-f="dueDate" style=""'+(overdue?'color:var(--red);font-weight:650':'')+'">'+fmtDate(r.dueDate)+'</td>'+
-    '<td><button class="comment-btn" data-comment title="Open updates"><i data-lucide="message-square"></i><span class="n">'+cc+'</span>'+(hasPin?'<span class="pindot"></span>':'')+'</button></td>'+
+    td('wqRef','col-ref','data-openjob','<span class="wq-cell"><span class="wqlink">'+esc(r.wqRef||'—')+'<i data-lucide="maximize-2"></i></span>'+(hasPin?'<span class="pnote" title="Has a pinned note"></span>':'')+projectChipHtml(live)+'</span>')+
+    td('type','','data-f="type"','<span class="trk '+(jobTrack(live)==='reactive'?'r':'q')+'" title="'+(jobTrack(live)==='reactive'?'Reactive job':'Quote Request job')+'">'+esc(jobTrackLabel(live))+'</span>')+
+    td('client','edit','data-f="client"'+tip(r.client),esc(r.client||'—'))+
+    td('site','edit hide-sm','data-f="site"'+tip(r.site),esc(r.site||'—'))+
+    td('description','edit','data-f="description" style="max-width:260px"'+tip(r.description),esc(r.description||'—'))+
+    td('supplier','edit hide-sm','data-f="supplier"'+tip(r.supplier),esc(r.supplier||'—'))+
+    td('value','edit','data-f="value"','<span class="val">'+money(r.value)+'</span>')+
+    td('status','','data-f="status"','<span class="pill" data-status style="color:'+m.c+';background:'+m.bg+'">'+esc(statusLabel(live))+'</span>')+
+    td('nextAction','edit hide-sm','data-f="nextAction" style="max-width:180px"'+tip(r.nextAction),esc(r.nextAction||'—'))+
+    td('startDate','edit hide-sm','data-f="startDate"',fmtDate(r.startDate||''))+
+    td('dueDate','edit','data-f="dueDate"'+(overdue?' style="color:var(--red);font-weight:650"':''),fmtDate(r.dueDate))+
   '</tr>';
 }
 
@@ -6019,7 +6151,28 @@ function bindView(){
       var task=lineById(pick.getAttribute('data-attn-date')); if(task)moveDue(task,pick.value);
     };
   } else if(view==='overview'){
+    c.oncontextmenu=function(e){
+      var th=e.target.closest('.board-tbl thead th[data-col]'); if(!th)return;
+      e.preventDefault();
+      var k=th.getAttribute('data-col');
+      if(!BOARD_COLSEL[k]){ BOARD_COLSEL={}; BOARD_COLSEL[k]=true; refreshBoardBody(); }
+      var keys=Object.keys(BOARD_COLSEL).filter(function(x){return x!=='wqRef';});
+      var opts=[];
+      if(keys.length)opts.push({value:'hide',label:keys.length===1?'Hide '+boardColLabel(keys[0]):'Hide '+keys.length+' columns'});
+      else opts.push({heading:'Job Ref always stays in view'});
+      if(Object.keys(BOARD_HID).length)opts.push({value:'all',label:'Show all columns'});
+      if(Object.keys(BOARD_COLSEL).length>0)opts.push({value:'clear',label:'Clear selection'});
+      var fake={getBoundingClientRect:function(){ return {left:e.clientX,right:e.clientX,top:e.clientY,bottom:e.clientY,width:0,height:0}; }};
+      openCellDropdown(fake,opts,'__none',function(v){
+        if(v==='hide')boardHideCols(keys);
+        else if(v==='all')boardShowCols(BOARD_COLS.map(function(c){return c.k;}));
+        else if(v==='clear')BOARD_COLSEL={};
+        refreshBoardBody();
+      });
+    };
     c.onclick=function(e){
+      var colTh=(e.ctrlKey||e.metaKey)?e.target.closest('.board-tbl thead th[data-col]'):null;
+      if(colTh){ e.preventDefault(); var ck=colTh.getAttribute('data-col'); if(BOARD_COLSEL[ck])delete BOARD_COLSEL[ck]; else BOARD_COLSEL[ck]=true; refreshBoardBody(); return; }
       var pinB=e.target.closest('[data-pin]'); if(pinB){ var pid=rowIdOf(pinB); if(pid)togglePin(pid); return; }
       if(e.target.closest('#togglePinned')){ boardFilters.pinnedOnly=!boardFilters.pinnedOnly; render(); return; }
       if(e.target.closest('#pinShowAll')){ boardFilters.pinnedOnly=false; render(); return; }
@@ -6062,14 +6215,21 @@ if(sortButton){
   return;
 }
       var pc=e.target.closest('[data-pchip]'); if(pc){ setProjectFilter(pc.getAttribute('data-pchip')); return; }
-      var sb=e.target.closest('[data-sel]'); if(sb){ var sid=rowIdOf(sb); if(sid){ if(boardSel[sid])delete boardSel[sid]; else boardSel[sid]=true; refreshSelUI(); } return; }
+      var scEl=e.target.closest('[data-showcols]');
+      if(scEl){ var sv=scEl.getAttribute('data-showcols'); if(sv==='all')boardShowCols(BOARD_COLS.map(function(c){return c.k;})); else { var pr=sv.split(':'); boardShowCols(boardGapCols(pr[0],pr[1])); } refreshBoardBody(); return; }
+      var sb=e.target.closest('[data-sel]'); if(sb){ var sid=rowIdOf(sb); if(sid){ boardPickRow(sid,e); } return; }
+      var modRow=e.target.closest('tbody tr[data-id]');
+      if(modRow&&(e.shiftKey||e.ctrlKey||e.metaKey)&&!e.target.closest('[data-pin],a,input,select,textarea,.cell-menu')){ e.preventDefault(); boardPickRow(modRow.dataset.id,e); return; }
       if(e.target.closest('[data-selall]')){
         var shown=$$('#content tbody tr[data-id]').map(function(tr){return tr.dataset.id;});
         var allOn=shown.length>0&&shown.every(function(i){return boardSel[i];});
         shown.forEach(function(i){ if(allOn)delete boardSel[i]; else boardSel[i]=true; });
         refreshSelUI(); return;
       }
-      if(e.target.closest('[data-pj-clear]')){ boardSel={}; refreshSelUI(); return; }
+      if(e.target.closest('[data-pj-clear]')){ boardSel={}; boardAnchor=''; refreshSelUI(); return; }
+      var bs=e.target.closest('[data-bulk-status]'); if(bs){ bulkStatusMenu(bs); return; }
+      var bc=e.target.closest('[data-bulk-sup]'); if(bc){ bulkSupplierMenu(bc); return; }
+      if(e.target.closest('[data-bulk-cancel]')){ bulkCancelDialog(selIds()); return; }
       if(e.target.closest('[data-pj-group]')){ openGroupDialog(selIds()); return; }
       var pa=e.target.closest('[data-pj-add]'); if(pa){ openAddToProjectMenu(pa); return; }
       if(e.target.closest('[data-pj-addjob]')){ addJobToProject(); return; }
@@ -6078,10 +6238,10 @@ if(sortButton){
       if(e.target.closest('#csvBtn2')){ exportCSV(); return; }
       if(e.target.closest('[data-openjob]')){ openJobPanel(rowIdOf(e.target),'details'); return; }
       var st=e.target.closest('[data-status]'); if(st){ openStatusMenu(st); return; }
-      if(e.target.closest('[data-comment]')){ openJobPanel(rowIdOf(e.target),'updates'); return; }
       var ed=e.target.closest('td.edit'); if(ed){ startEdit(ed); return; }
     };
-    c.oninput=function(e){ if(e.target.id==='q'){ q=e.target.value; var tb=$('#content tbody'), lw=$('#lensWrap'); if(lw)lw.innerHTML=lensStripHtml(); if(tb){ tb.innerHTML=filteredRows().map(rowHtml).join(''); } icons(); } };
+    c.onmousedown=function(e){ if(e.shiftKey&&e.target.closest('tbody tr[data-id]'))e.preventDefault(); };
+    c.oninput=function(e){ if(e.target.id==='q'){ q=e.target.value; var lw=$('#lensWrap'); if(lw)lw.innerHTML=lensStripHtml(); refreshBoardBody(); } };
     c.onchange=function(e){ if(e.target.id==='fStatus'){ fStatus=e.target.value; render(); } else if(e.target.id==='fClient'){ fClient=e.target.value; render(); } else if(e.target.id==='fProject'){ setProjectFilter(e.target.value); } };
   } else if(view==='tasks'){
     c.onclick=function(e){
@@ -7535,6 +7695,7 @@ function wireChrome(){
 }
 function afterLoad(){
   applyTheme();
+  var av=document.getElementById('appVer'); if(av)av.textContent='v'+APP_VERSION;
   try{ if(driveCfg().clientId) driveInitClient(); }catch(e){}
     restoreView();
     go(view);
