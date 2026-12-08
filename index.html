@@ -541,6 +541,8 @@ td.edit:hover{ box-shadow:inset 0 0 0 1px var(--line); border-radius:5px; }
 .cell-opt{ text-align:left; padding:8px 10px; border-radius:6px; font-size:0.86rem; color:var(--ink-2); white-space:nowrap; }
 .cell-opt:hover{ background:var(--surface-2); color:var(--ink); }
 .cell-opt.on{ background:var(--accent-soft); color:var(--green-deep); font-weight:650; }
+.cell-opt.hl{ background:var(--surface-2); color:var(--ink); }
+.cell-head{ padding:7px 10px 3px; font-size:0.68rem; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:var(--ink-3); white-space:normal; max-width:260px; }
 .cell-opt.muted{ color:var(--ink-3); font-style:italic; }
 .wqlink{ display:inline-flex; align-items:center; gap:5px; font-weight:650; color:var(--accent); cursor:pointer; }
 .wqlink i{ width:13px; height:13px; opacity:.6; }
@@ -738,6 +740,9 @@ body.resizing-panel{ cursor:col-resize; user-select:none; -webkit-user-select:no
 .ref-msg{ margin-top:6px; font-size:0.8rem; color:var(--red); }
 .pn-link{ background:none; border:0; padding:0; color:var(--accent); font-weight:650; text-decoration:underline; cursor:pointer; }
 .pn-link-sub{ color:var(--ink-3); font-size:0.8rem; }
+.trk{ display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.68rem; font-weight:700; letter-spacing:.03em; text-transform:uppercase; white-space:nowrap; }
+.trk.r{ color:var(--amber-deep); background:var(--amber-soft); }
+.trk.q{ color:var(--blue); background:var(--blue-soft); }
 .lens-strip{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
 .lens{ display:inline-flex; align-items:center; gap:7px; padding:7px 12px; border:1px solid transparent; border-radius:var(--r-sm); background:none; color:var(--ink-2); font-size:0.86rem; white-space:nowrap; }
 .lens svg, .lens i{ width:15px; height:15px; color:var(--lc); flex:0 0 auto; }
@@ -1645,6 +1650,7 @@ function statusByKey(key){
   return companyStatuses().find(function(s){ return s.key===key; })||companyStatuses()[0];
 }
 
+function jobTrackLabel(w){ return jobTrack(w)==='reactive'?'Reactive':'Quote Request'; }
 function jobTrack(w){ return w&&w.track==='reactive'?'reactive':'quote-request'; }
 
 function companyStatusSequences(){
@@ -1748,6 +1754,36 @@ var REGION_CATALOGUE={
     {code:'N92000002',label:'Northern Ireland'}
   ]
 };
+
+/* ---- Postcode areas (V31.7.2). The letters at the start of a postcode (TN, M, LS) tell us which
+   region a site is in. About 120 areas, so the whole lookup fits here. Where an area straddles
+   a boundary the region with most of it is used. The area is worked out each time it is
+   shown, never stored, so correcting this table corrects every site. ---- */
+var POSTCODE_REGION={};
+(function(){
+  var groups={
+    E12000001:'DH DL NE SR TS',
+    E12000002:'BB BL CA CH CW FY L LA M OL PR SK WA WN',
+    E12000003:'BD DN HD HG HU HX LS S WF YO',
+    E12000004:'DE LE LN NG NN',
+    E12000005:'B CV DY HR ST TF WR WS WV',
+    E12000006:'AL CB CM CO EN IP LU NR PE SG SS WD',
+    E12000007:'E EC N NW SE SW W WC BR CR HA IG RM SM TW UB',
+    E12000008:'BN CT DA GU HP KT ME MK OX PO RG RH SL SO TN',
+    E12000009:'BA BH BS DT EX GL PL SN SP TA TQ TR',
+    W92000004:'CF LD LL NP SA SY',
+    S92000003:'AB DD DG EH FK G HS IV KA KW KY ML PA PH TD ZE',
+    N92000002:'BT'
+  };
+  Object.keys(groups).forEach(function(code){ groups[code].split(' ').forEach(function(a){ POSTCODE_REGION[a]=code; }); });
+})();
+function normalPostcode(v){ return String(v||'').toUpperCase().replace(/\s+/g,' ').trim(); }
+function postcodeShapeOk(v){ return /^[A-Z]{1,2}\d[A-Z\d]?( ?\d[A-Z]{2})?$/.test(normalPostcode(v)); }
+function postcodeAreaLetters(v){ var m=/^([A-Z]{1,2})\d/.exec(normalPostcode(v)); return m?m[1]:''; }
+function postcodeRegionCode(v){ return POSTCODE_REGION[postcodeAreaLetters(v)]||''; }
+function regionByCode(code){ var all=allRegions().filter(function(r){return r.code===code;}); return all[0]||(function(){ var f=null; Object.keys(REGION_CATALOGUE).forEach(function(c){ REGION_CATALOGUE[c].forEach(function(r){ if(r.code===code)f={code:r.code,label:r.label,country:c}; }); }); return f; })(); }
+function siteRegionCode(site){ return site?postcodeRegionCode(site.postcode):''; }
+function siteAreaLabel(site){ var c=siteRegionCode(site), r=c?regionByCode(c):null; return r?r.label:''; }
 function allRegions(){
   var out=[];
   activeCountries().forEach(function(country){
@@ -2242,7 +2278,7 @@ function setAppearanceAccent(accent){
   if(view==='settings')render();
 }
 function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],bin:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
-var CURRENT_SCHEMA_VERSION=23;
+var CURRENT_SCHEMA_VERSION=24;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
   function(data){
@@ -2531,6 +2567,18 @@ var MIGRATIONS=[
   // have no cancelled-on date, so they count as past the reopen window.
   function(data){
     (data.works||[]).forEach(function(w){ if(!Array.isArray(w.related))w.related=[]; });
+    return data;
+  },
+  // v23 -> v24: sites get their own postcode field and jobs get a trade. The postcode is
+  // pulled from the end of the address only where it is clearly one, and left empty otherwise.
+  function(data){
+    (data.works||[]).forEach(function(w){ if(typeof w.trade!=='string')w.trade=''; });
+    (data.clients||[]).forEach(function(c){ (c.managers||[]).forEach(function(m){ (m.sites||[]).forEach(function(st){
+      if(typeof st.postcode==='string')return;
+      var hit=/(?:^|,)\s*([A-Za-z]{1,2}\d[A-Za-z\d]?(?:\s*\d[A-Za-z]{2})?)\s*$/.exec(st.address||'');
+      var pc=hit?normalPostcode(hit[1]):'';
+      st.postcode=(pc&&postcodeRegionCode(pc))?pc:'';
+    }); }); });
     return data;
   }
 ];
@@ -2898,9 +2946,9 @@ function seed(){
     {id:uid(),name:'Megan Hall',email:'m.hall@rigelretail.example',dept:'Facilities',role:'Account Lead',client:'Rigel Retail'}
   ];
   d.clients=[
-    {id:uid(),name:'Vega Care Group',managers:[{id:uid(),name:'Sarah Patel',email:'s.patel@vegacare.example',phone:'07700 900111',sites:[{id:uid(),name:'Andromeda House',address:'12 Manor Rd, Ashford, TN24',phone:'01233 000111',people:[{id:uid(),name:'James Okoro',role:'Site Manager',email:'j.okoro@vegacare.example',phone:'07700 900222'}]},{id:uid(),name:'Sombrero House',address:'5 Brook Ln, Maidstone, ME14',phone:'01622 000222',people:[]},{id:uid(),name:'Whirlpool Lodge',address:'88 Willow Way, Guildford, GU1',phone:'01483 000444',people:[]}]}]},
-    {id:uid(),name:'Rigel Retail',managers:[{id:uid(),name:'Megan Hall',email:'m.hall@rigelretail.example',phone:'07700 900333',sites:[{id:uid(),name:'Pinwheel Unit 4',address:'Pinwheel Centre, Sheffield, S9',phone:'0114 000333',people:[]},{id:uid(),name:'Triangulum Centre',address:'Triangulum Retail Park, Manchester, M17',phone:'0161 000555',people:[]}]}]},
-    {id:uid(),name:'Altair Estates',managers:[{id:uid(),name:'Regional team',email:'',phone:'',sites:[{id:uid(),name:'Cartwheel Tower',address:'1 Cartwheel Way, London, WC2',phone:'020 0000111',people:[]},{id:uid(),name:'Centaurus Depot',address:'Centaurus Ind. Est, Leeds, LS10',phone:'0113 000222',people:[]}]}]}
+    {id:uid(),name:'Vega Care Group',managers:[{id:uid(),name:'Sarah Patel',email:'s.patel@vegacare.example',phone:'07700 900111',sites:[{id:uid(),name:'Andromeda House',address:'12 Manor Rd, Ashford, TN24',postcode:'TN24',phone:'01233 000111',people:[{id:uid(),name:'James Okoro',role:'Site Manager',email:'j.okoro@vegacare.example',phone:'07700 900222'}]},{id:uid(),name:'Sombrero House',address:'5 Brook Ln, Maidstone, ME14',postcode:'ME14',phone:'01622 000222',people:[]},{id:uid(),name:'Whirlpool Lodge',address:'88 Willow Way, Guildford, GU1',postcode:'GU1',phone:'01483 000444',people:[]}]}]},
+    {id:uid(),name:'Rigel Retail',managers:[{id:uid(),name:'Megan Hall',email:'m.hall@rigelretail.example',phone:'07700 900333',sites:[{id:uid(),name:'Pinwheel Unit 4',address:'Pinwheel Centre, Sheffield, S9',postcode:'S9',phone:'0114 000333',people:[]},{id:uid(),name:'Triangulum Centre',address:'Triangulum Retail Park, Manchester, M17',postcode:'M17',phone:'0161 000555',people:[]}]}]},
+    {id:uid(),name:'Altair Estates',managers:[{id:uid(),name:'Regional team',email:'',phone:'',sites:[{id:uid(),name:'Cartwheel Tower',address:'1 Cartwheel Way, London, WC2',postcode:'WC2',phone:'020 0000111',people:[]},{id:uid(),name:'Centaurus Depot',address:'Centaurus Ind. Est, Leeds, LS10',postcode:'LS10',phone:'0113 000222',people:[]}]}]}
   ];
   d.scps=[
     {id:uid(),company:'Apex Mechanical',phone:'0800 000111',regions:'South East, London',coverageRegions:[{code:'E12000008',label:'South East',country:'UK'},{code:'E12000007',label:'London',country:'UK'}],trades:[{trade:'Mechanical',rating:5},{trade:'HVAC',rating:5},{trade:'Plumbing',rating:4}],people:[{id:uid(),name:'Dave Mills',role:'Contracts Mgr',email:'dave@apexmech.example',phone:'07700 901000'}]},
@@ -2970,7 +3018,7 @@ function driveToken(){
     if(drive.token && Date.now()<drive.tokenExp){ resolve(drive.token); return; }
     if(!driveInitClient()){ reject(new Error('Drive not configured')); return; }
     drive._pending=function(){ resolve(drive.token); };
-    try{ drive.tokenClient.requestAccessToken({prompt: drive.token?'':'consent'}); }catch(e){ reject(e); }
+    try{ drive.tokenClient.requestAccessToken({prompt: (drive.token||driveCfg().enabled)?'':'consent'}); }catch(e){ reject(e); }
   });
 }
 function driveApi(url,opts){ return driveToken().then(function(tok){ opts=opts||{}; opts.headers=Object.assign({Authorization:'Bearer '+tok},opts.headers||{}); return fetch(url,opts).then(function(r){ if(!r.ok) throw new Error('Drive API '+r.status); return r; }); }); }
@@ -3180,12 +3228,21 @@ function drivePanelHtml(){
 function renderDrivePanel(el){ el.innerHTML=drivePanelHtml(); icons(); updateDriveClock(); }
 /* ---- inline single-click dropdown for table cells ---- */
 var _cellMenu=null;
-function closeCellMenu(){ if(_cellMenu){ _cellMenu.remove(); _cellMenu=null; document.removeEventListener('mousedown',_cellOutside,true); window.removeEventListener('resize',closeCellMenu); window.removeEventListener('scroll',closeCellMenu,true); } }
+var _cellKey=null;
+function closeCellMenu(){ if(_cellMenu){ _cellMenu.remove(); _cellMenu=null; document.removeEventListener('mousedown',_cellOutside,true); window.removeEventListener('resize',closeCellMenu); window.removeEventListener('scroll',_cellScroll,true); } if(_cellKey){ document.removeEventListener('keydown',_cellKey,true); _cellKey=null; } }
+function _cellScroll(e){ if(_cellMenu&&e.target&&_cellMenu.contains(e.target))return; closeCellMenu(); }
 function _cellOutside(e){ if(_cellMenu && !_cellMenu.contains(e.target)) closeCellMenu(); }
+/* One dropdown for every board cell. Arrow keys move, Enter picks, Escape closes, and typing
+   letters jumps to the option starting with them (typing "vol" lands on Voltec). A pause of a
+   second starts a fresh search, and pressing the same letter again steps through that letter. */
 function openCellDropdown(anchor,opts,cur,onPick){
   closeCellMenu();
-  var menu=document.createElement('div'); menu.className='cell-menu';
-  menu.innerHTML=opts.map(function(o){ var v=(o&&o.value!=null)?o.value:o; var lbl=(o&&o.label!=null)?o.label:(v===''?'— None —':v); var muted=(v==='')?' muted':''; return '<button type="button" class="cell-opt'+(v===cur?' on':'')+muted+'" data-v="'+esc(v)+'">'+esc(lbl)+'</button>'; }).join('');
+  var menu=document.createElement('div'); menu.className='cell-menu'; menu.setAttribute('role','listbox');
+  menu.innerHTML=opts.map(function(o){
+    if(o&&o.heading!=null)return '<div class="cell-head">'+esc(o.heading)+'</div>';
+    var v=(o&&o.value!=null)?o.value:o; var lbl=(o&&o.label!=null)?o.label:(v===''?'— None —':v); var muted=(v==='')?' muted':'';
+    return '<button type="button" role="option" class="cell-opt'+(v===cur?' on':'')+muted+'" data-v="'+esc(v)+'"'+((o&&o.c)?' style="color:'+o.c+'"':'')+'>'+esc(lbl)+'</button>';
+  }).join('');
   document.body.appendChild(menu);
   var r=anchor.getBoundingClientRect();
   var mw=menu.offsetWidth, mh=menu.offsetHeight, vw=window.innerWidth, vh=window.innerHeight;
@@ -3193,8 +3250,41 @@ function openCellDropdown(anchor,opts,cur,onPick){
   var top=(r.bottom+mh>vh-8)?Math.max(8,r.top-mh):r.bottom+2;
   menu.style.left=Math.max(8,left)+'px'; menu.style.top=top+'px';
   _cellMenu=menu;
-  menu.querySelectorAll('[data-v]').forEach(function(b){ b.addEventListener('click',function(){ var v=b.getAttribute('data-v'); closeCellMenu(); onPick(v); }); });
-  setTimeout(function(){ document.addEventListener('mousedown',_cellOutside,true); window.addEventListener('resize',closeCellMenu); window.addEventListener('scroll',closeCellMenu,true); },0);
+  var btns=[].slice.call(menu.querySelectorAll('[data-v]')), hl=-1, buf='', bufAt=0;
+  function mark(i){
+    if(hl>=0&&btns[hl])btns[hl].classList.remove('hl');
+    hl=i; if(hl>=0&&btns[hl]){ btns[hl].classList.add('hl'); if(btns[hl].scrollIntoView)btns[hl].scrollIntoView({block:'nearest'}); }
+  }
+  btns.forEach(function(b,i){
+    b.addEventListener('click',function(){ var v=b.getAttribute('data-v'); closeCellMenu(); onPick(v); });
+    b.addEventListener('mousemove',function(){ if(hl!==i)mark(i); });
+  });
+  var start=btns.findIndex(function(b){ return b.getAttribute('data-v')===String(cur); });
+  mark(start>=0?start:-1);
+  _cellKey=function(e){
+    if(!_cellMenu)return;
+    var k=e.key;
+    if(k==='Escape'){ e.preventDefault(); e.stopPropagation(); closeCellMenu(); return; }
+    if(k==='ArrowDown'||k==='ArrowUp'){ e.preventDefault(); if(!btns.length)return; var n=hl<0?(k==='ArrowDown'?0:btns.length-1):(hl+(k==='ArrowDown'?1:-1)+btns.length)%btns.length; mark(n); return; }
+    if(k==='Home'||k==='End'){ e.preventDefault(); mark(k==='Home'?0:btns.length-1); return; }
+    if(k==='Enter'||k===' '&&!buf){ if(hl>=0){ e.preventDefault(); var v=btns[hl].getAttribute('data-v'); closeCellMenu(); onPick(v); } return; }
+    if(k.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+      e.preventDefault();
+      var now=Date.now(); if(now-bufAt>1000)buf=''; bufAt=now;
+      var ch=k.toLowerCase(), same=buf.length>0&&buf.split('').every(function(c){return c===ch;});
+      buf+=ch;
+      var labels=btns.map(function(b){return b.textContent.toLowerCase();}), from=hl<0?0:hl, found=-1, i;
+      if(same&&buf.length>1){
+        var pool=[]; labels.forEach(function(l,ix){ if(l.indexOf(ch)===0)pool.push(ix); });
+        if(pool.length){ var at=pool.indexOf(hl); found=pool[(at+1)%pool.length]; }
+      }else{
+        for(i=0;i<labels.length;i++){ var ix=(from+((hl<0||buf.length>1)?0:1)+i)%labels.length; if(labels[ix].indexOf(buf)===0){ found=ix; break; } }
+      }
+      if(found>=0)mark(found);
+    }
+  };
+  document.addEventListener('keydown',_cellKey,true);
+  setTimeout(function(){ document.addEventListener('mousedown',_cellOutside,true); window.addEventListener('resize',closeCellMenu); window.addEventListener('scroll',_cellScroll,true); },0);
 }
 function typePickHtml(){
   return '<div class="type-pick">'+TYPE_ORDER.map(function(t,i){
@@ -3271,6 +3361,38 @@ function sitesForClient(name){ var c=DB.clients.find(function(x){return x.name==
    Existing job links stay selectable so those jobs can still be finished. */
 function offeredClients(keepId){ return (DB.clients||[]).filter(function(c){ return isOffered(c)||c.id===keepId; }); }
 function offeredSitesFor(clientId,keepId){ var out=[],c=clientId?clientById(clientId):null; if(!c)return out; (c.managers||[]).forEach(function(m){ (m.sites||[]).forEach(function(s){ if(!dirBlock(s,c)||s.id===keepId) out.push(s); }); }); return out; }
+/* Contractors who do the job's trade and cover the site's area come first, under a heading.
+   Everyone else is still listed below, so the picker is never empty and nobody is stuck.
+   A contractor with no coverage set counts as national. */
+function scpPick(trade,siteId,keepId){
+  var list=offeredScps(keepId), hit=siteId?siteById(siteId):null, code=hit?siteRegionCode(hit.site):'', reg=code?regionByCode(code):null;
+  var tradeOn=!!trade, areaOn=!!(code&&reg);
+  if(!tradeOn&&!areaOn)return {on:false,matches:list,others:[],desc:'',note:''};
+  var m=[],o=[];
+  list.forEach(function(p){
+    var tOk=!tradeOn||(p.trades||[]).some(function(t){return t.trade===trade;});
+    var cov=p.coverageRegions||[], aOk=!areaOn||!cov.length||cov.some(function(c){return c.code===code;});
+    (tOk&&aOk?m:o).push(p);
+  });
+  var why=(tradeOn?trade:'')+(tradeOn&&areaOn?' in ':'')+(areaOn?reg.label:'');
+  return {on:true,matches:m,others:o,desc:why,note:m.length?'':'No contractor is listed for '+why+'. Every contractor is shown below, so you are never stuck.'};
+}
+function scpSelectHtml(pk,cur){
+  var first='<option value="">— Select supplier —</option>';
+  if(!pk.on)return first+optList(pk.matches,'id','company',cur||'');
+  return first+
+    (pk.matches.length?'<optgroup label="Matches: '+esc(pk.desc)+'">'+optList(pk.matches,'id','company',cur||'')+'</optgroup>':'')+
+    (pk.others.length?'<optgroup label="'+(pk.matches.length?'Other contractors':'All contractors')+'">'+optList(pk.others,'id','company',cur||'')+'</optgroup>':'');
+}
+function supplierMenuOpts(rec){
+  var pk=scpPick(rec.trade||'',rec.siteId||'',rec.supplierId||''), out=[''];
+  function one(p){ return {value:p.id,label:p.company}; }
+  if(!pk.on)return out.concat(pk.matches.map(one));
+  if(pk.matches.length){ out.push({heading:'Matches: '+pk.desc}); pk.matches.forEach(function(p){out.push(one(p));}); }
+  else out.push({heading:pk.note});
+  if(pk.others.length){ out.push({heading:pk.matches.length?'Other contractors':'All contractors'}); pk.others.forEach(function(p){out.push(one(p));}); }
+  return out;
+}
 function offeredScps(keepId){ return (DB.scps||[]).filter(function(p){ return isOffered(p)||p.id===keepId; }); }
 function optList(items,valKey,labKey,cur){ return items.map(function(x){ return '<option value="'+esc(x[valKey])+'"'+(x[valKey]===cur?' selected':'')+'>'+esc(x[labKey])+'</option>'; }).join(''); }
 function buildClientSelect(sel,clientId){ var list=offeredClients(clientId); sel.innerHTML='<option value="">'+(list.length?'— Select client —':'No clients yet')+'</option>'+optList(list,'id','name',clientId||''); }
@@ -3589,6 +3711,7 @@ function restoreView(){
 
 var BOARD_FIELD_TYPES={
   wqRef:'text',
+  type:'choice',
   client:'choice',
   site:'choice',
   description:'text',
@@ -3856,12 +3979,12 @@ var  overdue=items.filter(function(it){return  it.over;}).length;
     '</div></div>';
 }
 var q='';
-function filteredRows(noLens){
+function filteredRows(noLens,skipField){
   /* Display copies: the three linked fields carry the CURRENT name resolved
      from its record, so search, filters and sort all read live values.
      Edits still write IDs to the real record via workById. */
   var rows=(DB.works||[]).map(function(w){
-    return Object.assign({},w,{client:jobClient(w),site:jobSite(w),supplier:jobSupplier(w),status:statusLabel(w),project:projectCodeOf(w),projectName:(projectOf(w)||{}).name||''});
+    return Object.assign({},w,{type:jobTrackLabel(w),client:jobClient(w),site:jobSite(w),supplier:jobSupplier(w),status:statusLabel(w),project:projectCodeOf(w),projectName:(projectOf(w)||{}).name||''});
   });
   var searchText=q.trim().toLowerCase();
 
@@ -3876,7 +3999,7 @@ function filteredRows(noLens){
   Object.keys(boardFilters.values).forEach(function(field){
     var filter=boardFilters.values[field];
 
-    if(!filter)return;
+    if(!filter||field===skipField)return;
 
     rows=rows.filter(function(row){
       var value=row[field];
@@ -4045,22 +4168,14 @@ function closeBoardFilterMenu(){
   }
 }
 
+/* A filter only offers what is in its column right now: the jobs left by the search, the
+   count you picked and the other filters, ignoring this column's own filter. A value that is
+   already chosen stays in the list so it can be changed. */
 function boardChoiceOptions(field){
-  return DB.works
-    .map(function(row){
-      return row[field];
-    })
-    .filter(Boolean)
-    .filter(function(value,index,array){
-      return array.indexOf(value)===index;
-    })
-    .sort(function(a,b){
-      return String(a).localeCompare(
-        String(b),
-        undefined,
-        {numeric:true,sensitivity:'base'}
-      );
-    });
+  var seen={}, out=[], cur=boardFilters.values[field];
+  filteredRows(false,field).forEach(function(row){ var v=row[field]; if(v!=null&&v!==''&&!seen[v]){ seen[v]=1; out.push(v); } });
+  if(cur&&cur.type==='choice'&&cur.value&&!seen[cur.value])out.push(cur.value);
+  return out.sort(function(a,b){ return String(a).localeCompare(String(b),undefined,{numeric:true,sensitivity:'base'}); });
 }
 
 function openBoardFilterMenu(button,field,label){
@@ -4335,6 +4450,7 @@ function viewOverview(){
   '<th class="col-sel"><button type="button" class="cb-btn" data-selall aria-label="Tick or untick every job shown"><span class="cb"></span></button></th>'+
   '<th class="col-pin"></th>'+
   '<th>'+boardHeader('wqRef','Job Ref')+'</th>'+
+  '<th>'+boardHeader('type','Type')+'</th>'+
   '<th>'+boardHeader('client','Client')+'</th>'+
   '<th class="hide-sm">'+boardHeader('site','Site')+'</th>'+
   '<th>'+boardHeader('description','Description')+'</th>'+
@@ -4377,6 +4493,7 @@ function rowHtml(r){
     '<td class="col-sel"><button type="button" class="cb-btn" data-sel role="checkbox" aria-checked="'+(ticked?'true':'false')+'" aria-label="Tick '+esc(r.wqRef||'this job')+'"><span class="cb'+(ticked?' on':'')+'"></span></button></td>'+
     '<td class="col-pin">'+pinBtnHtml(r.id)+'</td>'+
     '<td data-openjob><span class="wq-cell"><span class="wqlink">'+esc(r.wqRef||'—')+'<i data-lucide="maximize-2"></i></span>'+projectChipHtml(live)+'</span></td>'+
+    '<td data-f="type"><span class="trk '+(jobTrack(live)==='reactive'?'r':'q')+'" title="'+(jobTrack(live)==='reactive'?'Reactive job':'Quote Request job')+'">'+esc(jobTrackLabel(live))+'</span></td>'+
     '<td class="edit" data-f="client">'+esc(r.client||'—')+'</td>'+
     '<td class="edit hide-sm" data-f="site">'+esc(r.site||'—')+'</td>'+
     '<td class="edit" data-f="description" style="max-width:260px">'+esc(r.description||'—')+'</td>'+
@@ -4399,7 +4516,7 @@ function startEdit(td){
   }
   if(f==='client'){ openCellDropdown(td,[''].concat(offeredClients(rec.clientId).map(function(c){return {value:c.id,label:c.name};})),rec.clientId||'',function(v){ var blocked=jobLinkBlock(rec,{clientId:v,siteId:'',supplierId:rec.supplierId}); if(blocked){toast(blocked);return;} if(v!==rec.clientId){ rec.clientId=v; rec.client=''; rec.siteId=''; rec.site=''; logEvent(rec,'Client', jobClient(rec)); } save(); render(); }); return; }
   if(f==='site'){ if(!rec.clientId){ toast('Pick a client first'); return; } openCellDropdown(td,[''].concat(offeredSitesFor(rec.clientId,rec.siteId).map(function(s){return {value:s.id,label:s.name};})),rec.siteId||'',function(v){ var blocked=jobLinkBlock(rec,{clientId:rec.clientId,siteId:v,supplierId:rec.supplierId}); if(blocked){toast(blocked);return;} if(v!==rec.siteId){ rec.siteId=v; rec.site=''; logEvent(rec,'Site', jobSite(rec)); } save(); render(); }); return; }
-  if(f==='supplier'){ openCellDropdown(td,[''].concat(offeredScps(rec.supplierId).map(function(p){return {value:p.id,label:p.company};})),rec.supplierId||'',function(v){ var blocked=jobLinkBlock(rec,{clientId:rec.clientId,siteId:rec.siteId,supplierId:v}); if(blocked){toast(blocked);return;} var rb=jobRefBlock({ref:rec.wqRef,selfId:rec.id,prevRef:rec.wqRef,supplierId:v,prevSupplierId:rec.supplierId}); if(rb){toast(rb.msg);return;} if(v!==rec.supplierId){ rec.supplierId=v; rec.supplier=''; logEvent(rec,'Supplier', jobSupplier(rec)); } save(); render(); }); return; }
+  if(f==='supplier'){ openCellDropdown(td,supplierMenuOpts(rec),rec.supplierId||'',function(v){ var blocked=jobLinkBlock(rec,{clientId:rec.clientId,siteId:rec.siteId,supplierId:v}); if(blocked){toast(blocked);return;} var rb=jobRefBlock({ref:rec.wqRef,selfId:rec.id,prevRef:rec.wqRef,supplierId:v,prevSupplierId:rec.supplierId}); if(rb){toast(rb.msg);return;} if(v!==rec.supplierId){ rec.supplierId=v; rec.supplier=''; logEvent(rec,'Supplier', jobSupplier(rec)); } save(); render(); }); return; }
   var el;
   if(f==='dueDate'||f==='startDate'||f==='dateReceived'){ el=document.createElement('input'); el.type='date'; el.value=cur; }
   else if(f==='value'){ el=document.createElement('input'); el.type='number'; el.step='0.01'; el.value=cur; }
@@ -4625,37 +4742,19 @@ function setJobStatus(rec,key,onDone,beforeApply){
   apply('');
 }
 
-function cycleStatus(pill){
+/* Click the status and pick any status directly, instead of clicking through every one in between. */
+function openStatusMenu(pill){
   var rec=workById(rowIdOf(pill));
   if(!rec)return;
-
-  var keys=trackStatusKeys(jobTrack(rec));
-  var i=keys.indexOf(rec.statusKey);
-  var nextKey;
-
-  if(
-    rec.statusKey==='cancelled'
-  ){
-    nextKey=keys.indexOf(rec.preCancelStatusKey)>=0
-      ?rec.preCancelStatusKey
-      :keys[0];
-  }else if(
-    rec.statusKey==='on-hold'&&
-    keys.indexOf(rec.preHoldStatusKey)>=0
-  ){
-    nextKey=rec.preHoldStatusKey;
-  }else{
-    nextKey=keys[(i+1+keys.length)%keys.length];
-  }
-
-  setJobStatus(rec,nextKey,function(){
-    save();
-    render();
+  var opts=jobStatusChoices(rec).map(function(st){ var meta=statusDefinitionVisualMeta(st); return {value:st.key,label:st.label,c:meta.c}; });
+  openCellDropdown(pill,opts,rec.statusKey,function(key){
+    setJobStatus(rec,key,function(changed){
+      if(!changed)return;
+      save();
+      render();
+    });
   });
 }
-
-/* Jobs are never deleted. They are cancelled with a reason (decided 7 Dec 2026). */
-var viInternal='g', internalCols=3;
 function viewInternal(){
   var list=DB.internal;
   return '<div class="dir-head"><button class="btn pri" id="addInternal"><i data-lucide="user-plus"></i>Add person</button><div class="spacer"></div>'+(list.length?(viInternal==='g'?colSeg(internalCols,'colsInternal'):'')+viewSeg(viInternal,'segInternal'):'')+'</div>'+
@@ -4665,7 +4764,7 @@ var openSet={};
 var viClients='g', clientCols=3, qClients='';
 function clientMatches(c,t){ if(!t)return true; if(c.name.toLowerCase().indexOf(t)>=0)return true; return c.managers.some(function(m){return mgrMatches(m,t);}); }
 function mgrMatches(m,t){ if(!t)return true; if([m.name,m.email,m.phone].some(function(v){return (v||'').toLowerCase().indexOf(t)>=0;}))return true; return m.sites.some(function(s){return siteMatches(s,t);}); }
-function siteMatches(s,t){ if(!t)return true; if([s.name,s.address,s.phone].some(function(v){return (v||'').toLowerCase().indexOf(t)>=0;}))return true; return s.people.some(function(p){return [p.name,p.role,p.email,p.phone].some(function(v){return (v||'').toLowerCase().indexOf(t)>=0;});}); }
+function siteMatches(s,t){ if(!t)return true; if([s.name,s.address,s.postcode,s.phone].some(function(v){return (v||'').toLowerCase().indexOf(t)>=0;}))return true; return s.people.some(function(p){return [p.name,p.role,p.email,p.phone].some(function(v){return (v||'').toLowerCase().indexOf(t)>=0;});}); }
 function viewClients(){
   var t=qClients.toLowerCase();
   var list=t?DB.clients.filter(function(c){return clientMatches(c,t);}):DB.clients;
@@ -4715,6 +4814,7 @@ function siteItem(c,m,s,t){
     '<div class="nitem-top" data-toggle="'+s.id+'"><i data-lucide="chevron-right" class="chev"></i><span class="nm3"><i data-lucide="map-pin"></i>'+esc(s.name)+'</span>'+lifeBadge(s,'site:'+c.id+':'+m.id+':'+s.id,'sm',c)+'<span class="ct">'+s.people.length+'</span><span class="acts"><button class="icon-btn" data-editsite="'+c.id+':'+m.id+':'+s.id+'"><i data-lucide="pen-line"></i></button><button class="icon-btn del" data-delsite="'+c.id+':'+m.id+':'+s.id+'"><i data-lucide="trash-2"></i></button></span></div>'+
     closedBuildingBadge(s)+
     (s.address?'<div class="addr">'+esc(s.address)+(s.phone?' · '+esc(s.phone):'')+'</div>':'')+
+    (s.postcode?'<div class="addr">'+esc(s.postcode)+' · <span title="Worked out from the postcode, not typed in">'+esc(siteAreaLabel(s)||'Area unknown')+'</span></div>':'')+
     (standingNoteText(s)?'<div class="dir-note" title="Shown on every job at this site">'+esc(standingNoteText(s))+'</div>':'')+
     '<div class="nitem-body">'+
     peopleHtml+
@@ -5977,7 +6077,7 @@ if(sortButton){
       if(e.target.closest('#newBtn2')){ openJob(); return; }
       if(e.target.closest('#csvBtn2')){ exportCSV(); return; }
       if(e.target.closest('[data-openjob]')){ openJobPanel(rowIdOf(e.target),'details'); return; }
-      var st=e.target.closest('[data-status]'); if(st){ cycleStatus(st); return; }
+      var st=e.target.closest('[data-status]'); if(st){ openStatusMenu(st); return; }
       if(e.target.closest('[data-comment]')){ openJobPanel(rowIdOf(e.target),'updates'); return; }
       var ed=e.target.closest('td.edit'); if(ed){ startEdit(ed); return; }
     };
@@ -6154,7 +6254,7 @@ function exportCSV(){
   try{
     var rows=filteredRows();
     if(!rows.length){ toast('Nothing to export. No jobs match this view.'); return; }
-    var cols=[['wqRef','Job Ref'],['client','Client'],['site','Site'],['description','Description'],['supplier','Supplier'],['value','Value (£)'],['status','Status'],['nextAction','Next Action'],['startDate','Start Date'],['dueDate','Due Date'],['dateReceived','Date Received'],['stageOwner','Stage Owner'],['actionOwner','Action Owner'],['summary','Summary'],['project','Project'],['projectName','Project name']];
+    var cols=[['wqRef','Job Ref'],['type','Type'],['client','Client'],['site','Site'],['description','Description'],['supplier','Supplier'],['value','Value (£)'],['status','Status'],['nextAction','Next Action'],['startDate','Start Date'],['dueDate','Due Date'],['dateReceived','Date Received'],['stageOwner','Stage Owner'],['actionOwner','Action Owner'],['summary','Summary'],['project','Project'],['projectName','Project name'],['trade','Trade']];
     var isDate={startDate:1,dueDate:1,dateReceived:1};
     var ukDate=function(v){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'')); return m?m[3]+'-'+m[2]+'-'+m[1]:(v||''); };
     var qq=function(v){ v=(v==null?'':String(v)); if(/^[=+\-@\t\r]/.test(v))v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
@@ -6204,6 +6304,7 @@ function openJob(id,preset){
     stageOwner:'',
     actionOwner:'',
     nextAction:'',
+    trade:'',
     startDate:'',
     dueDate:'',
     dateReceived:isoIn(0),
@@ -6245,6 +6346,7 @@ function openJob(id,preset){
         '<div class="field"><label>Site</label><select id="jSite"></select></div>'+
       '</div>'+
       '<div id="jProject"></div>'+
+      '<div class="field"><label>Trade</label><select id="jTrade"><option value="">Any trade</option>'+(DB.trades||[]).concat(r.trade&&(DB.trades||[]).indexOf(r.trade)<0?[r.trade]:[]).map(function(t){return '<option value="'+esc(t)+'"'+(t===r.trade?' selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select></div>'+
       '<div class="grid-2">'+
         '<div class="field">'+
           '<label>Job track</label>'+
@@ -6259,6 +6361,7 @@ function openJob(id,preset){
             '<option value="">— Select supplier —</option>'+
             optList(offeredScps(r.supplierId),'id','company',r.supplierId||'')+
           '</select>'+
+          '<div class="st-note" id="jSupNote" hidden></div>'+
         '</div>'+
       '</div>'+
       '<div id="jExceptionControls"></div>'+
@@ -6301,6 +6404,13 @@ function openJob(id,preset){
 
   var jt=$('#jTrack');
   var jst=$('#jStatus');
+  function fillSup(keep){
+    var sel=$('#jSup'), cur=keep!=null?keep:sel.value, pk=scpPick($('#jTrade').value,js.value,cur), note=$('#jSupNote');
+    sel.innerHTML=scpSelectHtml(pk,cur); note.textContent=pk.note; note.hidden=!pk.note;
+  }
+  fillSup(r.supplierId||'');
+  $('#jTrade').addEventListener('change',function(){ fillSup(); });
+  js.addEventListener('change',function(){ fillSup(); });
 
   function fillStatusSelect(preferred){
     var probe={
@@ -6373,6 +6483,7 @@ function openJob(id,preset){
   refreshExceptionControls();
   jc.addEventListener('change',function(){
     buildSiteSelect(js,jc.value,'');
+    fillSup();
     refreshExceptionControls();
   });
   js.addEventListener('change',refreshExceptionControls);
@@ -6394,6 +6505,7 @@ function openJob(id,preset){
   });
 
   $('#jSave').addEventListener('click',function(){
+    var prevTrade=r.trade||'';
     var prevDue=r.dueDate;
     var prevStart=r.startDate||'';
     var prevValue=r.value;
@@ -6424,6 +6536,7 @@ function openJob(id,preset){
       r.stageOwner=$('#jStage').value.trim();
       r.actionOwner=$('#jAction').value.trim();
       r.nextAction=$('#jNext').value.trim();
+      r.trade=$('#jTrade').value;
       r.dueDate=$('#jDue').value;
       r.startDate=$('#jStart').value;
       r.dateReceived=$('#jRec').value;
@@ -6448,6 +6561,10 @@ function openJob(id,preset){
 
         if(r.dueDate!==prevDue){
           logEvent(r,'Due date',fmtDate(r.dueDate));
+        }
+
+        if((r.trade||'')!==prevTrade){
+          logEvent(r,'Trade',r.trade||'Any trade');
         }
 
         if((r.startDate||'')!==prevStart){
@@ -6548,7 +6665,7 @@ function cmdkItems(raw){
     jobsSorted.slice(0,6).forEach(function(w){
       add(pinSetS[w.id]?'Pinned jobs':(anyPinS?'Other jobs':'Jobs'),'J','<b>'+esc(w.wqRef||'Job')+'</b> · '+esc([jobSite(w),jobClient(w)].filter(Boolean).join(' · ')),statusLabel(w),function(){ openJobPanel(w.id,'details'); },'',false,pinSetS[w.id]?PIN_SVG:'');
     });
-    var sites=[]; eachSite(function(st,c,m){ if(has([st.name,st.address,c.name].join(' ')))sites.push({st:st,c:c,m:m}); });
+    var sites=[]; eachSite(function(st,c,m){ if(has([st.name,st.address,st.postcode,c.name].join(' ')))sites.push({st:st,c:c,m:m}); });
     sites.slice(0,4).forEach(function(x){ add('Sites and contractors','S','<b>'+esc(x.st.name)+'</b> (site)',x.c.name,function(){ cmdkGoClient(x.c,x.m,x.st); },standingNoteText(x.st),!isOffered(x.st)); });
     DB.scps.filter(function(sp){ return has(sp.company); }).slice(0,4).forEach(function(sp){
       var n=openJobsFor(function(w){ return w.supplierId===sp.id; }).length;
@@ -6782,6 +6899,7 @@ function panelDetailsHtml(r){
     row('Client',esc(jobClient(r)))+
     row('Site',esc(jobSite(r)))+
     row('Contractor',esc(jobSupplier(r)))+
+    row('Trade',esc(r.trade||''))+
     row('Track',jobTrack(r)==='reactive'?'Reactive':'Quote Request')+
     row('Value',r.value===''||r.value==null?'':esc(money(r.value)))+
     row('Start',r.startDate?esc(fmtDate(r.startDate)):'')+
@@ -7110,20 +7228,22 @@ function editMgr(clientId,mgrId){
 function editSite(clientId,mgrId,siteId){
   var c=clientById(clientId); if(!c)return;
   var m=byId(c.managers,mgrId); if(!m)return;
-  var s=siteId?byId(m.sites,siteId):{name:'',address:'',phone:'',note:'',buildingClosed:false,buildingClosedOn:''};
+  var s=siteId?byId(m.sites,siteId):{name:'',address:'',postcode:'',phone:'',note:'',buildingClosed:false,buildingClosedOn:''};
   if(!s)return;
   openAdd(siteId?'Edit site':'Add site',
-    field('Site name','fsName',s.name)+field('Address','fsAddr',s.address)+field('Phone','fsPhone',s.phone)+noteField('Note for every job at this site','fsNote',s.note)+
+    field('Site name','fsName',s.name)+'<div class="grid-2">'+field('Address','fsAddr',s.address)+field('Postcode','fsPost',s.postcode)+'</div><p class="st-note" id="fsArea"></p>'+field('Phone','fsPhone',s.phone)+noteField('Note for every job at this site','fsNote',s.note)+
     '<label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input type="checkbox" id="fsClosed" '+(s.buildingClosed?'checked':'')+'>This building is closed or scheduled to close</label>'+
     '<p class="st-note">Warns that access needs arranging. Does not change BAU or the date new work stops, and does not block new jobs.</p>'+
     field('Building closure date','fsClosedOn',s.buildingClosedOn,'date'),
     function(){
       var nm=$('#fsName').value.trim();
       if(!nm){toast('Name is required');return false;}
+      var pc=normalPostcode($('#fsPost').value);
+      if(pc&&!postcodeShapeOk(pc)){toast('That does not look like a UK postcode');return false;}
       var closed=$('#fsClosed').checked;
       var closedOn=closed?$('#fsClosedOn').value:'';
       if(closed&&!closedOn){toast('Enter the building closure date');return false;}
-      s.name=nm; s.address=$('#fsAddr').value.trim(); s.phone=$('#fsPhone').value.trim(); s.note=$('#fsNote').value.trim().slice(0,2000);
+      s.name=nm; s.address=$('#fsAddr').value.trim(); s.postcode=pc; s.phone=$('#fsPhone').value.trim(); s.note=$('#fsNote').value.trim().slice(0,2000);
       s.buildingClosed=closed; s.buildingClosedOn=closedOn;
       if(!siteId){
         s.id=uid(); s.people=[];
@@ -7131,6 +7251,14 @@ function editSite(clientId,mgrId,siteId){
       }
       save().then(function(){toast(siteId?'Site saved':'Site added');});
     });
+  function showArea(){
+    var v=normalPostcode($('#fsPost').value), el=$('#fsArea');
+    if(!v){ el.textContent='Add the postcode and the area is worked out for you. Nobody sets it by hand.'; return; }
+    if(!postcodeShapeOk(v)){ el.textContent='Keep typing, this does not look like a full UK postcode yet.'; return; }
+    var lab=siteAreaLabel({postcode:v});
+    el.textContent=lab?'Area: '+lab+' (worked out from the postcode)':'Area unknown. Jobs here will not be matched to contractors by area.';
+  }
+  $('#fsPost').addEventListener('input',showArea); showArea();
   var toggle=$('#fsClosed'), date=$('#fsClosedOn');
   function syncDate(){date.disabled=!toggle.checked;}
   toggle.addEventListener('change',syncDate);
