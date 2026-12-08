@@ -6697,6 +6697,7 @@ if((b=e.target.closest('[data-editscp]'))){
 
       if(e.target.closest('#dirAddClient')){ editClient(); return; }
       if(e.target.closest('#impTemplateBtn')){ impTemplate(); return; }
+      if(e.target.closest('#impTemplateIntBtn')){ impTemplate('internal'); return; }
       var dd=e.target.closest('[data-dirdel]'); if(dd){ deleteClientById(dd.getAttribute('data-dirdel')); return; }
       var stb=e.target.closest('[data-stab]'); if(stb){ setPref('settingsTab',stb.getAttribute('data-stab')); render(); return; }
       if(e.target.closest('#driveSaveId')){ driveSaveId(); return; }
@@ -6713,7 +6714,8 @@ if((b=e.target.closest('[data-editscp]'))){
     };
     c.onchange=function(e){
       var tf=e.target.closest&&e.target.closest('[data-tf]'); if(tf){ templateFieldChanged(tf); return; }
-      if(e.target.id==='impFile'){ impPickFile(e); return; }
+      if(e.target.id==='impFile'){ impPickFile(e,'clients'); return; }
+      if(e.target.id==='impFileInt'){ impPickFile(e,'internal'); return; }
       if(e.target.id==='importFile'){ importBackup(e); }
       else if(e.target.id==='driveAuto'){ var cfg=driveCfg(); cfg.auto=e.target.checked; save(); var w=$('#driveWrap'); if(w)renderDrivePanel(w); driveScheduleStart(); driveStatus(cfg.auto?'Automatic backup on':'Automatic backup off', cfg.auto?'ok':null); }
       else if(e.target.id==='driveInterval'){ driveCfg().interval=+e.target.value; save(); driveScheduleStart(); }
@@ -7715,7 +7717,13 @@ function directoryHtml(){
     '<button class="btn" id="impTemplateBtn"><i data-lucide="download"></i>Download the template</button>'+
     '<label class="btn pri" style="cursor:pointer"><i data-lucide="upload"></i>Choose a CSV file<input type="file" id="impFile" accept=".csv,text/csv,text/plain" style="display:none"></label>'+
     '</div>'+
-    '<p class="st-note" style="margin-top:12px">One row per site. Each site needs a name and at least one level filled in (level 1, level 2 or a level 3 person). The site code is optional, and phone numbers can repeat. Save from Excel as CSV, and format the code column as text so leading zeros survive. Internal contacts and contractors are not imported yet.</p></div>';
+    '<p class="st-note" style="margin-top:12px">One row per site. Each site needs a name and at least one level filled in (level 1, level 2 or a level 3 person). The site code is optional, and phone numbers can repeat. Save from Excel as CSV, and format the code column as text so leading zeros survive. Contractors are not imported. They are built up over time, so add them on the Supply Chain page.</p></div>'+
+    '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Import internal contacts from a spreadsheet</h3><p>Load your colleagues from one CSV file: name, role, email, department and the client they cover. The same preview, the same rules, and a restore point is made first.</p></div></div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
+    '<button class="btn" id="impTemplateIntBtn"><i data-lucide="download"></i>Download the template</button>'+
+    '<label class="btn pri" style="cursor:pointer"><i data-lucide="upload"></i>Choose a CSV file<input type="file" id="impFileInt" accept=".csv,text/csv,text/plain" style="display:none"></label>'+
+    '</div>'+
+    '<p class="st-note" style="margin-top:12px">Only Name is always needed. Someone already in Jobbin is matched by email, or by name when there is no email. The same name with a different email is a different person.</p></div>';
 }
 /* ---- Bulk import (V31.8). Clients, their regional managers, sites and site people from one CSV.
    Rules frozen 8 Dec 2026: match by name within the parent, blank cells never wipe anything,
@@ -7770,19 +7778,19 @@ function impParse(text){
   return rows.filter(function(r){ return r.some(function(x){ return String(x).trim()!==''; }); });
 }
 /* Turns the raw rows into records keyed by our column names. */
-function impRead(text){
+function impRead(text,kind){
+  var K=IMP_KINDS[kind||'clients'], COLS=K.cols;
   var raw=impParse(text);
   if(!raw.length)return {error:'That file is empty.'};
   var head=raw[0].map(impHead), map={}, unknown=[];
   head.forEach(function(h,i){
-    var hit=null; IMP_COLS.forEach(function(c){ if(!hit&&c[2].some(function(a){return impHead(a)===h;}))hit=c[0]; });
+    var hit=null; COLS.forEach(function(c){ if(!hit&&c[2].some(function(a){return impHead(a)===h;}))hit=c[0]; });
     if(hit&&map[hit]==null)map[hit]=i; else if(h)unknown.push(raw[0][i].trim());
   });
-  if(map.client==null)return {error:'No Client column found. The first row must be the column names. Download the template to see them.'};
+  if(map[K.need]==null)return {error:'No '+K.needLabel+' column found. The first row must be the column names. Download the template to see them.'};
   var recs=raw.slice(1).map(function(r,i){
-    var o={line:i+2}; IMP_COLS.forEach(function(c){ o[c[0]]=map[c[0]]==null?'':impClean(r[map[c[0]]]); });
-    if(o.siteNote.length>2000)o.siteNote=o.siteNote.slice(0,2000);
-    o.code=siteCodeNormal(o.code);
+    var o={line:i+2}; COLS.forEach(function(c){ o[c[0]]=map[c[0]]==null?'':impClean(r[map[c[0]]]); });
+    if(kind!=='internal'){ if(o.siteNote.length>2000)o.siteNote=o.siteNote.slice(0,2000); o.code=siteCodeNormal(o.code); }
     return o;
   });
   if(!recs.length)return {error:'The file has column names but no rows under them.'};
@@ -7887,6 +7895,65 @@ function impRun(recs,mode,clients){
   var n=function(stt){ return rows.filter(function(x){return x.state===stt;}).length; };
   return {rows:rows,made:made,changed:changed,nNew:n('new'),nUpdate:n('update'),nSame:n('same'),nError:n('error')};
 }
+/* ---- Internal contacts import. The same preview and rules as clients. A person is matched by
+   email when the file gives one, otherwise by name. The same name with a different email is a
+   different person. ---- */
+var INT_COLS=[
+  ['name','Name',['name','full name','person','contact','contact name']],
+  ['role','Role',['role','job title','title','position']],
+  ['email','Email',['email','email address','work email']],
+  ['dept','Department',['department','dept','team']],
+  ['client','Client covered',['client covered','client','clients','covers','covers client']]
+];
+function intCheck(r){
+  if(!r.name)return 'No name.';
+  if(r.email&&!IMP_EMAIL.test(r.email))return 'Email "'+r.email+'" does not look like an email.';
+  return '';
+}
+function intRun(recs,mode,list){
+  var made={person:0}, changed={person:0}, rows=[], known={};
+  DB.clients.forEach(function(c){ known[impKey(c.name)]=1; });
+  var touched;
+  var put=function(obj,f,v){
+    if(v===''||mode==='new')return;
+    var cur=obj[f]==null?'':String(obj[f]);
+    if(cur===v)return;
+    if(cur===''||mode==='over'){ obj[f]=v; touched=true; }
+  };
+  recs.forEach(function(r){
+    var why=intCheck(r);
+    if(why){ rows.push({line:r.line,rec:r,state:'error',why:why}); return; }
+    var p=null, byEmail=false;
+    if(r.email){ list.forEach(function(x){ if(!p&&impKey(x.email)===impKey(r.email)){ p=x; byEmail=true; } }); }
+    if(!p){ list.forEach(function(x){ if(!p&&impKey(x.name)===impKey(r.name)&&(!r.email||!x.email))p=x; }); }
+    var notes=[];
+    if(r.client&&!known[impKey(r.client)])notes.push('"'+r.client+'" is not a client in Jobbin yet');
+    if(!p){
+      list.push({id:uid(),name:r.name,role:r.role,email:r.email,dept:r.dept,client:r.client}); made.person++;
+      rows.push({line:r.line,rec:r,state:'new',why:'new person'+(notes.length?' ('+notes.join('; ')+')':'')});
+      return;
+    }
+    touched=false;
+    put(p,'role',r.role); put(p,'email',r.email); put(p,'dept',r.dept); put(p,'client',r.client);
+    if(byEmail&&impKey(p.name)!==impKey(r.name)){ if(mode==='over'){ p.name=r.name; touched=true; } else notes.push('email matches "'+p.name+'", name kept'); }
+    if(touched)changed.person++;
+    rows.push({line:r.line,rec:r,state:touched?'update':'same',why:(touched?'person updated':'already there, nothing to change')+(notes.length?' ('+notes.join('; ')+')':'')});
+  });
+  var n=function(stt){ return rows.filter(function(x){return x.state===stt;}).length; };
+  return {rows:rows,made:made,changed:changed,nNew:n('new'),nUpdate:n('update'),nSame:n('same'),nError:n('error')};
+}
+var IMP_KINDS={
+  clients:{cols:IMP_COLS,need:'client',needLabel:'Client',check:impCheck,run:impRun,target:function(){return DB.clients;},file:'jobbin-client-import-template.csv',
+    head:['Row','Result','Client','Site','Level 3','What happens'],
+    cells:function(x){ return [x.rec.client||'—',x.rec.site||'—',[x.rec.c1Name,x.rec.c2Name,x.rec.c3Name].filter(Boolean).join(', ')||'—']; },
+    made:function(res,bit){ return [bit(res.made.client,'client','clients'),bit(res.made.l1,'level 1 manager','level 1 managers'),bit(res.made.l2,'level 2 manager','level 2 managers'),bit(res.made.site,'site','sites'),bit(res.made.person,'level 3 person','level 3 people')].filter(Boolean).join(', '); },
+    upd:function(res,bit){ return [bit(res.changed.l1,'level 1 manager','level 1 managers'),bit(res.changed.l2,'level 2 manager','level 2 managers'),bit(res.changed.site,'site','sites'),bit(res.changed.person,'level 3 person','level 3 people')].filter(Boolean).join(', '); }},
+  internal:{cols:INT_COLS,need:'name',needLabel:'Name',check:intCheck,run:intRun,target:function(){return DB.internal;},file:'jobbin-internal-import-template.csv',
+    head:['Row','Result','Name','Role','Client covered','What happens'],
+    cells:function(x){ return [x.rec.name||'—',x.rec.role||'—',x.rec.client||'—']; },
+    made:function(res,bit){ return bit(res.made.person,'person','people'); },
+    upd:function(res,bit){ return bit(res.changed.person,'person','people'); }}
+};
 function impDownload(name,lines){
   var qq=function(v){ v=(v==null?'':String(v)); if(/^[=+\-@\t\r]/.test(v))v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
   var csv='\ufeff'+lines.map(function(l){ return l.map(qq).join(','); }).join('\r\n');
@@ -7895,7 +7962,11 @@ function impDownload(name,lines){
     a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(url);},1000);
   }catch(e){ toast('Download failed in this preview'); }
 }
-function impTemplate(){
+function impTemplate(kind){
+  if(kind==='internal'){
+    impDownload(IMP_KINDS.internal.file,[INT_COLS.map(function(c){return c[1];}),['Alex Morgan','Account manager','alex.morgan@example.com','Operations','Example Client Ltd'],['Sam Reid','Coordinator','sam.reid@example.com','Operations','']]);
+    return;
+  }
   var row=function(o){ return IMP_COLS.map(function(c){ return o[c[0]]||''; }); };
   impDownload('jobbin-client-import-template.csv',[
     IMP_COLS.map(function(c){return c[1];}),
@@ -7905,18 +7976,18 @@ function impTemplate(){
   ]);
 }
 var impState=null;
-function impOpen(text,fileName){
-  var read=impRead(text);
+function impOpen(text,fileName,kind){
+  kind=kind||'clients';
+  var read=impRead(text,kind);
   if(read.error){ toast(read.error); return; }
-  impState={recs:read.recs,unknown:read.unknown,file:fileName||'file',mode:getPref('importMode','fill')};
+  impState={kind:kind,recs:read.recs,unknown:read.unknown,file:fileName||'file',mode:getPref('importMode','fill')};
   if(!IMP_MODES.some(function(m){return m[0]===impState.mode;}))impState.mode='fill';
   impShow();
 }
-function impPreview(){ return impRun(impState.recs,impState.mode,JSON.parse(JSON.stringify(DB.clients||[]))); }
+function impPreview(){ var K=IMP_KINDS[impState.kind]; return K.run(impState.recs,impState.mode,JSON.parse(JSON.stringify(K.target()||[]))); }
 function impBodyHtml(res){
   var bit=function(n,one,many){ return n?'<b>'+n+'</b> '+(n===1?one:many):''; };
-  var madeTxt=[bit(res.made.client,'client','clients'),bit(res.made.l1,'level 1 manager','level 1 managers'),bit(res.made.l2,'level 2 manager','level 2 managers'),bit(res.made.site,'site','sites'),bit(res.made.person,'level 3 person','level 3 people')].filter(Boolean).join(', ');
-  var updTxt=[bit(res.changed.l1,'level 1 manager','level 1 managers'),bit(res.changed.l2,'level 2 manager','level 2 managers'),bit(res.changed.site,'site','sites'),bit(res.changed.person,'level 3 person','level 3 people')].filter(Boolean).join(', ');
+  var K=IMP_KINDS[impState.kind], madeTxt=K.made(res,bit), updTxt=K.upd(res,bit);
   var label={new:'New',update:'Update',same:'No change',error:'Rejected'};
   var show=res.rows.filter(function(x){return x.state==='error';}).concat(res.rows.filter(function(x){return x.state!=='error';})).slice(0,300);
   return '<p class="imp-file">'+esc(impState.file)+' · '+impState.recs.length+(impState.recs.length===1?' row':' rows')+'</p>'+
@@ -7931,8 +8002,8 @@ function impBodyHtml(res){
     '<p class="imp-line" id="impMade">'+(madeTxt?'Will create '+madeTxt+'.':'Nothing new to create.')+(updTxt?' Will update '+updTxt+'.':'')+'</p>'+
     (impState.unknown.length?'<p class="imp-line">Columns ignored: '+esc(impState.unknown.join(', '))+'.</p>':'')+
     (res.nError?'<p class="imp-line"><button type="button" class="pin-link" id="impErrCsv">Download the '+res.nError+' rejected '+(res.nError===1?'row':'rows')+' with reasons</button></p>':'')+
-    '<div class="imp-tblwrap"><table class="imp-tbl"><thead><tr><th>Row</th><th>Result</th><th>Client</th><th>Site</th><th>Level 3</th><th>What happens</th></tr></thead><tbody>'+
-    show.map(function(x){ return '<tr class="'+x.state+'"><td>'+x.line+'</td><td><span class="imp-pill '+x.state+'">'+label[x.state]+'</span></td><td>'+esc(x.rec.client||'—')+'</td><td>'+esc(x.rec.site||'—')+'</td><td>'+esc([x.rec.c1Name,x.rec.c2Name,x.rec.c3Name].filter(Boolean).join(', ')||'—')+'</td><td>'+esc(x.why)+'</td></tr>'; }).join('')+
+    '<div class="imp-tblwrap"><table class="imp-tbl"><thead><tr>'+K.head.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead><tbody>'+
+    show.map(function(x){ var cc=K.cells(x); return '<tr class="'+x.state+'"><td>'+x.line+'</td><td><span class="imp-pill '+x.state+'">'+label[x.state]+'</span></td>'+cc.map(function(v){return '<td>'+esc(v)+'</td>';}).join('')+'<td>'+esc(x.why)+'</td></tr>'; }).join('')+
     '</tbody></table></div>'+
     (res.rows.length>show.length?'<p class="imp-line">Showing the first '+show.length+' of '+res.rows.length+' rows. Rejected rows are listed first.</p>':'');
 }
@@ -7943,7 +8014,7 @@ function impShow(){
     var todo=impPreview(); if(!(todo.nNew+todo.nUpdate)){ toast('Nothing to import.'); return false; }
     impState=null;
     rpTake(DB,'import').catch(function(){}).then(function(){
-      var done=impRun(st.recs,st.mode,DB.clients);
+      var done=IMP_KINDS[st.kind].run(st.recs,st.mode,IMP_KINDS[st.kind].target());
       return save().then(function(){
         render();
         toast('Imported '+(done.nNew+done.nUpdate)+(done.nNew+done.nUpdate===1?' row':' rows')+(done.nError?', '+done.nError+' rejected':'')+'. A restore point was made first.');
@@ -7956,13 +8027,14 @@ function impShow(){
   btn.textContent=n?'Import '+n+(n===1?' row':' rows'):'Nothing to import'; btn.disabled=!n;
   $('#impMode').addEventListener('change',function(e){ impState.mode=e.target.value; setPref('importMode',impState.mode); impShow(); });
   var ec=$('#impErrCsv'); if(ec)ec.addEventListener('click',function(){
-    impDownload('jobbin-import-rejected-rows.csv',[IMP_COLS.map(function(c){return c[1];}).concat(['Row in file','Why it was rejected'])].concat(res.rows.filter(function(x){return x.state==='error';}).map(function(x){ return IMP_COLS.map(function(c){return x.rec[c[0]];}).concat([x.line,x.why]); })));
+    var KC=IMP_KINDS[impState.kind].cols;
+    impDownload('jobbin-import-rejected-rows.csv',[KC.map(function(c){return c[1];}).concat(['Row in file','Why it was rejected'])].concat(res.rows.filter(function(x){return x.state==='error';}).map(function(x){ return KC.map(function(c){return x.rec[c[0]];}).concat([x.line,x.why]); })));
   });
 }
-function impPickFile(e){
+function impPickFile(e,kind){
   var f=e.target.files&&e.target.files[0]; if(!f)return;
   var rd=new FileReader();
-  rd.onload=function(){ impOpen(String(rd.result||''),f.name); };
+  rd.onload=function(){ impOpen(String(rd.result||''),f.name,kind||'clients'); };
   rd.onerror=function(){ toast('That file could not be read.'); };
   rd.readAsText(f); e.target.value='';
 }
