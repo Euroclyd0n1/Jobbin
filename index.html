@@ -788,6 +788,10 @@ td:hover>.cc-link-edit,.cc-link-edit:focus{ opacity:1; }
 .imp-pill{ font-size:0.7rem; font-weight:700; padding:1px 8px; border-radius:999px; border:1px solid var(--line); white-space:nowrap; }
 .imp-pill.new{ color:var(--accent); border-color:var(--accent); } .imp-pill.error{ color:var(--red); border-color:var(--red); }
 @media (max-width:640px){ .imp-sum{ grid-template-columns:1fr 1fr; } }
+.area-sub{ margin:8px 0; }
+.lvl-tag{ display:inline-block; font-size:0.62rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-3); border:1px solid var(--line); border-radius:999px; padding:0 7px; margin-right:7px; vertical-align:1px; }
+.lvl-gap{ font-size:0.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-3); margin:12px 2px 4px; }
+.addrow-pair{ display:flex; gap:14px; flex-wrap:wrap; }
 .site-code{ display:inline-block; font-size:0.72rem; font-weight:700; letter-spacing:.03em; padding:0 6px; margin-right:6px; border-radius:5px; background:var(--accent-soft); color:var(--green-deep); font-variant-numeric:tabular-nums; }
 .hid-note{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 8px; font-size:0.82rem; color:var(--ink-3); }
 .lens-strip{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
@@ -1960,6 +1964,9 @@ function clientById(id){ return byId(DB.clients,id); }
 var DEFAULT_LEVELS=['Regional manager','Area manager','Site team'];
 function levelNamesOf(c){ var l=(c&&Array.isArray(c.levelNames)&&c.levelNames.length===3)?c.levelNames:DEFAULT_LEVELS; return l.map(function(x,i){ return String(x||'').trim()||DEFAULT_LEVELS[i]; }); }
 function areasOf(c){ if(!c)return []; if(!Array.isArray(c.areas))c.areas=[]; return c.areas; }
+/* The area managers under one regional manager. */
+function areasUnder(c,m){ return areasOf(c).filter(function(a){ return a.mgrId===m.id; }); }
+function areaMatches(a,t){ return [a.name,a.email,a.phone].some(function(v){return (v||'').toLowerCase().indexOf(t)>=0;}); }
 function plural(w){ return /s$/i.test(w)?w:w+'s'; }
 function newClientRec(name){ return {id:uid(),name:name,managers:[],areas:[],levelNames:DEFAULT_LEVELS.slice()}; }
 function siteCodeNormal(v){ v=String(v==null?'':v).trim().toUpperCase().replace(/\s+/g,''); if(/^\d{1,3}$/.test(v))v=('0000'+v).slice(-4); return v; }
@@ -2336,7 +2343,7 @@ function setAppearanceAccent(accent){
 }
 function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],bin:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
 var APP_VERSION='31.8';
-var CURRENT_SCHEMA_VERSION=26;
+var CURRENT_SCHEMA_VERSION=27;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
   function(data){
@@ -2660,6 +2667,38 @@ var MIGRATIONS=[
       }); });
     });
     return data;
+  },
+  // v26 -> v27: an area manager now sits under one regional manager, so the Clients page can
+  // show regional, then area, then sites. Each area manager goes under the regional manager whose
+  // sites they look after. One who looks after sites under two regional managers is copied, one
+  // under each. One with no sites goes under the first regional manager.
+  function(data){
+    var mk=function(){ return Math.random().toString(36).slice(2,10); };
+    (data.clients||[]).forEach(function(c){
+      if(!Array.isArray(c.areas))c.areas=[];
+      if(!Array.isArray(c.managers))c.managers=[];
+      var out=[];
+      c.areas.forEach(function(a){
+        if(!a||typeof a!=='object')return;
+        if(typeof a.mgrId==='string'&&a.mgrId&&c.managers.some(function(m){return m.id===a.mgrId;})){ out.push(a); return; }
+        var owners=c.managers.filter(function(m){ return (m.sites||[]).some(function(st){return st.areaId===a.id;}); });
+        if(!owners.length){
+          if(!c.managers.length)c.managers.push({id:mk(),name:'No regional manager',email:'',phone:'',sites:[],none:true});
+          owners=[c.managers[0]];
+        }
+        owners.forEach(function(m,i){
+          if(i===0){ a.mgrId=m.id; out.push(a); return; }
+          var copy={id:mk(),name:a.name,email:a.email||'',phone:a.phone||'',mgrId:m.id};
+          (m.sites||[]).forEach(function(st){ if(st.areaId===a.id)st.areaId=copy.id; });
+          out.push(copy);
+        });
+      });
+      c.areas=out;
+      c.managers.forEach(function(m){ (m.sites||[]).forEach(function(st){
+        if(st.areaId&&!out.some(function(a){return a.id===st.areaId&&a.mgrId===m.id;}))st.areaId='';
+      }); });
+    });
+    return data;
   }
 ];
 
@@ -2893,7 +2932,7 @@ function binRestoreRec(id){
   var has=function(arr){ return (arr||[]).some(function(x){return x&&x.id===p.id;}); };
   var cl, mg, st, sp, w;
   switch(rec.type){
-    case 'area': cl=clientById(ref.clientId); if(!cl)return fail('Its client is not here. Restore the client first.'); if(has(areasOf(cl)))return fail('It is already back.'); put(areasOf(cl),p); break;
+    case 'area': cl=clientById(ref.clientId); if(!cl)return fail('Its client is not here. Restore the client first.'); if(has(areasOf(cl)))return fail('It is already back.'); if(!byId(cl.managers||[],p.mgrId))return fail('Its regional manager is not here. Restore that first.'); put(areasOf(cl),p); break;
     case 'column':
       if(ccById(p.def.id))return fail('It is already back.');
       if(BOARD_COLS.some(function(b){return String(b.label).toLowerCase()===String(p.def.label).toLowerCase();}))return fail('There is already a column called '+p.def.label+'. Rename that one first.');
@@ -5133,7 +5172,7 @@ function viewInternal(){
 }
 var openSet={};
 var viClients='g', clientCols=3, qClients='';
-function clientMatches(c,t){ if(!t)return true; if(c.name.toLowerCase().indexOf(t)>=0)return true; if(areasOf(c).some(function(a){return [a.name,a.email,a.phone].some(function(v){return (v||'').toLowerCase().indexOf(t)>=0;});}))return true; return c.managers.some(function(m){return mgrMatches(m,t);}); }
+function clientMatches(c,t){ if(!t)return true; if(c.name.toLowerCase().indexOf(t)>=0)return true; if(areasOf(c).some(function(a){return areaMatches(a,t);}))return true; return c.managers.some(function(m){return mgrMatches(m,t);}); }
 function mgrMatches(m,t){ if(!t)return true; if([m.name,m.email,m.phone].some(function(v){return (v||'').toLowerCase().indexOf(t)>=0;}))return true; return m.sites.some(function(s){return siteMatches(s,t);}); }
 function siteMatches(s,t){ if(!t)return true; if([s.name,s.code,s.email,s.address,s.postcode,s.phone].some(function(v){return (v||'').toLowerCase().indexOf(t)>=0;}))return true; return s.people.some(function(p){return [p.name,p.role,p.email,p.phone].some(function(v){return (v||'').toLowerCase().indexOf(t)>=0;});}); }
 function viewClients(){
@@ -5151,7 +5190,7 @@ function viewClients(){
 function clientCard(c){
   var t=qClients.toLowerCase();
   var st=jobStatsFor(c.name);
-  var rgmsOpen=t?c.managers.some(function(m){return mgrMatches(m,t);}):!!openSet[c.id+':rgms'];
+  var rgmsOpen=t?c.managers.some(function(m){return mgrMatches(m,t)||areasUnder(c,m).some(function(a){return areaMatches(a,t);});}):!!openSet[c.id+':rgms'];
   return '<div class="pcard'+(!isOffered(c)?' dir-stopped':'')+'" data-id="'+c.id+'">'+
     '<div class="card-act"><button class="icon-btn" data-editclient="'+c.id+'"><i data-lucide="pen-line"></i></button></div>'+
     '<div class="nm"><span class="av" style="background:'+avc(c.name)+'">'+initials(c.name)+'</span><span class="namebits">'+esc(c.name)+lifeBadge(c,'client:'+c.id,'',null)+stoppedTag(c)+'</span></div>'+
@@ -5161,25 +5200,39 @@ function clientCard(c){
     '</div>'+
     '<div class="nsec'+(rgmsOpen?' open':'')+'">'+
     '<div class="nsec-head" data-toggle="'+c.id+':rgms"><i data-lucide="chevron-right" class="chev"></i>'+esc(plural(levelNamesOf(c)[0]))+'<span class="count">'+c.managers.length+'</span></div>'+
-    '<div class="nsec-body">'+c.managers.filter(function(m){return !t||mgrMatches(m,t);}).map(function(m){return rgmSub(c,m,t);}).join('')+'<button class="addrow" data-addmgr="'+c.id+'"><i data-lucide="plus"></i>Add '+esc(levelNamesOf(c)[0].toLowerCase())+'</button></div>'+
-    '</div>'+
-    '<div class="nsec'+((t?areasOf(c).some(function(a){return [a.name,a.email,a.phone].some(function(v){return (v||'').toLowerCase().indexOf(t)>=0;});}):!!openSet[c.id+':areas'])?' open':'')+'">'+
-    '<div class="nsec-head" data-toggle="'+c.id+':areas"><i data-lucide="chevron-right" class="chev"></i>'+esc(plural(levelNamesOf(c)[1]))+'<span class="count">'+areasOf(c).length+'</span></div>'+
-    '<div class="nsec-body">'+areasOf(c).map(function(a){
-      var n=sitesUnder(c).filter(function(x){return x.areaId===a.id;}).length, sub=[a.email,a.phone].filter(Boolean).map(esc).join(' · ');
-      return '<div class="scp-person" data-pid="'+a.id+'"><div class="sp-main"><span class="sp-name">'+esc(a.name)+'</span><span class="sp-sub">'+(sub?sub+' · ':'')+n+(n===1?' site':' sites')+'</span></div><span class="acts"><button class="icon-btn" data-editarea="'+c.id+':'+a.id+'" title="Edit"><i data-lucide="pen-line"></i></button><button class="trm" data-delarea="'+c.id+':'+a.id+'" title="Delete"><i data-lucide="x"></i></button></span></div>';
-    }).join('')+'<button class="addrow" data-addarea="'+c.id+'"><i data-lucide="plus"></i>Add '+esc(levelNamesOf(c)[1].toLowerCase())+'</button></div>'+
+    '<div class="nsec-body">'+c.managers.filter(function(m){return !t||mgrMatches(m,t)||areasUnder(c,m).some(function(a){return areaMatches(a,t);});}).map(function(m){return rgmSub(c,m,t);}).join('')+'<button class="addrow" data-addmgr="'+c.id+'"><i data-lucide="plus"></i>Add '+esc(levelNamesOf(c)[0].toLowerCase())+'</button></div>'+
     '</div></div>';
 }
 function rgmSub(c,m,t){
   var open=t?true:!!openSet[m.id];
+  var lv=levelNamesOf(c), areas=areasUnder(c,m), ids={};
+  areas.forEach(function(a){ ids[a.id]=1; });
+  var shown=function(s){ return !t||siteMatches(s,t); };
+  var areaHtml=areas.map(function(a){
+    var mine=m.sites.filter(function(s){return s.areaId===a.id;}), hit=t&&areaMatches(a,t);
+    var list=mine.filter(function(s){ return hit||shown(s); });
+    if(t&&!hit&&!list.length)return '';
+    var aOpen=t?true:!!openSet[a.id];
+    return '<div class="subc area-sub'+(aOpen?' open':'')+'" data-area="'+a.id+'">'+
+      '<div class="subc-head" data-toggle="'+a.id+'"><i data-lucide="chevron-right" class="chev"></i><span class="nm2"><span class="lvl-tag">'+esc(lv[1])+'</span>'+esc(a.name)+'</span><span class="ct">'+mine.length+'</span><span class="acts"><button class="icon-btn" data-editarea="'+c.id+':'+a.id+'" title="Edit"><i data-lucide="pen-line"></i></button><button class="icon-btn del" data-delarea="'+c.id+':'+a.id+'" title="Delete"><i data-lucide="trash-2"></i></button></span></div>'+
+      '<div class="subc-body">'+
+      (a.email?'<div class="mm2"><i data-lucide="mail"></i>'+esc(a.email)+'</div>':'')+
+      (a.phone?'<div class="mm2"><i data-lucide="phone"></i>'+esc(a.phone)+'</div>':'')+
+      list.map(function(s){return siteItem(c,m,s,t);}).join('')+
+      '<button class="addrow" data-addsite="'+c.id+':'+m.id+'" data-area="'+a.id+'"><i data-lucide="plus"></i>Add site under '+esc(a.name)+'</button>'+
+      '</div></div>';
+  }).join('');
+  var loose=m.sites.filter(function(s){ return !ids[s.areaId]&&shown(s); });
   return '<div class="subc'+(open?' open':'')+'">'+
     '<div class="subc-head" data-toggle="'+m.id+'"><i data-lucide="chevron-right" class="chev"></i><span class="nm2">'+esc(m.name)+'</span><span class="ct">'+m.sites.length+'</span><span class="acts"><button class="icon-btn" data-editmgr="'+c.id+':'+m.id+'"><i data-lucide="pen-line"></i></button><button class="icon-btn del" data-delmgr="'+c.id+':'+m.id+'"><i data-lucide="trash-2"></i></button></span></div>'+
     '<div class="subc-body">'+
     (m.email?'<div class="mm2"><i data-lucide="mail"></i>'+esc(m.email)+'</div>':'')+
     (m.phone?'<div class="mm2"><i data-lucide="phone"></i>'+esc(m.phone)+'</div>':'')+
-    m.sites.filter(function(s){return !t||siteMatches(s,t);}).map(function(s){return siteItem(c,m,s,t);}).join('')+
-    '<button class="addrow" data-addsite="'+c.id+':'+m.id+'"><i data-lucide="plus"></i>Add site</button>'+
+    areaHtml+
+    (areas.length&&loose.length?'<div class="lvl-gap">Sites with no '+esc(lv[1].toLowerCase())+'</div>':'')+
+    loose.map(function(s){return siteItem(c,m,s,t);}).join('')+
+    '<div class="addrow-pair"><button class="addrow" data-addarea="'+c.id+':'+m.id+'"><i data-lucide="plus"></i>Add '+esc(lv[1].toLowerCase())+'</button>'+
+    '<button class="addrow" data-addsite="'+c.id+':'+m.id+'"><i data-lucide="plus"></i>Add site</button></div>'+
     '</div></div>';
 }
 function siteItem(c,m,s,t){
@@ -5194,7 +5247,6 @@ function siteItem(c,m,s,t){
     closedBuildingBadge(s)+
     (s.address?'<div class="addr">'+esc(s.address)+(s.phone?' · '+esc(s.phone):'')+'</div>':(s.phone?'<div class="addr">'+esc(s.phone)+'</div>':''))+
     (s.email?'<div class="addr">'+esc(s.email)+'</div>':'')+
-    (function(){ var a=byId(areasOf(c),s.areaId); return a?'<div class="addr" title="'+esc(levelNamesOf(c)[1])+'">'+esc(levelNamesOf(c)[1])+': '+esc(a.name)+'</div>':''; })()+
     (s.postcode?'<div class="addr">'+esc(s.postcode)+' · <span title="Worked out from the postcode, not typed in">'+esc(siteAreaLabel(s)||'Area unknown')+'</span></div>':'')+
     (standingNoteText(s)?'<div class="dir-note" title="Shown on every job at this site">'+esc(standingNoteText(s))+'</div>':'')+
     '<div class="nitem-body">'+
@@ -6572,13 +6624,13 @@ if(sortButton){
       var cg=e.target.closest('#colsClients [data-c]'); if(cg){ clientCols=+cg.dataset.c; render(); return; }
       var b;
       if((b=e.target.closest('[data-editclient]'))){ editClient(b.getAttribute('data-editclient')); return; }
-      if((b=e.target.closest('[data-addarea]'))){ editArea(b.getAttribute('data-addarea')); return; }
+      if((b=e.target.closest('[data-addarea]'))){ var px=b.getAttribute('data-addarea').split(':'); editArea(px[0],'',px[1]); return; }
       if((b=e.target.closest('[data-editarea]'))){ var pa=b.getAttribute('data-editarea').split(':'); editArea(pa[0],pa[1]); return; }
-      if((b=e.target.closest('[data-delarea]'))){ var pd=b.getAttribute('data-delarea').split(':'),ca=clientById(pd[0]),aa=byId(areasOf(ca),pd[1]); var used=sitesUnder(ca).filter(function(x){return x.areaId===pd[1];}).length; if(used){ toast(aa.name+' is on '+used+(used===1?' site':' sites')+'. Change those sites first.'); return; } confirmDel('Delete '+levelNamesOf(ca)[1].toLowerCase()+'?',aa.name+' goes to the recycle bin in Settings.',function(){ binDo('area',ca.areas,pd[1],function(x){return x.name;},'Clients · '+ca.name,{clientId:ca.id}); }); return; }
+      if((b=e.target.closest('[data-delarea]'))){ var pd=b.getAttribute('data-delarea').split(':'),ca=clientById(pd[0]),aa=byId(areasOf(ca),pd[1]); var used=sitesUnder(ca).filter(function(x){return x.areaId===pd[1];}).length; if(used){ toast(aa.name+' looks after '+used+(used===1?' site':' sites')+'. Move those sites first, by editing each one.'); return; } confirmDel('Delete '+levelNamesOf(ca)[1].toLowerCase()+'?',aa.name+' goes to the recycle bin in Settings.',function(){ binDo('area',ca.areas,pd[1],function(x){return x.name;},'Clients · '+ca.name,{clientId:ca.id}); }); return; }
       if((b=e.target.closest('[data-addmgr]'))){ editMgr(b.getAttribute('data-addmgr')); return; }
       if((b=e.target.closest('[data-editmgr]'))){ var p=b.getAttribute('data-editmgr').split(':'); editMgr(p[0],p[1]); return; }
       if((b=e.target.closest('[data-delmgr]'))){ var p2=b.getAttribute('data-delmgr').split(':'),cx=clientById(p2[0]),mx=byId(cx.managers,p2[1]); if(blockLinkedDelete(mx.name,jobsUsingManager(mx)))return; confirmDel('Delete manager?',mx.name+' and their sites go to the recycle bin in Settings.',function(){ binDo('manager',cx.managers,p2[1],function(x){return x.name;},'Clients · '+cx.name,{clientId:cx.id}); }); return; }
-      if((b=e.target.closest('[data-addsite]'))){ var p3=b.getAttribute('data-addsite').split(':'); editSite(p3[0],p3[1]); return; }
+      if((b=e.target.closest('[data-addsite]'))){ var p3=b.getAttribute('data-addsite').split(':'); editSite(p3[0],p3[1],'',b.getAttribute('data-area')||''); return; }
       if((b=e.target.closest('[data-editsite]'))){ var p4=b.getAttribute('data-editsite').split(':'); editSite(p4[0],p4[1],p4[2]); return; }
       if((b=e.target.closest('[data-delsite]'))){ var p5=b.getAttribute('data-delsite').split(':'),cy=clientById(p5[0]),my=byId(cy.managers,p5[1]),sy=byId(my.sites,p5[2]); if(blockLinkedDelete(sy.name,jobsUsingSite(sy)))return; confirmDel('Delete site?',sy.name+' goes to the recycle bin in Settings.',function(){ binDo('site',my.sites,p5[2],function(x){return x.name;},'Clients · '+cy.name+' · '+my.name,{clientId:cy.id,managerId:my.id}); }); return; }
       if((b=e.target.closest('[data-editsiteperson]'))){ var p7=b.getAttribute('data-editsiteperson').split(':'); editSitePerson(p7[0],p7[1],p7[2],p7[3]); return; }
@@ -7774,20 +7826,16 @@ function impRun(recs,mode,clients){
     var c=find(clients,r.client);
     if(!c){ c=newClientRec(r.client); clients.push(c); made.client++; isNew=true; what.push('new client'); }
     if(!Array.isArray(c.managers))c.managers=[];
-    var areas=areasOf(c), m=null, a=null, st=null;
+    var areas=areasOf(c), m=null, a=null, st=null, owner=null, byCode=false, bad='';
+    var placeholder=function(){ var ph=null; c.managers.forEach(function(mm){ if(mm.none)ph=mm; }); if(!ph){ ph={id:uid(),name:'No '+levelNamesOf(c)[0].toLowerCase(),email:'',phone:'',sites:[],none:true}; c.managers.push(ph); } return ph; };
+    var allSites=function(){ var o=[]; c.managers.forEach(function(mm){ (mm.sites||[]).forEach(function(x){ o.push({s:x,m:mm}); }); }); return o; };
     if(r.l1Name){
       m=find(c.managers,r.l1Name);
       if(!m){ m={id:uid(),name:r.l1Name,email:r.l1Email,phone:r.l1Phone,sites:[]}; c.managers.push(m); made.l1++; isNew=true; what.push('new level 1'); }
       else { touched=false; put(m,'email',r.l1Email); put(m,'phone',r.l1Phone); if(touched){ changed.l1++; upd=true; what.push('level 1 updated'); } }
     }
-    if(r.l2Name){
-      a=find(areas,r.l2Name);
-      if(!a){ a={id:uid(),name:r.l2Name,email:r.l2Email,phone:r.l2Phone}; areas.push(a); made.l2++; isNew=true; what.push('new level 2'); }
-      else { touched=false; put(a,'email',r.l2Email); put(a,'phone',r.l2Phone); if(touched){ changed.l2++; upd=true; what.push('level 2 updated'); } }
-    }
+    /* Find the site first: where it already sits decides which regional manager everything hangs under. */
     if(r.site){
-      var allSites=function(){ var o=[]; c.managers.forEach(function(mm){ (mm.sites||[]).forEach(function(x){ o.push({s:x,m:mm}); }); }); return o; };
-      var owner=null, byCode=false, bad='';
       if(r.code){ allSites().forEach(function(x){ if(!st&&String(x.s.code||'').toUpperCase()===r.code){ st=x.s; owner=x.m; byCode=true; } }); }
       if(!st){
         var cands=(m?(m.sites||[]).map(function(x){return {s:x,m:m};}):allSites()).filter(function(x){
@@ -7796,9 +7844,25 @@ function impRun(recs,mode,clients){
         if(cands.length>1&&!m)bad='Several sites are called "'+r.site+'". Add the site code or level 1 name to say which.';
         else if(cands.length){ st=cands[0].s; owner=cands[0].m; }
       }
-      if(bad){ rows.push({line:r.line,rec:r,state:'error',why:bad}); return; }
+    }
+    if(bad){ rows.push({line:r.line,rec:r,state:'error',why:bad}); return; }
+    if(r.l2Name){
+      var parent=owner||m, k2=impKey(r.l2Name);
+      if(parent){ areas.forEach(function(x){ if(!a&&x.mgrId===parent.id&&impKey(x.name)===k2)a=x; }); }
+      else {
+        var hits=areas.filter(function(x){ return impKey(x.name)===k2; });
+        if(hits.length>1){ rows.push({line:r.line,rec:r,state:'error',why:'More than one level 2 manager is called "'+r.l2Name+'". Add the level 1 name to say which.'}); return; }
+        if(hits.length){ a=hits[0]; parent=null; c.managers.forEach(function(mm){ if(mm.id===a.mgrId)parent=mm; }); }
+      }
+      if(!a){
+        if(!parent)parent=placeholder();
+        a={id:uid(),name:r.l2Name,email:r.l2Email,phone:r.l2Phone,mgrId:parent.id}; areas.push(a); made.l2++; isNew=true; what.push('new level 2');
+      } else { touched=false; put(a,'email',r.l2Email); put(a,'phone',r.l2Phone); if(touched){ changed.l2++; upd=true; what.push('level 2 updated'); } }
+      if(!m&&!owner&&parent)m=parent;
+    }
+    if(r.site){
       if(!st){
-        if(!m){ m=null; c.managers.forEach(function(mm){ if(mm.none)m=mm; }); if(!m){ m={id:uid(),name:'No '+levelNamesOf(c)[0].toLowerCase(),email:'',phone:'',sites:[],none:true}; c.managers.push(m); } }
+        if(!m)m=placeholder();
         owner=m;
         st={id:uid(),name:r.site,code:r.code,email:r.siteEmail,areaId:a?a.id:'',address:r.address,postcode:normalPostcode(r.postcode),phone:r.sitePhone,note:r.siteNote,buildingClosed:false,buildingClosedOn:'',people:[]};
         owner.sites.push(st); made.site++; isNew=true; what.push('new site');
@@ -7806,7 +7870,7 @@ function impRun(recs,mode,clients){
         touched=false;
         put(st,'code',r.code); put(st,'email',r.siteEmail); put(st,'address',r.address); put(st,'postcode',normalPostcode(r.postcode)); put(st,'phone',r.sitePhone); put(st,'note',r.siteNote);
         if(byCode&&impKey(st.name)!==impKey(r.site)){ if(mode==='over'){ st.name=r.site; touched=true; } else notes.push('code matches "'+st.name+'", name kept'); }
-        if(a)put(st,'areaId',a.id);
+        if(a&&a.mgrId===owner.id)put(st,'areaId',a.id);
         if(touched){ changed.site++; upd=true; what.push('site updated'); }
         if(m&&owner&&owner!==m)notes.push('already under '+owner.name+', left there');
       }
@@ -7918,16 +7982,18 @@ function editClient(id){
       if(id){ c.name=nm; c.levelNames=names; } else { var nc=newClientRec(nm); nc.levelNames=names; DB.clients.push(nc); }
       save(); toast(id?'Client saved':'Client added'); });
 }
-function editArea(clientId,areaId){
+function editArea(clientId,areaId,mgrId){
   var c=clientById(clientId); if(!c)return;
-  var a=areaId?byId(areasOf(c),areaId):{name:'',email:'',phone:''}, lab=levelNamesOf(c)[1];
-  openAdd(areaId?'Edit '+lab.toLowerCase():'Add '+lab.toLowerCase(),
+  var a=areaId?byId(areasOf(c),areaId):{name:'',email:'',phone:'',mgrId:mgrId||''}, lab=levelNamesOf(c)[1];
+  if(!a)return;
+  var parent=byId(c.managers,a.mgrId); if(!parent)return;
+  openAdd(areaId?'Edit '+lab.toLowerCase():'Add '+lab.toLowerCase()+' under '+parent.name,
     field('Name','faName',a.name)+field('Email','faEmail',a.email)+field('Phone','faPhone',a.phone),
     function(){
       var nm=$('#faName').value.trim(); if(!nm){toast('Name is required');return false;}
       var em=$('#faEmail').value.trim(); if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){toast('That does not look like an email');return false;}
-      if(areasOf(c).some(function(x){ return x.id!==areaId&&impKey(x.name)===impKey(nm); })){ toast('There is already one called '+nm); return false; }
-      if(areaId){ a.name=nm; a.email=em; a.phone=$('#faPhone').value.trim(); } else { areasOf(c).push({id:uid(),name:nm,email:em,phone:$('#faPhone').value.trim()}); openSet[c.id+':areas']=1; }
+      if(areasUnder(c,parent).some(function(x){ return x.id!==areaId&&impKey(x.name)===impKey(nm); })){ toast(parent.name+' already has one called '+nm); return false; }
+      if(areaId){ a.name=nm; a.email=em; a.phone=$('#faPhone').value.trim(); } else { var na={id:uid(),name:nm,email:em,phone:$('#faPhone').value.trim(),mgrId:parent.id}; areasOf(c).push(na); openSet[parent.id]=1; openSet[na.id]=1; }
       save(); toast(areaId?'Saved':'Added'); });
 }
 function editMgr(clientId,mgrId){
@@ -7937,12 +8003,12 @@ function editMgr(clientId,mgrId){
     field('Name','fmName',m.name)+field('Email','fmEmail',m.email)+field('Phone','fmPhone',m.phone),
     function(){ var nm=$('#fmName').value.trim(); if(!nm){toast('Name is required');return false;} if(mgrId){ m.name=nm; m.email=$('#fmEmail').value.trim(); m.phone=$('#fmPhone').value.trim(); } else { c.managers.push({id:uid(),name:nm,email:$('#fmEmail').value.trim(),phone:$('#fmPhone').value.trim(),sites:[]}); openSet[c.id+':rgms']=1; } save(); toast(mgrId?'Manager saved':'Manager added'); });
 }
-function editSite(clientId,mgrId,siteId){
+function editSite(clientId,mgrId,siteId,presetArea){
   var c=clientById(clientId); if(!c)return;
   var m=byId(c.managers,mgrId); if(!m)return;
-  var s=siteId?byId(m.sites,siteId):{name:'',code:'',email:'',areaId:'',address:'',postcode:'',phone:'',note:'',buildingClosed:false,buildingClosedOn:''};
+  var s=siteId?byId(m.sites,siteId):{name:'',code:'',email:'',areaId:presetArea||'',address:'',postcode:'',phone:'',note:'',buildingClosed:false,buildingClosedOn:''};
   if(!s)return;
-  var areas=areasOf(c);
+  var areas=areasUnder(c,m);
   openAdd(siteId?'Edit site':'Add site',
     '<div class="grid-2">'+field('Site code (optional)','fsCode',s.code||'')+field('Site name','fsName',s.name)+'</div>'+
     field('Site email (shared by the whole site)','fsEmail',s.email||'')+
@@ -7969,7 +8035,7 @@ function editSite(clientId,mgrId,siteId){
       s.buildingClosed=closed; s.buildingClosedOn=closedOn;
       if(!siteId){
         s.id=uid(); s.people=[];
-        m.sites.push(s); openSet[m.id]=1;
+        m.sites.push(s); openSet[m.id]=1; if(s.areaId)openSet[s.areaId]=1;
       }
       save().then(function(){toast(siteId?'Site saved':'Site added');});
     });
