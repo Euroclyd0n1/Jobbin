@@ -735,6 +735,9 @@ body.resizing-panel{ cursor:col-resize; user-select:none; -webkit-user-select:no
 .set-tab{ padding:9px 14px; font-weight:600; font-size:0.9rem; color:var(--ink-3); border-bottom:2px solid transparent; white-space:nowrap; background:none; margin-bottom:-1px; }
 .set-tab:hover{ color:var(--ink-2); }
 .set-tab.on{ color:var(--ink); border-color:var(--accent); }
+.ref-msg{ margin-top:6px; font-size:0.8rem; color:var(--red); }
+.pn-link{ background:none; border:0; padding:0; color:var(--accent); font-weight:650; text-decoration:underline; cursor:pointer; }
+.pn-link-sub{ color:var(--ink-3); font-size:0.8rem; }
 .lens-strip{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
 .lens{ display:inline-flex; align-items:center; gap:7px; padding:7px 12px; border:1px solid transparent; border-radius:var(--r-sm); background:none; color:var(--ink-2); font-size:0.86rem; white-space:nowrap; }
 .lens svg, .lens i{ width:15px; height:15px; color:var(--lc); flex:0 0 auto; }
@@ -2239,7 +2242,7 @@ function setAppearanceAccent(accent){
   if(view==='settings')render();
 }
 function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],bin:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
-var CURRENT_SCHEMA_VERSION=22;
+var CURRENT_SCHEMA_VERSION=23;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
   function(data){
@@ -2522,6 +2525,12 @@ var MIGRATIONS=[
         if(byKey[KEY].tracks.indexOf(track)<0)byKey[KEY].tracks.push(track);
       });
     }
+    return data;
+  },
+  // v22 -> v23: jobs can be linked to the jobs raised from them. Old cancellations
+  // have no cancelled-on date, so they count as past the reopen window.
+  function(data){
+    (data.works||[]).forEach(function(w){ if(!Array.isArray(w.related))w.related=[]; });
     return data;
   }
 ];
@@ -4390,7 +4399,7 @@ function startEdit(td){
   }
   if(f==='client'){ openCellDropdown(td,[''].concat(offeredClients(rec.clientId).map(function(c){return {value:c.id,label:c.name};})),rec.clientId||'',function(v){ var blocked=jobLinkBlock(rec,{clientId:v,siteId:'',supplierId:rec.supplierId}); if(blocked){toast(blocked);return;} if(v!==rec.clientId){ rec.clientId=v; rec.client=''; rec.siteId=''; rec.site=''; logEvent(rec,'Client', jobClient(rec)); } save(); render(); }); return; }
   if(f==='site'){ if(!rec.clientId){ toast('Pick a client first'); return; } openCellDropdown(td,[''].concat(offeredSitesFor(rec.clientId,rec.siteId).map(function(s){return {value:s.id,label:s.name};})),rec.siteId||'',function(v){ var blocked=jobLinkBlock(rec,{clientId:rec.clientId,siteId:v,supplierId:rec.supplierId}); if(blocked){toast(blocked);return;} if(v!==rec.siteId){ rec.siteId=v; rec.site=''; logEvent(rec,'Site', jobSite(rec)); } save(); render(); }); return; }
-  if(f==='supplier'){ openCellDropdown(td,[''].concat(offeredScps(rec.supplierId).map(function(p){return {value:p.id,label:p.company};})),rec.supplierId||'',function(v){ var blocked=jobLinkBlock(rec,{clientId:rec.clientId,siteId:rec.siteId,supplierId:v}); if(blocked){toast(blocked);return;} if(v!==rec.supplierId){ rec.supplierId=v; rec.supplier=''; logEvent(rec,'Supplier', jobSupplier(rec)); } save(); render(); }); return; }
+  if(f==='supplier'){ openCellDropdown(td,[''].concat(offeredScps(rec.supplierId).map(function(p){return {value:p.id,label:p.company};})),rec.supplierId||'',function(v){ var blocked=jobLinkBlock(rec,{clientId:rec.clientId,siteId:rec.siteId,supplierId:v}); if(blocked){toast(blocked);return;} var rb=jobRefBlock({ref:rec.wqRef,selfId:rec.id,prevRef:rec.wqRef,supplierId:v,prevSupplierId:rec.supplierId}); if(rb){toast(rb.msg);return;} if(v!==rec.supplierId){ rec.supplierId=v; rec.supplier=''; logEvent(rec,'Supplier', jobSupplier(rec)); } save(); render(); }); return; }
   var el;
   if(f==='dueDate'||f==='startDate'||f==='dateReceived'){ el=document.createElement('input'); el.type='date'; el.value=cur; }
   else if(f==='value'){ el=document.createElement('input'); el.type='number'; el.step='0.01'; el.value=cur; }
@@ -4413,6 +4422,79 @@ function startEdit(td){
   el.addEventListener('blur',commit,{once:true});
   el.addEventListener('keydown',function(e){ if(e.key==='Enter'){e.preventDefault();el.blur();} if(e.key==='Escape'){el.removeEventListener('blur',commit);render();} });
 }
+/* ---- Job lifecycle (V31.7.1B). Jobs are never deleted: they are cancelled with a reason,
+   can be reopened for a few days, and after that a new job is raised from them. ---- */
+var REOPEN_DAYS=5;
+function dayNumber(iso){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||'')); return m?Math.round(Date.UTC(+m[1],+m[2]-1,+m[3])/86400000):NaN; }
+/* Local dates, not UTC, so a job cancelled late on a summer evening does not gain or lose a day. */
+function reopenInfo(rec){
+  if(!rec||rec.statusKey!=='cancelled')return null;
+  var last=latestCancellation(rec), from=dayNumber(last&&last.on), now=dayNumber(localDateKey());
+  if(isNaN(from))return {open:false,left:0,closedOn:''};
+  var left=REOPEN_DAYS-(now-from);
+  return {open:left>=0,left:Math.max(0,left),closedOn:last.on};
+}
+function reopenLeftText(info){
+  if(!info||!info.open)return 'The '+REOPEN_DAYS+' day window to reopen has passed.';
+  return info.left===0?'Last day to reopen is today.':info.left+(info.left===1?' day':' days')+' left to reopen.';
+}
+function cancelledInError(w){
+  if(!w||w.statusKey!=='cancelled')return false;
+  var last=latestCancellation(w); return !!(last&&last.inError);
+}
+
+/* ---- Links between jobs. One helper joins two jobs by permanent ID, never by the
+   job reference (a reference can be corrected later). Both sides are written together. ---- */
+function linkJobs(source,target,type){
+  if(!source||!target||source.id===target.id)return false;
+  if(!Array.isArray(source.related))source.related=[];
+  if(!Array.isArray(target.related))target.related=[];
+  var t=Date.now();
+  if(!source.related.some(function(x){return x.id===target.id&&x.dir==='to';}))source.related.push({id:target.id,type:type,dir:'to',t:t});
+  if(!target.related.some(function(x){return x.id===source.id&&x.dir==='from';}))target.related.push({id:source.id,type:type,dir:'from',t:t});
+  logEvent(source,'Job raised',(target.wqRef||'New job')+(type==='reactive-follow-on'?' (follow-on quote)':''));
+  logEvent(target,'Raised from',(source.wqRef||'Earlier job'));
+  return true;
+}
+function unlinkJobs(a,b){
+  if(!a||!b)return;
+  a.related=(a.related||[]).filter(function(x){return x.id!==b.id;});
+  b.related=(b.related||[]).filter(function(x){return x.id!==a.id;});
+}
+function relatedRowsHtml(w){
+  var out='';
+  (w.related||[]).forEach(function(x){
+    var other=workById(x.id), from=x.dir==='from', fo=x.type==='reactive-follow-on';
+    var label=from?(fo?'Follow-on quote of':'Raised from'):(fo?'Follow-on quote':'Job raised');
+    var val=other?'<button type="button" class="pn-link" data-pn-job="'+esc(other.id)+'">'+esc(other.wqRef||'No reference')+'</button> <span class="pn-link-sub">'+esc(statusLabel(other))+'</span>':'<span class="pn-link-sub">Linked job unavailable</span>';
+    out+='<dt>'+esc(label)+'</dt><dd>'+val+'</dd>';
+  });
+  return out;
+}
+
+/* ---- One check for job references, used by every way of saving a job. Spaces and
+   letter case are ignored, so JBN-10421 and jbn-10421 are the same reference. ---- */
+function refKey(v){ return String(v||'').trim().replace(/\s+/g,' ').toLowerCase(); }
+function jobRefClash(ref,selfId){
+  var k=refKey(ref); if(!k)return null;
+  return (DB.works||[]).filter(function(w){ return w.id!==selfId&&refKey(w.wqRef)===k; })[0]||null;
+}
+/* Returns {msg,id} or null. An unchanged reference is left alone, so a job that was
+   already a duplicate can still be saved without being forced to change. */
+function jobRefBlock(o){
+  var ref=String(o.ref||'').trim();
+  if(!ref){
+    if(o.raise)return {msg:'Give the new job its own job reference.',id:''};
+    if(o.supplierId&&o.supplierId!==o.prevSupplierId)return {msg:'Add a job reference before choosing a contractor.',id:''};
+    return null;
+  }
+  if(refKey(ref)===refKey(o.prevRef))return null;
+  var hit=jobRefClash(ref,o.selfId);
+  if(!hit)return null;
+  var where=[jobClient(hit),jobSite(hit)].filter(Boolean).join(' · ');
+  return {msg:ref+' is already used by another job'+(where?' ('+where+')':'')+'. Every job needs its own reference.',id:hit.id};
+}
+
 /* One reason gate, used for both leaving a job cancelled and cancelling it,
    so neither direction can happen as a silent one-click status change. */
 function requestStatusReason(rec,kind,targetLabel,onConfirm){
@@ -4427,7 +4509,8 @@ function requestStatusReason(rec,kind,targetLabel,onConfirm){
         ?'Explain why this job is being cancelled'
         :'Explain why this job is being reopened as '+esc(targetLabel))+
     '"></textarea></div>'+
-    '<p id="statusReasonHelp" style="font-size:0.76rem;color:var(--ink-3)">At least 15 characters required.</p>',
+    '<p id="statusReasonHelp" style="font-size:0.76rem;color:var(--ink-3)">At least 15 characters required.</p>'+
+    (cancelling?'<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:0.86rem"><input type="checkbox" id="statusInError">Created in error</label><p style="font-size:0.76rem;color:var(--ink-3);margin-top:6px">You can reopen a cancelled job for '+REOPEN_DAYS+' days. After that, raise a new job from it.</p>':''),
     function(){
       var reason=$('#statusReason').value.trim();
       if(reason.length<15)return false;
@@ -4437,7 +4520,9 @@ function requestStatusReason(rec,kind,targetLabel,onConfirm){
         reason:reason,
         status:targetLabel,
         by:currentUser().name,
-        t:Date.now()
+        t:Date.now(),
+        on:localDateKey(),
+        inError:!!(cancelling&&$('#statusInError')&&$('#statusInError').checked)
       });
       onConfirm(reason);
       return true;
@@ -4476,7 +4561,8 @@ function cancellationNoteHtml(rec){
     '<div class="cn-main">'+
       '<div class="cn-head">Cancelled</div>'+
       '<div class="cn-reason">'+esc(last.reason||'')+'</div>'+
-      '<div class="cn-meta">'+esc(last.by||'')+' · '+evTime(last.t)+'</div>'+
+      '<div class="cn-meta">'+esc(last.by||'')+' · '+evTime(last.t)+(last.inError?' · created in error':'')+'</div>'+
+      '<div class="cn-meta">'+esc(reopenLeftText(reopenInfo(rec)))+'</div>'+
     '</div>'+
   '</div>';
 }
@@ -4490,6 +4576,13 @@ function setJobStatus(rec,key,onDone,beforeApply){
   }
 
   var reopening=prev==='cancelled';
+  if(reopening){
+    var win=reopenInfo(rec);
+    if(!win||!win.open){
+      toast('The '+REOPEN_DAYS+' day window to reopen has passed. Raise a new job from this one instead.');
+      return;
+    }
+  }
 
   function apply(reason){
     if(beforeApply&&beforeApply()===false)return;
@@ -6122,6 +6215,14 @@ function openJob(id,preset){
 
   if(!r)return;
   if(isNew&&preset&&preset.clientId)r.clientId=preset.clientId;
+  var raiseSrc=(isNew&&preset&&preset.raiseFrom)?workById(preset.raiseFrom):null;
+  if(raiseSrc){
+    /* Carries client, site and description. Never value, contractor, dates, status or history. */
+    r.clientId=raiseSrc.clientId||''; r.siteId=raiseSrc.siteId||''; r.description=raiseSrc.description||'';
+    r.track=raiseSrc.track==='reactive'?'quote-request':jobTrack(raiseSrc);
+    r.statusKey=raiseSrc.track==='reactive'?'awaiting-quote':trackStatusKeys(r.track)[0];
+    r.status=statusLabel(r);
+  }
 
   var m=$('#jobModal');
   var draftExceptions=(r.workExceptions||[]).slice();
@@ -6129,13 +6230,14 @@ function openJob(id,preset){
 
   m.innerHTML=
     '<div class="modal-head">'+
-      '<h2>'+(isNew?'New work':esc(r.wqRef||'Work'))+'</h2>'+
+      '<h2>'+(raiseSrc?'New job from '+esc(raiseSrc.wqRef||'an earlier job'):isNew?'New work':esc(r.wqRef||'Work'))+'</h2>'+
       '<div id="jBuildingWarning"></div>'+
       '<button class="icon-btn" id="jobClose"><i data-lucide="x"></i></button>'+
     '</div>'+
     '<div class="modal-body">'+
+      (raiseSrc?'<p class="st-note">Carries the client, site and description from '+esc(raiseSrc.wqRef||'the earlier job')+'. It does not carry the value, contractor, dates or history. It gets its own job reference and stays linked to the earlier job.</p>':'')+
       '<div class="grid-2">'+
-        '<div class="field"><label>Job Ref</label><input id="jWq" value="'+esc(r.wqRef||'')+'" placeholder="Job-…"></div>'+
+        '<div class="field"><label>Job Ref</label><input id="jWq" value="'+esc(r.wqRef||'')+'" placeholder="Job-…"><div id="jWqMsg" class="ref-msg" hidden></div></div>'+
         '<div class="field"><label>Value (£)</label><input id="jVal" type="number" step="0.01" value="'+(r.value===''||r.value==null?'':r.value)+'"></div>'+
       '</div>'+
       '<div class="grid-2">'+
@@ -6222,6 +6324,18 @@ function openJob(id,preset){
   }
 
   fillStatusSelect(r.statusKey);
+  if(!isNew&&r.statusKey==='cancelled'&&!(reopenInfo(r)||{}).open){ jst.disabled=true; jst.title='The reopen window has passed. Raise a new job from this one.'; }
+
+  var wqIn=$('#jWq'), wqMsg=$('#jWqMsg');
+  function refCheck(){
+    var b=jobRefBlock({ref:wqIn.value,selfId:r.id,prevRef:isNew?'':r.wqRef,supplierId:'',raise:false});
+    if(!b||!b.id){ wqMsg.hidden=true; wqMsg.innerHTML=''; return b; }
+    wqMsg.hidden=false;
+    wqMsg.innerHTML=esc(b.msg)+' <button type="button" class="pin-link" id="jWqOpen">Open that job</button>';
+    var ob=$('#jWqOpen'); if(ob)ob.onclick=function(){ closeScrimModal('jobScrim','jobModal'); openJobPanel(b.id,'details'); };
+    return b;
+  }
+  wqIn.addEventListener('input',refCheck);
 
   function exceptionProbe(){
     return {id:r.id,clientId:jc.value,siteId:js.value,supplierId:$('#jSup').value,workExceptions:draftExceptions};
@@ -6322,6 +6436,7 @@ function openJob(id,preset){
           'Job created',
           nextTrack==='reactive'?'Reactive':'Quote Request'
         );
+        if(raiseSrc)linkJobs(raiseSrc,r,(raiseSrc.track==='reactive'&&nextTrack==='quote-request')?'reactive-follow-on':'raised-from');
       }else{
         if(nextTrack!==prevTrack){
           logEvent(
@@ -6370,8 +6485,10 @@ function openJob(id,preset){
       save();
       closeScrimModal('jobScrim','jobModal');
       render();
-      toast(isNew?'Work added':'Work saved');
+      toast(raiseSrc?'New job raised from '+(raiseSrc.wqRef||'the earlier job'):isNew?'Work added':'Work saved');
     },function(){
+      var refBlocked=jobRefBlock({ref:$('#jWq').value,selfId:r.id,prevRef:isNew?'':r.wqRef,supplierId:$('#jSup').value,prevSupplierId:isNew?'':r.supplierId,raise:!!raiseSrc});
+      if(refBlocked){ toast(refBlocked.msg); refCheck(); $('#jWq').focus(); return false; }
       var beforeIds=(r.workExceptions||[]).map(function(a){return a.id;}).sort().join('|');
       var afterIds=draftExceptions.map(function(a){return a.id;}).sort().join('|');
       if(beforeIds!==afterIds&&!canApproveRestrictedJob()){
@@ -6594,6 +6711,7 @@ var JOB_ACTIONS={
   'awaiting-works-eta':'Get a works date from the contractor',
   'awaiting-eta':'Get an arrival time from the contractor',
   'awaiting-attendance':'Confirm the contractor has attended',
+  'works-in-progress':'Confirm the works are finished',
   'awaiting-worksheets':'Chase the worksheets',
   'completed':'Send the job for invoicing',
   'invoiced':'Close the job'
@@ -6602,7 +6720,9 @@ function jobAction(r){
   var key=r.statusKey, keys=trackStatusKeys(jobTrack(r)), i=keys.indexOf(key), to, cur;
   if(key==='cancelled'){
     to=keys.indexOf(r.preCancelStatusKey)>=0?r.preCancelStatusKey:keys[0];
-    return {kind:'warn',head:'Cancelled',title:'This job was cancelled',text:'Reopen it if the work is back on. You will be asked why.',btn:'Reopen job',to:to};
+    var win=reopenInfo(r);
+    if(!win||!win.open)return {kind:'warn',head:'Cancelled',title:'This job was cancelled',text:'The '+REOPEN_DAYS+' day window to reopen has passed. Raise a new job from this one instead.',btn:'Raise a new job from this one',raise:true};
+    return {kind:'warn',head:'Cancelled',title:'This job was cancelled',text:'Reopen it if the work is back on. You will be asked why. '+reopenLeftText(win),btn:'Reopen job',to:to};
   }
   if(key==='on-hold'){
     to=keys.indexOf(r.preHoldStatusKey)>=0?r.preHoldStatusKey:keys[0];
@@ -6657,7 +6777,7 @@ function panelDetailsHtml(r){
   function row(k,v,cls){ return '<dt>'+esc(k)+'</dt><dd'+(cls?' class="'+cls+'"':'')+'>'+(v||'—')+'</dd>'; }
   var h=cancellationNoteHtml(r)+jobWorkCutoffHtml(r);
   h+='<div class="pn-act '+act.kind+'"><div class="pn-act-k">'+esc(act.head)+'</div><h3>'+esc(act.title)+'</h3><p>'+esc(act.text)+'</p>'+
-    (act.btn?'<button class="btn pri pn-big" data-pn-act="'+(act.edit?'edit':'go')+'">'+esc(act.btn)+'</button>':'')+'</div>';
+    (act.btn?'<button class="btn pri pn-big" data-pn-act="'+(act.raise?'raise':act.edit?'edit':'go')+'">'+esc(act.btn)+'</button>':'')+'</div>';
   h+='<dl class="pn-rows">'+
     row('Client',esc(jobClient(r)))+
     row('Site',esc(jobSite(r)))+
@@ -6667,6 +6787,7 @@ function panelDetailsHtml(r){
     row('Start',r.startDate?esc(fmtDate(r.startDate)):'')+
     row('Due',r.dueDate?esc(fmtDate(r.dueDate))+(late?' · overdue':''):'',late?'late':'')+
     row('Received',r.dateReceived?esc(fmtDate(r.dateReceived)):'')+
+    relatedRowsHtml(r)+
     row('Description',esc(r.description||''))+
     (r.stageOwner?row('Stage owner',esc(r.stageOwner)):'')+
     (r.actionOwner?row('Action owner',esc(r.actionOwner)):'')+
@@ -6679,7 +6800,7 @@ function panelDetailsHtml(r){
       '<div class="pj-hint">'+st.n+(st.n===1?' job':' jobs')+' · '+esc(money(st.value))+' · '+(st.complete?'complete':st.open+' still open')+'</div>';
     if(all.length>1) h+='<div class="pj-list pj-sum" style="margin-top:9px">'+all.map(function(w){ return projectJobCardHtml(w,w.id===r.id); }).join('')+'</div>';
   }
-  h+='<div class="pn-foot"><button class="btn" data-pn-act="edit"><i data-lucide="pencil"></i>Edit job</button></div>';
+  h+='<div class="pn-foot"><button class="btn" data-pn-act="edit"><i data-lucide="pencil"></i>Edit job</button><button class="btn" data-pn-act="raise" title="Opens a new job with this one\'s client, site and description"><i data-lucide="copy-plus"></i>Raise a new job from this one</button></div>';
   return h;
 }
 function panelDetailsMount(r,el){
@@ -6687,6 +6808,7 @@ function panelDetailsMount(r,el){
     var a=e.target.closest('[data-pn-act]');
     if(a){
       if(a.getAttribute('data-pn-act')==='edit'){ openJob(r.id); return; }
+      if(a.getAttribute('data-pn-act')==='raise'){ openJob(null,{raiseFrom:r.id}); return; }
       var act=jobAction(r); if(!act.to)return;
       setJobStatus(r,act.to,function(changed){ if(!changed)return; save(); render(); toast('Moved to '+statusLabel(r)); });
       return;
