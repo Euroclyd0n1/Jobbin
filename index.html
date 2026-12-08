@@ -1599,6 +1599,7 @@ var DEFAULT_STATUS_DEFINITIONS=[
   {key:'awaiting-works-eta',label:'Awaiting works ETA',bucket:'active',phase:'delivery',tracks:['quote-request'],order:6},
   {key:'awaiting-eta',label:'Awaiting ETA',bucket:'active',phase:'delivery',tracks:['reactive'],order:7},
   {key:'awaiting-attendance',label:'Awaiting attendance',bucket:'active',phase:'delivery',tracks:['quote-request','reactive'],order:8},
+  {key:'works-in-progress',label:'Works in progress',bucket:'active',phase:'delivery',tracks:['quote-request','reactive'],order:8.5},
   {key:'awaiting-worksheets',label:'Awaiting worksheets',bucket:'active',phase:'delivery',tracks:['quote-request','reactive'],order:9},
   {key:'completed',label:'Completed',bucket:'done',phase:'finish',tracks:['quote-request','reactive'],order:10},
   {key:'invoiced',label:'Invoiced',bucket:'closed',phase:'finish',tracks:['quote-request','reactive'],order:11},
@@ -1608,8 +1609,8 @@ var DEFAULT_STATUS_DEFINITIONS=[
 ];
 
 var DEFAULT_STATUS_SEQUENCES={
-  'quote-request':['awaiting-survey-eta','awaiting-survey','awaiting-quote','awaiting-quote-approval','quote-approved','awaiting-works-eta','awaiting-attendance','awaiting-worksheets','completed','invoiced','closed'],
-  reactive:['awaiting-eta','awaiting-attendance','awaiting-worksheets','completed','invoiced','closed']
+  'quote-request':['awaiting-survey-eta','awaiting-survey','awaiting-quote','awaiting-quote-approval','quote-approved','awaiting-works-eta','awaiting-attendance','works-in-progress','awaiting-worksheets','completed','invoiced','closed'],
+  reactive:['awaiting-eta','awaiting-attendance','works-in-progress','awaiting-worksheets','completed','invoiced','closed']
 };
 
 
@@ -2238,7 +2239,7 @@ function setAppearanceAccent(accent){
   if(view==='settings')render();
 }
 function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],bin:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
-var CURRENT_SCHEMA_VERSION=21;
+var CURRENT_SCHEMA_VERSION=22;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
   function(data){
@@ -2496,7 +2497,33 @@ var MIGRATIONS=[
     return data;
   },
   // v20 -> v21: the recycle bin. Everything except jobs goes here when deleted.
-  function(data){ if(!Array.isArray(data.bin))data.bin=[]; return data; }
+  function(data){ if(!Array.isArray(data.bin))data.bin=[]; return data; },
+  // v21 -> v22: jobs get a start date, and both tracks get a Works in progress status.
+  // The status is slotted in after Awaiting attendance. Nothing existing is renamed or moved.
+  function(data){
+    (data.works||[]).forEach(function(w){ if(typeof w.startDate!=='string')w.startDate=''; });
+    var cs=data.companySettings;
+    if(cs&&Array.isArray(cs.statusDefinitions)&&cs.statusDefinitions.length){
+      var KEY='works-in-progress', defs=cs.statusDefinitions, byKey={};
+      defs.forEach(function(d){ byKey[d.key]=d; });
+      if(!byKey[KEY]){
+        var after=byKey['awaiting-attendance'];
+        var def={key:KEY,label:'Works in progress',bucket:'active',phase:'delivery',tracks:['quote-request','reactive'],order:after&&isFinite(+after.order)?(+after.order+0.5):8.5};
+        defs.push(def); byKey[KEY]=def;
+      }
+      var seq=cs.statusSequences;
+      if(seq)['quote-request','reactive'].forEach(function(track){
+        var list=seq[track]; if(!Array.isArray(list)||list.indexOf(KEY)>=0)return;
+        var at=list.indexOf('awaiting-attendance');
+        if(at>=0)at=at+1; else at=list.indexOf('awaiting-worksheets');
+        if(at<0){ for(var i=0;i<list.length;i++){ var d=byKey[list[i]]; if(d&&(d.bucket==='done'||d.bucket==='closed')){ at=i; break; } } }
+        if(at<0)at=list.length;
+        list.splice(at,0,KEY);
+        if(byKey[KEY].tracks.indexOf(track)<0)byKey[KEY].tracks.push(track);
+      });
+    }
+    return data;
+  }
 ];
 
 /* ---- The one per-person settings store (V31.5.1A) ----
@@ -3477,31 +3504,25 @@ var boardFilters={
 };
 
 /* ---- The counts along the top of the Job Board (V31.7). Each count is also a filter.
-   Six is the cap: to add a seventh, one has to go. Colours come from the status roles,
+   Seven today (Luke, 8 Dec 2026). Think hard before adding an eighth. Colours come from the status roles,
    never written here. Every count is worked out from the rows left after the search,
    the column filters, the project and the Pinned filter, so the numbers never lie. ---- */
-var QUOTE_AGEING_DAYS=7;
-function daysInStatus(w){
-  var t=0, ev=(w&&w.events)||[];
-  for(var i=ev.length-1;i>=0;i--){ if(ev[i]&&ev[i].cat==='Status'&&ev[i].t){ t=ev[i].t; break; } }
-  if(!t&&w&&w.dateReceived){ var d=new Date(w.dateReceived+'T00:00:00'); if(!isNaN(d))t=d.getTime(); }
-  if(!t)return 0;
-  return Math.floor((Date.now()-t)/86400000);
-}
-function jobSiteClosed(w){ var hit=(w&&w.siteId)?siteById(w.siteId):null; return !!(hit&&buildingClosureInfo(hit.site)); }
+var START_SOON_DAYS=7;
 var BOARD_LENSES=[
-  {key:'active',label:'Active',icon:'activity',small:true,hint:'Jobs that are not finished',
+  {key:'active',label:'Open',icon:'activity',small:true,hint:'Jobs that are not finished',
     tone:function(){return STATUS_BUCKET_META.active;},test:function(w){return !statusIsFinished(w);}},
-  {key:'new',label:'New today',icon:'sparkles',hint:'Jobs received today',
-    tone:function(){return STATUS_BUCKET_META.open;},test:function(w){return !!w.dateReceived&&w.dateReceived===isoIn(0);}},
+  {key:'eta',label:'Awaiting ETA',icon:'clock',hint:'Jobs waiting for a date from the contractor',
+    tone:function(){return statusDefinitionVisualMeta({phase:'pre-work'});},test:function(w){return !statusIsFinished(w)&&/(^|-)eta$/.test(w.statusKey||'');}},
   {key:'quote',label:'Awaiting quote',icon:'file-text',hint:'Jobs waiting for a quote to come in',
     tone:function(){return STATUS_BUCKET_META.open;},test:function(w){return w.statusKey==='awaiting-quote';}},
-  {key:'ageing',label:'Quote ageing',icon:'hourglass',small:true,hint:'Waiting for a quote for '+QUOTE_AGEING_DAYS+' days or more',
-    tone:function(){return statusDefinitionVisualMeta({phase:'pre-work'});},test:function(w){return w.statusKey==='awaiting-quote'&&daysInStatus(w)>=QUOTE_AGEING_DAYS;}},
-  {key:'hold',label:'On hold',icon:'circle-pause',small:true,hint:'Jobs that are paused',
-    tone:function(){return STATUS_BUCKET_META['on-hold'];},test:function(w){return statusIsOnHold(w);}},
-  {key:'closedsite',label:'Closed sites',icon:'building-2',hint:'Open jobs at a building that is closed or due to close',
-    tone:function(){return STATUS_BUCKET_META.closed;},test:function(w){return !statusIsFinished(w)&&jobSiteClosed(w);}}
+  {key:'soon',label:'Start soon',icon:'calendar-days',hint:'Works due to start in the next '+START_SOON_DAYS+' days',
+    tone:function(){return statusDefinitionVisualMeta({phase:'delivery'});},test:function(w){return !!w.startDate&&w.startDate>=isoIn(0)&&w.startDate<=isoIn(START_SOON_DAYS)&&!statusIsFinished(w)&&!statusIsOnHold(w)&&w.statusKey!=='works-in-progress';}},
+  {key:'wip',label:'WIP',icon:'hammer',small:true,hint:'Works in progress',
+    tone:function(){return STATUS_BUCKET_META.active;},test:function(w){return w.statusKey==='works-in-progress';}},
+  {key:'overdue',label:'Overdue',icon:'triangle-alert',small:true,hint:'Past the due date, not finished and not on hold',
+    tone:function(){return statusDefinitionVisualMeta({phase:'exception'});},test:function(w){return nags(w);}},
+  {key:'hold',label:'On hold',icon:'circle-pause',hint:'Jobs that are paused',
+    tone:function(){return STATUS_BUCKET_META['on-hold'];},test:function(w){return statusIsOnHold(w);}}
 ];
 function boardLens(key){ return BOARD_LENSES.filter(function(l){return l.key===key;})[0]||null; }
 function lensMatch(lens,row){ return lens.test(workById(row.id)||row); }
@@ -3534,7 +3555,7 @@ function boardViewApply(st){
   var vals={};
   if(st.values&&typeof st.values==='object')Object.keys(st.values).forEach(function(k){ var f=st.values[k]; if(f&&typeof f==='object'&&f.type&&(BOARD_FIELD_TYPES[k]||k==='project'))vals[k]=Object.assign({},f); });
   boardFilters.values=vals;
-  boardFilters.hideCompleted=!!st.hideCompleted;
+  boardFilters.hideCompleted=false; /* the Active count does this job now */
   boardFilters.pinnedOnly=!!st.pinnedOnly;
 }
 /* Remember the page and the board view in the one per-person store, so a refresh
@@ -3566,6 +3587,7 @@ var BOARD_FIELD_TYPES={
   value:'number',
   status:'choice',
   nextAction:'text',
+  startDate:'date',
   dueDate:'date',
   project:'choice'
 };
@@ -4269,13 +4291,6 @@ function viewOverview(){
     '</div>'+
 
     '<button class="btn'+(boardFilters.pinnedOnly?' on':'')+'" id="togglePinned" aria-pressed="'+(boardFilters.pinnedOnly?'true':'false')+'" title="Show only the jobs you have pinned">'+PIN_SVG+'Pinned '+pinCountHtml()+'</button>'+
-    '<button class="btn" id="toggleCompleted" title="'+
-      (boardFilters.hideCompleted?'Show completed jobs':'Hide completed jobs')+
-    '">'+
-      '<i data-lucide="'+
-        (boardFilters.hideCompleted?'eye':'eye-off')+
-      '"></i>'+
-    '</button>'+
     (
   hasBoardState()
     ? '<button class="btn" id="clearBoardFilters" '+
@@ -4318,6 +4333,7 @@ function viewOverview(){
   '<th>'+boardHeader('value','Value')+'</th>'+
   '<th>'+boardHeader('status','Status')+'</th>'+
   '<th class="hide-sm">'+boardHeader('nextAction','Next action')+'</th>'+
+  '<th class="hide-sm">'+boardHeader('startDate','Start')+'</th>'+
   '<th>'+boardHeader('dueDate','Due')+'</th>'+
   '<th>Updates</th>'+
 '</tr>'+
@@ -4359,7 +4375,8 @@ function rowHtml(r){
     '<td class="edit" data-f="value"><span class="val">'+money(r.value)+'</span></td>'+
     '<td data-f="status"><span class="pill" data-status style="color:'+m.c+';background:'+m.bg+'">'+esc(statusLabel(live))+'</span></td>'+
     '<td class="edit hide-sm" data-f="nextAction" style="max-width:180px">'+esc(r.nextAction||'—')+'</td>'+
-    '<td class="edit" data-f="dueDate" style="'+(overdue?'color:var(--red);font-weight:650':'')+'">'+fmtDate(r.dueDate)+'</td>'+
+    '<td class="edit hide-sm" data-f="startDate">'+fmtDate(r.startDate||'')+'</td>'+
+    '<td class="edit" data-f="dueDate" style=""'+(overdue?'color:var(--red);font-weight:650':'')+'">'+fmtDate(r.dueDate)+'</td>'+
     '<td><button class="comment-btn" data-comment title="Open updates"><i data-lucide="message-square"></i><span class="n">'+cc+'</span>'+(hasPin?'<span class="pindot"></span>':'')+'</button></td>'+
   '</tr>';
 }
@@ -4367,7 +4384,7 @@ function rowHtml(r){
 function startEdit(td){
   if(td.querySelector('input,select'))return;
   var id=rowIdOf(td),f=td.dataset.f,rec=workById(id),cur=rec[f]==null?'':rec[f];
-  if(f==='dueDate'){
+  if(f==='dueDate'||f==='startDate'){
     var accessWarning=closedBuildingMessage(rec.siteId);
     if(accessWarning)toast(accessWarning);
   }
@@ -4375,7 +4392,7 @@ function startEdit(td){
   if(f==='site'){ if(!rec.clientId){ toast('Pick a client first'); return; } openCellDropdown(td,[''].concat(offeredSitesFor(rec.clientId,rec.siteId).map(function(s){return {value:s.id,label:s.name};})),rec.siteId||'',function(v){ var blocked=jobLinkBlock(rec,{clientId:rec.clientId,siteId:v,supplierId:rec.supplierId}); if(blocked){toast(blocked);return;} if(v!==rec.siteId){ rec.siteId=v; rec.site=''; logEvent(rec,'Site', jobSite(rec)); } save(); render(); }); return; }
   if(f==='supplier'){ openCellDropdown(td,[''].concat(offeredScps(rec.supplierId).map(function(p){return {value:p.id,label:p.company};})),rec.supplierId||'',function(v){ var blocked=jobLinkBlock(rec,{clientId:rec.clientId,siteId:rec.siteId,supplierId:v}); if(blocked){toast(blocked);return;} if(v!==rec.supplierId){ rec.supplierId=v; rec.supplier=''; logEvent(rec,'Supplier', jobSupplier(rec)); } save(); render(); }); return; }
   var el;
-  if(f==='dueDate'||f==='dateReceived'){ el=document.createElement('input'); el.type='date'; el.value=cur; }
+  if(f==='dueDate'||f==='startDate'||f==='dateReceived'){ el=document.createElement('input'); el.type='date'; el.value=cur; }
   else if(f==='value'){ el=document.createElement('input'); el.type='number'; el.step='0.01'; el.value=cur; }
   else { el=document.createElement('input'); el.value=cur; }
   el.className='cell-input'; td.innerHTML=''; td.appendChild(el); el.focus(); if(el.select)try{el.select();}catch(e){}
@@ -4386,6 +4403,7 @@ function startEdit(td){
     if(rec[f]!==prev){
       if(f==='value') logEvent(rec,'Value', money(rec.value));
       else if(f==='dueDate') logEvent(rec,'Due date', fmtDate(rec.dueDate));
+      else if(f==='startDate') logEvent(rec,'Start date', rec.startDate?fmtDate(rec.startDate):'removed');
       else if(f==='supplier') logEvent(rec,'Supplier', rec.supplier||'');
       else if(f==='nextAction') logEvent(rec,'Next action', rec.nextAction||'');
       else if(f==='stageOwner') logEvent(rec,'Stage owner', rec.stageOwner||'');
@@ -5850,11 +5868,6 @@ if(sortButton){
   render();
   return;
 }
-      if(e.target.closest('#toggleCompleted')){
-  boardFilters.hideCompleted=!boardFilters.hideCompleted;
-  render();
-  return;
-}
       var pc=e.target.closest('[data-pchip]'); if(pc){ setProjectFilter(pc.getAttribute('data-pchip')); return; }
       var sb=e.target.closest('[data-sel]'); if(sb){ var sid=rowIdOf(sb); if(sid){ if(boardSel[sid])delete boardSel[sid]; else boardSel[sid]=true; refreshSelUI(); } return; }
       if(e.target.closest('[data-selall]')){
@@ -6048,8 +6061,8 @@ function exportCSV(){
   try{
     var rows=filteredRows();
     if(!rows.length){ toast('Nothing to export. No jobs match this view.'); return; }
-    var cols=[['wqRef','Job Ref'],['client','Client'],['site','Site'],['description','Description'],['supplier','Supplier'],['value','Value (£)'],['status','Status'],['nextAction','Next Action'],['dueDate','Due Date'],['dateReceived','Date Received'],['stageOwner','Stage Owner'],['actionOwner','Action Owner'],['summary','Summary'],['project','Project'],['projectName','Project name']];
-    var isDate={dueDate:1,dateReceived:1};
+    var cols=[['wqRef','Job Ref'],['client','Client'],['site','Site'],['description','Description'],['supplier','Supplier'],['value','Value (£)'],['status','Status'],['nextAction','Next Action'],['startDate','Start Date'],['dueDate','Due Date'],['dateReceived','Date Received'],['stageOwner','Stage Owner'],['actionOwner','Action Owner'],['summary','Summary'],['project','Project'],['projectName','Project name']];
+    var isDate={startDate:1,dueDate:1,dateReceived:1};
     var ukDate=function(v){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'')); return m?m[3]+'-'+m[2]+'-'+m[1]:(v||''); };
     var qq=function(v){ v=(v==null?'':String(v)); if(/^[=+\-@\t\r]/.test(v))v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
     var lines=[cols.map(function(c){return qq(c[1]);}).join(',')];
@@ -6098,6 +6111,7 @@ function openJob(id,preset){
     stageOwner:'',
     actionOwner:'',
     nextAction:'',
+    startDate:'',
     dueDate:'',
     dateReceived:isoIn(0),
     summary:'',
@@ -6156,7 +6170,8 @@ function openJob(id,preset){
       '</div>'+
       '<div class="field"><label>Next action</label><input id="jNext" value="'+esc(r.nextAction||'')+'"></div>'+
       '<div class="grid-2">'+
-        '<div class="field"><label>Due date</label><input id="jDue" type="date" value="'+esc(r.dueDate||'')+'"></div>'+
+        '<div class="field"><label>Start date</label><input id="jStart" type="date" value="'+esc(r.startDate||'')+'" title="The day the works are due to start on site"></div>'+
+        '<div class="field"><label>Due date</label><input id="jDue" type="date" value="'+esc(r.dueDate||'')+'" title="The day the job must be finished by"></div>'+
         '<div class="field"><label>Date received</label><input id="jRec" type="date" value="'+esc(r.dateReceived||'')+'"></div>'+
       '</div>'+
       '<div class="field"><label>Summary comments</label><textarea id="jSum">'+esc(r.summary||'')+'</textarea></div>'+
@@ -6266,6 +6281,7 @@ function openJob(id,preset){
 
   $('#jSave').addEventListener('click',function(){
     var prevDue=r.dueDate;
+    var prevStart=r.startDate||'';
     var prevValue=r.value;
     var prevClient=r.clientId;
     var prevSite=r.siteId;
@@ -6295,6 +6311,7 @@ function openJob(id,preset){
       r.actionOwner=$('#jAction').value.trim();
       r.nextAction=$('#jNext').value.trim();
       r.dueDate=$('#jDue').value;
+      r.startDate=$('#jStart').value;
       r.dateReceived=$('#jRec').value;
       r.summary=$('#jSum').value.trim();
 
@@ -6316,6 +6333,10 @@ function openJob(id,preset){
 
         if(r.dueDate!==prevDue){
           logEvent(r,'Due date',fmtDate(r.dueDate));
+        }
+
+        if((r.startDate||'')!==prevStart){
+          logEvent(r,'Start date',r.startDate?fmtDate(r.startDate):'removed');
         }
 
         if(String(r.value)!==String(prevValue)){
@@ -6643,6 +6664,7 @@ function panelDetailsHtml(r){
     row('Contractor',esc(jobSupplier(r)))+
     row('Track',jobTrack(r)==='reactive'?'Reactive':'Quote Request')+
     row('Value',r.value===''||r.value==null?'':esc(money(r.value)))+
+    row('Start',r.startDate?esc(fmtDate(r.startDate)):'')+
     row('Due',r.dueDate?esc(fmtDate(r.dueDate))+(late?' · overdue':''):'',late?'late':'')+
     row('Received',r.dateReceived?esc(fmtDate(r.dateReceived)):'')+
     row('Description',esc(r.description||''))+
