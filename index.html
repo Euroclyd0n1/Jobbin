@@ -547,6 +547,26 @@ td.edit:hover{ box-shadow:inset 0 0 0 1px var(--line); border-radius:5px; }
 .cell-opt.hl{ background:var(--surface-2); color:var(--ink); }
 .cell-head{ padding:7px 10px 3px; font-size:0.68rem; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:var(--ink-3); white-space:normal; max-width:260px; }
 .cell-opt.muted{ color:var(--ink-3); font-style:italic; }
+.cell-opt.dim{ color:var(--ink-3); }
+.cell-sub{ margin-left:8px; font-size:0.72rem; color:var(--amber-deep); font-style:italic; }
+.ftag{ display:inline-block; flex:none; font-size:0.62rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; padding:1px 6px; border-radius:999px; background:var(--accent-soft); color:var(--accent-deep); margin-left:6px; }
+.ftag.ws{ background:var(--amber-soft); color:var(--amber-deep); }
+.tl-file.img{ position:relative; }
+.tl-file.img .ftag{ position:absolute; left:5px; bottom:5px; margin:0; background:rgba(0,0,0,.68); color:#fff; }
+.pn-ftag{ font:inherit; font-size:0.72rem; padding:1px 4px; border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--ink-2); }
+.pn-need{ font-size:0.8rem; color:var(--amber-deep); font-weight:600; margin-top:8px; }
+.auto-na{ color:var(--ink-3); font-style:italic; }
+.gate-list{ margin:0 0 12px 18px; padding:0; font-size:0.88rem; color:var(--ink); }
+.gate-list li{ margin:3px 0; }
+.chase-chip{ display:inline-flex; align-items:center; margin-left:8px; font-size:0.7rem; font-weight:700; padding:1px 8px; border-radius:999px; white-space:nowrap; border:1px solid var(--line); background:var(--surface-2); color:var(--ink-3); vertical-align:middle; }
+.chase-chip.soon{ background:var(--amber-soft); color:var(--amber-deep); border-color:var(--amber); }
+.chase-chip.hot{ background:var(--red-soft); color:var(--red); border-color:var(--red); }
+.chase-chip.back{ background:var(--blue-soft); color:var(--blue); border-color:var(--blue); }
+.chase-row{ display:grid; grid-template-columns:minmax(0,1fr) 78px auto; align-items:center; gap:12px; padding:8px 0; border-top:1px solid var(--line); font-size:0.88rem; }
+.chase-row:first-of-type{ border-top:0; }
+.chase-row input[type=number]{ width:78px; padding:6px 8px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--paper); color:var(--ink); }
+.chase-row label{ display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--ink-2); white-space:nowrap; }
+.chase-head{ display:grid; grid-template-columns:minmax(0,1fr) 78px auto; gap:12px; font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-3); padding-bottom:4px; }
 .wqlink{ display:inline-flex; align-items:center; gap:5px; font-weight:650; color:var(--accent); cursor:pointer; }
 .wqlink i{ width:13px; height:13px; opacity:.6; }
 .wqlink:hover{ text-decoration:underline; }
@@ -563,7 +583,7 @@ tbody tr:hover .pin-btn .pin-ico, .pin-btn:focus-visible .pin-ico{ opacity:.45; 
 .pin-btn.head .pin-ico{ opacity:.5; }
 .pin-btn.head.on .pin-ico{ opacity:1; }
 @media (hover:none){ .pin-btn .pin-ico{ opacity:.35; } .pin-btn.on .pin-ico{ opacity:1; } }
-th.col-pin, td.col-pin{ width:30px; padding-left:2px; padding-right:0; }
+th.col-pin, td.col-pin{ width:24px; padding-left:0; padding-right:0; }
 .btn.on{ border-color:var(--accent); background:var(--accent-soft); color:var(--accent-deep); }
 .btn .pin-ico{ width:15px; height:15px; }
 .pin-n{ font-size:0.72rem; background:var(--surface-2); border-radius:20px; padding:0 7px; color:var(--ink-2); }
@@ -581,7 +601,7 @@ th.col-pin, td.col-pin{ width:30px; padding-left:2px; padding-right:0; }
    window. The board can now be scrolled sideways when it is wider than the
    screen, instead of being cut off. ---- */
 .tbl-wrap{ overflow-x:auto; overflow-y:hidden; }
-th.col-sel, td.col-sel{ width:34px; padding-left:12px; padding-right:0; }
+th.col-sel, td.col-sel{ width:30px; padding-left:8px; padding-right:0; }
 .cb-btn{ display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; padding:0; border-radius:6px; }
 .cb{ display:inline-block; position:relative; width:16px; height:16px; border:1.5px solid var(--ink-3); border-radius:5px; background:var(--paper); transition:opacity .12s, background .12s; }
 .cb.on{ background:var(--accent); border-color:var(--accent); }
@@ -747,9 +767,9 @@ body.resizing-panel{ cursor:col-resize; user-select:none; -webkit-user-select:no
 .trk.q{ color:var(--blue); background:var(--blue-soft); }
 .pnote{ display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--red); margin-left:5px; flex:0 0 auto; }
 .board-tbl tbody tr{ background:var(--surface); }
-.board-tbl th.col-sel, .board-tbl td.col-sel{ position:sticky; left:0; z-index:3; width:46px; min-width:46px; max-width:46px; box-sizing:border-box; background:inherit; }
-.board-tbl th.col-pin, .board-tbl td.col-pin{ position:sticky; left:46px; z-index:3; width:32px; min-width:32px; max-width:32px; box-sizing:border-box; background:inherit; }
-.board-tbl th.col-ref, .board-tbl td.col-ref{ position:sticky; left:78px; z-index:3; background:inherit; box-shadow:inset -1px 0 0 var(--line), 8px 0 8px -8px rgba(0,0,0,.22); }
+.board-tbl th.col-sel, .board-tbl td.col-sel{ position:sticky; left:0; z-index:3; width:34px; min-width:34px; max-width:34px; box-sizing:border-box; background:inherit; }
+.board-tbl th.col-pin, .board-tbl td.col-pin{ position:sticky; left:34px; z-index:3; width:26px; min-width:26px; max-width:26px; box-sizing:border-box; background:inherit; }
+.board-tbl th.col-ref, .board-tbl td.col-ref{ position:sticky; left:60px; padding-left:6px; z-index:3; background:inherit; box-shadow:inset -1px 0 0 var(--line), 8px 0 8px -8px rgba(0,0,0,.22); }
 .board-tbl thead th.col-sel, .board-tbl thead th.col-pin, .board-tbl thead th.col-ref{ background:var(--surface-2); z-index:5; }
 .board-tbl th{ position:relative; }
 .hid-mark{ position:absolute; left:-2px; top:0; bottom:0; width:7px; border-left:3px double var(--ink-2); cursor:pointer; z-index:6; }
@@ -2342,8 +2362,8 @@ function setAppearanceAccent(accent){
   if(view==='settings')render();
 }
 function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],bin:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
-var APP_VERSION='31.8';
-var CURRENT_SCHEMA_VERSION=27;
+var APP_VERSION='32.2';
+var CURRENT_SCHEMA_VERSION=28;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
   function(data){
@@ -2698,6 +2718,11 @@ var MIGRATIONS=[
         if(st.areaId&&!out.some(function(a){return a.id===st.areaId&&a.mgrId===m.id;}))st.areaId='';
       }); });
     });
+    return data;
+  },
+  // v27 -> v28: every file on a job carries a tag. Untagged files become Photo.
+  function(data){
+    (data.works||[]).forEach(function(w){ (w.comments||[]).forEach(function(c){ (c.attachments||[]).forEach(function(a){ if(a&&!a.tag)a.tag='photo'; }); }); });
     return data;
   }
 ];
@@ -3368,7 +3393,7 @@ function openCellDropdown(anchor,opts,cur,onPick){
   menu.innerHTML=opts.map(function(o){
     if(o&&o.heading!=null)return '<div class="cell-head">'+esc(o.heading)+'</div>';
     var v=(o&&o.value!=null)?o.value:o; var lbl=(o&&o.label!=null)?o.label:(v===''?'— None —':v); var muted=(v==='')?' muted':'';
-    return '<button type="button" role="option" class="cell-opt'+(v===cur?' on':'')+muted+'" data-v="'+esc(v)+'"'+((o&&o.c)?' style="color:'+o.c+'"':'')+'>'+esc(lbl)+'</button>';
+    return '<button type="button" role="option" class="cell-opt'+(v===cur?' on':'')+muted+((o&&o.dim)?' dim':'')+'" data-v="'+esc(v)+'"'+((o&&o.c&&!o.dim)?' style="color:'+o.c+'"':'')+'>'+esc(lbl)+((o&&o.sub)?'<span class="cell-sub">'+esc(o.sub)+'</span>':'')+'</button>';
   }).join('');
   document.body.appendChild(menu);
   var r=anchor.getBoundingClientRect();
@@ -3710,7 +3735,7 @@ function attentionFor(kind,rec){
     if(!rec.dueDate||statusIsFinished(rec)||statusIsOnHold(rec))return null;
     date=rec.dueDate;
   }else{
-    if(rec.done||rec.kind!=='task')return null;
+    if(rec.done||rec.kind!=='task'||rec.chaseJobId)return null;
     /* Waiting on someone: chase on the defer date, else the due date, else straight away.
        Chasing comes before migration. Only a passed due date sends it there. */
     if(rec.waitingOn&&!(rec.due&&rec.due<today)){ date=lineChaseDay(rec); chase=true; }
@@ -3729,6 +3754,7 @@ function updateNavCounts(){
 function render(){
   var _sw=document.querySelector('#boardBody .tbl-wrap'), _sl=_sw?_sw.scrollLeft:0, _st=_sw?_sw.scrollTop:0;
   closeCellMenu();
+  try{ chaseSync(); }catch(e){}
   updateNavCounts();
   try{ renderSubnav(); }catch(e){}
   var c=$('#content'); if(!c)return;
@@ -3768,6 +3794,8 @@ var START_SOON_DAYS=7;
 var BOARD_LENSES=[
   {key:'active',label:'Open',icon:'activity',small:true,hint:'Jobs that are not finished',
     tone:function(){return STATUS_BUCKET_META.active;},test:function(w){return !statusIsFinished(w);}},
+  {key:'chase',label:'To chase',icon:'phone-call',small:true,hint:'Jobs that have sat in a status longer than your limit',
+    tone:function(){return statusDefinitionVisualMeta({phase:'exception'});},test:function(w){return chaseInfo(w).state==='due';}},
   {key:'eta',label:'Awaiting ETA',icon:'clock',hint:'Jobs waiting for a date from the contractor',
     tone:function(){return statusDefinitionVisualMeta({phase:'pre-work'});},test:function(w){return !statusIsFinished(w)&&/(^|-)eta$/.test(w.statusKey||'');}},
   {key:'quote',label:'Awaiting quote',icon:'file-text',hint:'Jobs waiting for a quote to come in',
@@ -3906,14 +3934,15 @@ function bulkStatusMenu(btn){
   var opts=(common||[]).map(statusByKey).filter(Boolean).map(function(st){ return {value:st.key,label:st.label,c:statusDefinitionVisualMeta(st).c}; });
   openCellDropdown(btn,opts,'',function(key){
     if(key==='cancelled'){ bulkCancelDialog(selIds()); return; }
-    var next=statusByKey(key), moved=0, skipped=0;
+    var next=statusByKey(key), moved=0, skipped=0, held=0;
     selIds().map(workById).forEach(function(w){
       if(w.statusKey===key)return;
       if(w.statusKey==='cancelled'){ skipped++; return; }
+      if(paperworkMissing(w,key).length){ held++; return; }
       if(key==='on-hold')w.preHoldStatusKey=w.statusKey;
-      w.statusKey=key; w.status=next.label; logEvent(w,'Status',next.label); moved++;
+      w.statusKey=key; w.status=next.label; if(key!=='on-hold')w.holdUntil=''; else w.holdUntil=''; chaseCloseTasks(w,true); logEvent(w,'Status',next.label); moved++;
     });
-    bulkDone(moved+(moved===1?' job':' jobs')+' moved to '+next.label+(skipped?'. '+skipped+' cancelled '+(skipped===1?'job was':'jobs were')+' left alone, reopen those one by one.':''));
+    bulkDone(moved+(moved===1?' job':' jobs')+' moved to '+next.label+(skipped?'. '+skipped+' cancelled '+(skipped===1?'job was':'jobs were')+' left alone, reopen those one by one.':'')+(held?'. '+held+(held===1?' job needs':' jobs need')+' a worksheet first, move '+(held===1?'it':'those')+' one by one.':''));
   });
 }
 function bulkSupplierMenu(btn){
@@ -4125,6 +4154,11 @@ function viewDashboard(){
 var  items=[];
 
 w.forEach(function(x){ var a=attentionFor('job',x); if(a){ items.push({kind:'job',date:a.date,over:a.over,job:x}); } });
+w.forEach(function(x){
+  var ci=chaseInfo(x);
+  if(ci.state==='due')items.push({kind:'chase',date:addDaysIso(localDateKey(ci.since),ci.limit),over:true,job:x,ci:ci});
+  else if(ci.state==='back')items.push({kind:'hold',date:ci.until,over:true,job:x,ci:ci});
+});
 items=items.concat(weeklyReviewRows(today).filter(function(it){ return !dashPinned||(it.line&&it.line.linkedWorkId&&pinSetD[it.line.linkedWorkId]); }));
 items.sort(function(a,b){ return  a.date<b.date?-1:(a.date>b.date?1:0); });
 
@@ -4133,6 +4167,19 @@ var  overdue=items.filter(function(it){return  it.over;}).length;
   var attnHtml='';
   if(items.length){
   var attentionRow=function(it){
+    if(it.kind==='chase'||it.kind==='hold'){
+      var cj=it.job, cm=statusVisualMeta(cj), chasing=it.kind==='chase';
+      return '<div class="attn-row" data-attn="'+cj.id+'">'+
+        '<span class="attn-tag '+(chasing?'now':'decide')+'"><i data-lucide="'+(chasing?'phone-call':'calendar')+'"></i>'+(chasing?'Chase now':'Back from hold')+'</span>'+
+        '<div class="attn-main"><div class="attn-ref">'+esc(cj.wqRef||'—')+' · '+esc(jobClient(cj)||'')+(jobSite(cj)?' · '+esc(jobSite(cj)):'')+'</div><div class="attn-desc">'+esc(chasing?(cj.description||''):'You parked this until '+fmtDate(it.date))+' <span class="pill" style="color:'+cm.c+';background:'+cm.bg+'">'+esc(statusLabel(cj))+'</span></div></div>'+
+        '<span class="attn-due" style="'+(chasing?'color:var(--red)':'')+'">'+(chasing?it.ci.days+' days in status':'back on '+fmtDate(it.date))+'</span>'+
+        '<div class="attn-actions">'+(chasing?
+          '<button type="button" class="btn sm" data-chase-act="chased" data-job-id="'+cj.id+'">Chased · again in '+chaseCfg().again+' days</button>'+
+          '<label class="btn sm attn-pick">→ Chase on…<input type="date" data-chase-until="'+cj.id+'" min="'+isoIn(0)+'" aria-label="Chase '+esc(cj.wqRef||'job')+' on" title="Chase on"></label>':
+          '<button type="button" class="btn sm" data-chase-act="offhold" data-job-id="'+cj.id+'">Take off hold</button>'+
+          '<label class="btn sm attn-pick">→ Keep until…<input type="date" data-hold-until="'+cj.id+'" min="'+isoIn(1)+'" aria-label="Keep '+esc(cj.wqRef||'job')+' on hold until" title="Keep on hold until"></label>')+
+        '</div></div>';
+    }
     if(it.kind==='job'){
       var m=statusVisualMeta(it.job);
       return '<div class="attn-row" data-attn="'+it.job.id+'">'+
@@ -4204,7 +4251,7 @@ var  overdue=items.filter(function(it){return  it.over;}).length;
 }
 var q='';
 function boardDisplayRow(w){
-  var o=Object.assign({},w,{type:jobTrackLabel(w),client:jobClient(w),site:jobSite(w),supplier:jobSupplier(w),status:statusLabel(w),project:projectCodeOf(w),projectName:(projectOf(w)||{}).name||''});
+  var o=Object.assign({},w,{type:jobTrackLabel(w),client:jobClient(w),site:jobSite(w),supplier:jobSupplier(w),status:statusLabel(w),project:projectCodeOf(w),projectName:(projectOf(w)||{}).name||'',nextAction:nextActionOf(w)});
   customCols().forEach(function(c){ o[c.id]=ccValue(w,c); });
   return o;
 }
@@ -4904,8 +4951,8 @@ function rowHtml(r){
     td('description','edit','data-f="description" style="max-width:260px"'+tip(r.description),esc(r.description||'—'))+
     td('supplier','edit hide-sm','data-f="supplier"'+tip(r.supplier),esc(r.supplier||'—'))+
     td('value','edit','data-f="value"','<span class="val">'+money(r.value)+'</span>')+
-    td('status','','data-f="status"','<span class="pill" data-status style="color:'+m.c+';background:'+m.bg+'">'+esc(statusLabel(live))+'</span>')+
-    td('nextAction','edit hide-sm','data-f="nextAction" style="max-width:180px"'+tip(r.nextAction),esc(r.nextAction||'—'))+
+    td('status','','data-f="status"','<span class="pill" data-status style="color:'+m.c+';background:'+m.bg+'">'+esc(statusLabel(live))+'</span>'+chaseChipHtml(live))+
+    td('nextAction','edit hide-sm','data-f="nextAction" style="max-width:180px"'+tip(r.nextAction),(nextActionIsAuto(live)&&r.nextAction)?'<span class="auto-na" title="Worked out from the status. Type your own to replace it.">'+esc(r.nextAction)+'</span>':esc(r.nextAction||'—'))+
     td('startDate','edit hide-sm','data-f="startDate"',fmtDate(r.startDate||''))+
     td('dueDate','edit','data-f="dueDate"'+(overdue?' style="color:var(--red);font-weight:650"':''),fmtDate(r.dueDate))+
     customCols().map(function(c){ return ccCellHtml(r,c,td); }).join('')+
@@ -5110,6 +5157,7 @@ function setJobStatus(rec,key,onDone,beforeApply){
     }
   }
 
+  var gateMiss=paperworkMissing(rec,key);
   function apply(reason){
     if(beforeApply&&beforeApply()===false)return;
     if(key==='on-hold'&&prev!=='on-hold'){
@@ -5122,6 +5170,8 @@ function setJobStatus(rec,key,onDone,beforeApply){
 
     rec.statusKey=key;
     rec.status=next.label;
+    if(key!=='on-hold')rec.holdUntil='';
+    chaseCloseTasks(rec,true);
 
     if(key==='cancelled'){
       logEvent(rec,'Cancelled',reason);
@@ -5138,24 +5188,30 @@ function setJobStatus(rec,key,onDone,beforeApply){
     }
   }
 
-  if(key==='cancelled'){
-    requestStatusReason(rec,'cancelled',next.label,apply);
-    return;
+  function proceed(){
+    if(key==='cancelled'){
+      requestStatusReason(rec,'cancelled',next.label,apply);
+      return;
+    }
+    if(reopening){
+      requestStatusReason(rec,'reopened',next.label,apply);
+      return;
+    }
+    if(key==='on-hold'&&prev!=='on-hold'){
+      requestHoldDate(rec,next,apply);
+      return;
+    }
+    apply('');
   }
-
-  if(reopening){
-    requestStatusReason(rec,'reopened',next.label,apply);
-    return;
-  }
-
-  apply('');
+  if(gateMiss.length){ requestPaperworkOverride(rec,next,gateMiss,proceed); return; }
+  proceed();
 }
 
 /* Click the status and pick any status directly, instead of clicking through every one in between. */
 function openStatusMenu(pill){
   var rec=workById(rowIdOf(pill));
   if(!rec)return;
-  var opts=jobStatusChoices(rec).map(function(st){ var meta=statusDefinitionVisualMeta(st); return {value:st.key,label:st.label,c:meta.c}; });
+  var opts=jobStatusChoices(rec).map(function(st){ var meta=statusDefinitionVisualMeta(st), miss=paperworkMissing(rec,st.key); return {value:st.key,label:st.label,c:meta.c,dim:miss.length>0,sub:miss.length?'needs '+paperworkShort(miss):''}; });
   openCellDropdown(pill,opts,rec.statusKey,function(key){
     setJobStatus(rec,key,function(changed){
       if(!changed)return;
@@ -5713,6 +5769,7 @@ function viewSettings(){
     '<div id="tradeChips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">'+DB.trades.map(function(t){return '<span class="tag" style="display:inline-flex;align-items:center;gap:6px">'+esc(t)+'<button class="trm" data-rmmaster="'+esc(t)+'" style="width:18px;height:18px"><i data-lucide="x"></i></button></span>';}).join('')+'</div>'+
     '<div style="display:flex;gap:8px"><input id="newTrade" placeholder="Add a trade…" style="flex:1 1 auto;padding:9px 11px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);outline:none"><button class="btn pri" id="addTradeBtn"><i data-lucide="plus"></i>Add</button></div>'+
     '</div>'+
+    chaseSettingsHtml()+
     templatesSettingsHtml()+
 ''+'';
   var look=''+
@@ -6431,6 +6488,15 @@ function bindView(){
       if(e.target.closest('[data-weekly-finish]')){setPref('weeklyReviewFinished',isoIn(0));render();return;}
       var pickBox=e.target.closest('[data-attn-date],[data-attn-defer]');
       if(pickBox){ if(pickBox.showPicker){ try{ pickBox.showPicker(); }catch(x){} } return; }
+      var cact=e.target.closest('[data-chase-act]');
+      if(cact){
+        var cjob=workById(cact.getAttribute('data-job-id')); if(!cjob)return;
+        if(cact.getAttribute('data-chase-act')==='chased'){ chaseDone(cjob.id); return; }
+        var back=jobAction(cjob); if(back&&back.to)setJobStatus(cjob,back.to,function(ch){ if(!ch)return; save(); render(); toast('Moved to '+statusLabel(cjob)); });
+        return;
+      }
+      var chPick=e.target.closest('[data-chase-until],[data-hold-until]');
+      if(chPick){ if(chPick.showPicker){ try{ chPick.showPicker(); }catch(x){} } return; }
       var action=e.target.closest('[data-attn-action]');
       if(action){
         var task=lineById(action.getAttribute('data-task-id')), act=action.getAttribute('data-attn-action');
@@ -6447,6 +6513,8 @@ function bindView(){
       var t=e.target.closest('[data-attntask]'); if(t){ lineOpenEditor(t.getAttribute('data-attntask')); return; }
     };
     c.onchange=function(e){
+      var cu=e.target.closest('[data-chase-until]'); if(cu&&validIsoDate(cu.value)){ chaseDone(cu.getAttribute('data-chase-until'),cu.value); return; }
+      var hu=e.target.closest('[data-hold-until]'); if(hu&&validIsoDate(hu.value)){ var hj=workById(hu.getAttribute('data-hold-until')); if(hj){ hj.holdUntil=hu.value; save(); render(); toast('Kept on hold until '+fmtDayLong(hu.value)); } return; }
       var dp=e.target.closest('[data-attn-defer]'); if(dp&&validIsoDate(dp.value)){ var tk=lineById(dp.getAttribute('data-attn-defer')); if(tk){ tk.defer=dp.value; save(); render(); toast('Chase on '+fmtDayLong(dp.value)); } return; }
       var pick=e.target.closest('[data-attn-date]'); if(!pick||!validIsoDate(pick.value))return;
       var task=lineById(pick.getAttribute('data-attn-date')); if(task)moveDue(task,pick.value);
@@ -6714,6 +6782,9 @@ if((b=e.target.closest('[data-editscp]'))){
     };
     c.onchange=function(e){
       var tf=e.target.closest&&e.target.closest('[data-tf]'); if(tf){ templateFieldChanged(tf); return; }
+      if(e.target.id==='chaseAgain'){ var cg=chaseCfgEdit(), nv=Math.round(+e.target.value); cg.again=(nv>=1&&nv<=30)?nv:3; save(); e.target.value=cg.again; toast('Chase again in '+cg.again+' days'); return; }
+      var cd=e.target.closest&&e.target.closest('[data-chase-days]'); if(cd){ var cg2=chaseCfgEdit(), dv=Math.round(+cd.value); cg2.limits[cd.getAttribute('data-chase-days')]=(cd.value!==''&&dv>=1)?Math.min(90,dv):0; save(); cd.value=cg2.limits[cd.getAttribute('data-chase-days')]||''; toast(cg2.limits[cd.getAttribute('data-chase-days')]?'Chase after '+cg2.limits[cd.getAttribute('data-chase-days')]+' days':'Never asks for this status'); return; }
+      var ct=e.target.closest&&e.target.closest('[data-chase-task]'); if(ct){ var cg3=chaseCfgEdit(); cg3.tasks[ct.getAttribute('data-chase-task')]=!!ct.checked; save(); toast(ct.checked?'A Dot Log task will be added too':'No Dot Log task for this status'); return; }
       if(e.target.id==='impFile'){ impPickFile(e,'clients'); return; }
       if(e.target.id==='impFileInt'){ impPickFile(e,'internal'); return; }
       if(e.target.id==='importFile'){ importBackup(e); }
@@ -6860,7 +6931,7 @@ function openJob(id,preset){
         '<div class="field"><label>Stage owner</label><input id="jStage" value="'+esc(r.stageOwner||'')+'"></div>'+
         '<div class="field"><label>Action owner</label><input id="jAction" value="'+esc(r.actionOwner||'')+'"></div>'+
       '</div>'+
-      '<div class="field"><label>Next action</label><input id="jNext" value="'+esc(r.nextAction||'')+'"></div>'+
+      '<div class="field"><label>Next action</label><input id="jNext" value="'+esc(r.nextAction||'')+'" placeholder="'+esc(nextActionAuto(r))+'"></div>'+
       '<div class="grid-2">'+
         '<div class="field"><label>Start date</label><input id="jStart" type="date" value="'+esc(r.startDate||'')+'" title="The day the works are due to start on site"></div>'+
         '<div class="field"><label>Due date</label><input id="jDue" type="date" value="'+esc(r.dueDate||'')+'" title="The day the job must be finished by"></div>'+
@@ -6914,9 +6985,10 @@ function openJob(id,preset){
     }
 
     jst.innerHTML=choices.map(function(s){
+      var gm=(!isNew&&r.statusKey!==s.key)?paperworkMissing(r,s.key):[];
       return '<option value="'+esc(s.key)+'" '+
         (preferred===s.key?'selected':'')+
-        '>'+esc(s.label)+'</option>';
+        '>'+esc(s.label)+(gm.length?' (needs '+esc(paperworkShort(gm))+')':'')+'</option>';
     }).join('');
   }
 
@@ -7344,6 +7416,224 @@ function jobAction(r){
     text:(r.nextAction?'Next action noted: '+r.nextAction:'When it is done, move the job on.'),
     btn:'Move to '+statusByKey(next).label,to:next};
 }
+/* ---- Chase flag (V32). One flag per job, worked out from the status history, never stored.
+   A job that sits in a status longer than that status's limit asks to be chased. Pressing
+   Chased (here, in Needs attention, or by ticking off the linked Dot Log task) hides it for
+   a few days. Changing the job's status clears it and restarts the clock. On Hold stops it. ---- */
+var CHASE_DEFAULTS={'awaiting-survey-eta':5,'awaiting-survey':7,'awaiting-quote':7,'awaiting-quote-approval':7,'awaiting-works-eta':5,'awaiting-eta':3,'awaiting-attendance':7,'awaiting-worksheets':5};
+function chaseCfg(){
+  var c=DB&&DB.companySettings&&DB.companySettings.chase;
+  var lim=Object.assign({},CHASE_DEFAULTS,(c&&c.limits)||{});
+  return {limits:lim,tasks:(c&&c.tasks)||{},again:(c&&+c.again>0)?Math.min(30,Math.round(+c.again)):3};
+}
+function chaseCfgEdit(){
+  if(!DB.companySettings||typeof DB.companySettings!=='object')DB.companySettings={};
+  if(!DB.companySettings.chase||typeof DB.companySettings.chase!=='object')DB.companySettings.chase={limits:{},tasks:{},again:3};
+  var c=DB.companySettings.chase; if(!c.limits)c.limits={}; if(!c.tasks)c.tasks={};
+  return c;
+}
+function chaseSince(w){
+  var best=0;
+  (w.events||[]).forEach(function(e){ if((e.cat==='Status'||e.cat==='Reopened'||e.cat==='Job created')&&e.t>best)best=e.t; });
+  return best;
+}
+function chaseDayDiff(fromIso,toIso){ return Math.round((dateFromIso(toIso)-dateFromIso(fromIso))/86400000); }
+function chaseInfo(w){
+  var off={state:'off',days:0,limit:0,since:0,until:'',n:0};
+  if(!w)return off;
+  var b=statusBucket(w);
+  if(b==='on-hold'){
+    return {state:(w.holdUntil&&w.holdUntil<=isoIn(0))?'back':'hold',days:0,limit:0,since:0,until:w.holdUntil||'',n:0};
+  }
+  if(b==='done'||b==='closed')return off;
+  var cfg=chaseCfg(), limit=+cfg.limits[w.statusKey]||0; if(limit<1)return off;
+  var since=chaseSince(w); if(!since)return off;
+  var today=isoIn(0), days=Math.max(0,chaseDayDiff(localDateKey(since),today)), until='', n=0;
+  (w.events||[]).forEach(function(e){
+    if(e.cat==='Chased'&&e.t>=since){ n++; var u=e.until||addDaysIso(localDateKey(e.t),cfg.again); if(u>until)until=u; }
+  });
+  (DB.lines||[]).forEach(function(l){
+    if(l.chaseJobId===w.id&&l.done&&!l.struck&&l.doneAt&&l.doneAt>=since){ n++; var u=addDaysIso(localDateKey(l.doneAt),cfg.again); if(u>until)until=u; }
+  });
+  var st;
+  if(until&&until>today)st='snoozed';
+  else if(days>=limit)st='due';
+  else if(limit>1&&days>=limit-1)st='soon';
+  else st='ok';
+  return {state:st,days:days,limit:limit,since:since,until:until,n:n};
+}
+function chaseCloseTasks(w,struck){
+  (DB.lines||[]).forEach(function(l){ if(l.chaseJobId===w.id&&!l.done){ l.done=true; l.struck=!!struck; l.doneAt=Date.now(); } });
+}
+/* Chased: hide the flag until untilIso, or for the usual number of days. */
+function chaseDone(id,untilIso){
+  var w=workById(id); if(!w)return;
+  var ci=chaseInfo(w), again=chaseCfg().again;
+  var until=untilIso&&validIsoDate(untilIso)?untilIso:addDaysIso(isoIn(0),again);
+  if(!Array.isArray(w.events))w.events=[];
+  w.events.push({id:'e'+uid(),t:Date.now(),by:currentUser().name,cat:'Chased',res:statusLabel(w)+', flag returns '+fmtDate(until)+' if still there',until:until,taskId:'',taskName:'',taskFrom:null,taskTo:null});
+  chaseCloseTasks(w,false);
+  save(); render();
+  toast('Chased. It comes back on '+fmtDayLong(until)+' if the job is still in '+statusLabel(w));
+}
+/* Adds the optional Dot Log task once per flag, never twice. Runs on every draw. */
+function chaseSync(){
+  var cfg=chaseCfg(), made=0;
+  (DB.works||[]).forEach(function(w){
+    if(!cfg.tasks[w.statusKey])return;
+    var ci=chaseInfo(w); if(ci.state!=='due')return;
+    var key=w.id+'|'+ci.since+'|'+ci.n;
+    if((DB.lines||[]).some(function(l){return l.chaseKey===key;}))return;
+    var l=addLine({text:'Chase '+(w.wqRef||'job')+(jobSite(w)?', '+jobSite(w):'')+' ('+statusLabel(w)+')',kind:'task',start:isoIn(0),linkedWorkId:w.id});
+    if(l){ l.chaseJobId=w.id; l.chaseKey=key; made++; }
+  });
+  if(made)save();
+}
+function chaseChipHtml(w){
+  var ci=chaseInfo(w);
+  if(ci.state==='due')return '<span class="chase-chip hot" title="'+ci.days+' days in this status. Your limit is '+ci.limit+'. Time to chase.">Chase · '+ci.days+'d</span>';
+  if(ci.state==='soon')return '<span class="chase-chip soon" title="Due to be chased tomorrow">'+ci.days+'d</span>';
+  if(ci.state==='ok')return '<span class="chase-chip" title="Days in this status. Chase flag at '+ci.limit+'.">'+ci.days+'d</span>';
+  if(ci.state==='snoozed')return '<span class="chase-chip" title="Chased. Flag returns '+esc(fmtDate(ci.until))+'">chased · back '+esc(fmtDate(ci.until))+'</span>';
+  if(ci.state==='back')return '<span class="chase-chip back">back from hold</span>';
+  if(ci.state==='hold'&&ci.until)return '<span class="chase-chip" title="Parked until this date">back '+esc(fmtDate(ci.until))+'</span>';
+  return '';
+}
+function chasePanelHtml(r){
+  var ci=chaseInfo(r), today=isoIn(0), again=chaseCfg().again;
+  if(ci.state==='due')return '<div class="pn-act warn" id="pnChase"><div class="pn-act-k">Time to chase</div><h3>'+ci.days+' days in '+esc(statusLabel(r))+'</h3><p>Your limit for this status is '+ci.limit+' days. Change it in Settings, Jobs and tasks.</p><button class="btn pri pn-big" data-pn-chase="again">Chased · again in '+again+' days</button></div>';
+  if(ci.state==='snoozed')return '<div class="pn-act quiet" id="pnChase"><div class="pn-act-k">Chased</div><h3>Flag returns '+esc(fmtDayLong(ci.until))+'</h3><p>If the job is still in '+esc(statusLabel(r))+' by then, it comes back to Needs attention.</p></div>';
+  if(ci.state==='soon')return '<div class="pn-act quiet" id="pnChase"><div class="pn-act-k">Coming up</div><h3>Chase flag tomorrow</h3><p>'+ci.days+' of '+ci.limit+' days in '+esc(statusLabel(r))+'.</p></div>';
+  if(ci.state==='back')return '<div class="pn-act warn" id="pnChase"><div class="pn-act-k">Back from hold</div><h3>You parked this until '+esc(fmtDate(ci.until))+'</h3><p>Take it off hold below, or push the date.</p></div>';
+  if(ci.state==='hold'&&ci.until)return '<div class="pn-act quiet" id="pnChase"><div class="pn-act-k">Parked</div><h3>Back on '+esc(fmtDate(ci.until))+'</h3><p>It stays out of Needs attention until then.</p></div>';
+  return '';
+}
+function requestHoldDate(rec,next,apply){
+  openAdd('Put on hold',
+    '<p style="margin:0 0 12px;color:var(--ink-2)">A parked job stays out of Needs attention. Add a date and it comes back on its own.</p>'+
+    '<div class="field"><label>Bring it back on (optional)</label><input id="holdUntil" type="date" min="'+isoIn(0)+'"></div>'+
+    '<p style="font-size:0.76rem;color:var(--ink-3)">Leave it empty and the job stays parked until you change its status.</p>',
+    function(){
+      var v=$('#holdUntil').value;
+      if(v&&(!validIsoDate(v)||v<isoIn(0))){ toast('Pick a date from today on'); return false; }
+      rec.holdUntil=v||'';
+      setTimeout(function(){ apply(''); },40);
+      return true;
+    });
+  var b=$('#addSave'); if(b)b.textContent='Put on hold';
+}
+function chaseSettingsHtml(){
+  var cfg=chaseCfg(), seen={}, rows=[];
+  ['quote-request','reactive'].forEach(function(tr){ trackStatuses(tr).forEach(function(st){
+    if(seen[st.key]||st.bucket==='done'||st.bucket==='closed'||st.bucket==='on-hold')return; seen[st.key]=1; rows.push(st);
+  }); });
+  return '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Chasing</h3><p>How long a job may sit in a status before it asks to be chased. Leave a status empty and it never asks. On Hold never asks.</p></div></div>'+
+    '<div class="field" style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><label style="margin:0">After you chase, ask again in</label><input id="chaseAgain" type="number" min="1" max="30" value="'+cfg.again+'" style="width:70px;padding:6px 8px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);color:var(--ink)"> <span>days</span></div>'+
+    '<div class="chase-head"><span>Status</span><span>Chase after</span><span>Dot Log</span></div>'+
+    rows.map(function(st){ var v=+cfg.limits[st.key]||0; return '<div class="chase-row"><span>'+esc(st.label)+'</span><input type="number" min="0" max="90" data-chase-days="'+esc(st.key)+'" value="'+(v?v:'')+'" placeholder="off" aria-label="Chase '+esc(st.label)+' after how many days"><label><input type="checkbox" data-chase-task="'+esc(st.key)+'"'+(cfg.tasks[st.key]?' checked':'')+'>also add a Dot Log task</label></div>'; }).join('')+
+    '</div>';
+}
+
+/* ---- File tags (V32.1). Every file on a job says what it is. Untagged means Photo. ---- */
+var FILE_TAGS=[{key:'photo',label:'Photo'},{key:'before',label:'Before photo'},{key:'after',label:'After photo'},{key:'worksheet',label:'Worksheet'},{key:'survey',label:'Survey'},{key:'certificate',label:'Certificate'}];
+function fileTagKey(a){ var k=a&&a.tag; return FILE_TAGS.some(function(t){return t.key===k;})?k:'photo'; }
+function fileTagLabel(a){ var k=fileTagKey(a); return FILE_TAGS.filter(function(t){return t.key===k;})[0].label; }
+function fileTagOptions(cur){ return FILE_TAGS.map(function(t){ return '<option value="'+t.key+'"'+(t.key===cur?' selected':'')+'>'+esc(t.label)+'</option>'; }).join(''); }
+/* An event that must never be merged into the one before it. */
+function logEventNow(rec,cat,res){
+  if(!rec)return; if(!Array.isArray(rec.events))rec.events=[];
+  rec.events.push({id:'e'+uid(),t:Date.now(),by:currentUser().name,cat:cat,res:(res==null?'':String(res)),taskId:'',taskName:'',taskFrom:null,taskTo:null});
+}
+
+/* ---- Paperwork gate (V32.1). Every job needs worksheet evidence before it moves on.
+   Evidence can be reused (a quote that follows a reactive can lean on the reactive's
+   worksheet) but it can never be skipped. Nothing here is stored: it is worked out from
+   the files and the status history each time. An override needs a name and a reason. ---- */
+var PAPERWORK_GATES={
+  'reactive':[{at:'completed',need:'worksheet'}],
+  'quote-request':[{at:'awaiting-quote-approval',need:'findings'},{at:'completed',need:'completion'}]
+};
+function worksheetsOn(w){ return jobFilesList(w).filter(function(x){ return fileTagKey(x.a)==='worksheet'; }); }
+function reactiveBehind(w){
+  var hit=null;
+  (w.related||[]).forEach(function(x){ if(!hit&&x.dir==='from'&&x.type==='reactive-follow-on'){ var o=workById(x.id); if(o)hit=o; } });
+  return hit;
+}
+/* When the job arrived at Quote approved (or any step after it). */
+function quoteApprovedAt(w){
+  var keys=trackStatusKeys('quote-request'), ai=keys.indexOf('quote-approved'); if(ai<0)return 0;
+  var idx={}; keys.forEach(function(k,i){ var st=statusByKey(k); if(st)idx[st.label]=i; });
+  var evs=(w.events||[]).filter(function(e){return e.cat==='Status';}).sort(function(a,b){return b.t-a.t;});
+  var at=0;
+  for(var i=0;i<evs.length;i++){ var ix=idx[evs[i].res]; if(ix!=null&&ix>=ai)at=evs[i].t; else if(ix!=null)break; }
+  return at;
+}
+function gateMissing(w,g){
+  var own=worksheetsOn(w);
+  if(g.need==='worksheet'){
+    return own.length?null:{short:'a worksheet',long:'a worksheet on this job'};
+  }
+  if(g.need==='findings'){
+    if(own.length)return null;
+    var rb=reactiveBehind(w);
+    if(rb)return worksheetsOn(rb).length?null:{short:'a worksheet',long:'a worksheet on '+(rb.wqRef||'the reactive job')+', the reactive this quote follows (or one on this job)'};
+    return {short:'a findings worksheet',long:'the engineer\'s findings worksheet on this job'};
+  }
+  if(g.need==='completion'){
+    var at=quoteApprovedAt(w);
+    return own.some(function(x){ return (x.c.t||0)>=at; })?null:{short:'a completion worksheet',long:'a completion worksheet uploaded after the quote was approved'};
+  }
+  return null;
+}
+/* What is missing before this job may move to targetKey. Moving backwards, or into an
+   exception status, is never blocked. Gates already passed are not checked again. */
+function paperworkMissing(w,targetKey){
+  if(!w||!targetKey)return [];
+  var track=jobTrack(w), keys=trackStatusKeys(track), ti=keys.indexOf(targetKey);
+  if(ti<0)return [];
+  var prev=w.statusKey; if(prev==='on-hold')prev=w.preHoldStatusKey; if(prev==='cancelled')prev=w.preCancelStatusKey;
+  var pi=keys.indexOf(prev), out=[], seen={};
+  (PAPERWORK_GATES[track]||[]).forEach(function(g){
+    var gi=keys.indexOf(g.at); if(gi<0||!(gi>pi&&gi<=ti))return;
+    var m=gateMissing(w,g); if(m&&!seen[m.long]){ seen[m.long]=1; out.push(m); }
+  });
+  return out;
+}
+function paperworkShort(miss){ return miss.map(function(m){return m.short;}).filter(function(x,i,a){return a.indexOf(x)===i;}).join(' and '); }
+function requestPaperworkOverride(rec,next,miss,onConfirm){
+  openAdd('Paperwork missing',
+    '<p style="margin:0 0 8px;color:var(--ink-2)">'+esc(rec.wqRef||'This job')+' needs this before it moves to '+esc(next.label)+':</p>'+
+    '<ul class="gate-list">'+miss.map(function(m){return '<li>'+esc(m.long)+'</li>';}).join('')+'</ul>'+
+    '<p style="margin:0 0 10px;font-size:0.82rem;color:var(--ink-3)">Add the file on the Files tab and tag it Worksheet, then try again. Or move it anyway: your name and reason go in the job history.</p>'+
+    '<div class="field"><label>Your name</label><input id="gateName" value="'+esc(currentUser().name||'')+'"></div>'+
+    '<div class="field"><label>Why are you moving it anyway?</label><textarea id="gateWhy" placeholder="For example: worksheet is with the contractor, client needs it closed today"></textarea></div>'+
+    '<p id="gateHelp" style="font-size:0.76rem;color:var(--ink-3)">At least 15 characters required.</p>',
+    function(){
+      var nm=$('#gateName').value.trim(), why=$('#gateWhy').value.trim();
+      if(!nm||why.length<15)return false;
+      logEventNow(rec,'Paperwork override',nm+': '+why+' (moved to '+next.label+' without '+paperworkShort(miss)+')');
+      setTimeout(onConfirm,40);
+      return true;
+    });
+  var btn=$('#addSave'), why=$('#gateWhy'), nm=$('#gateName');
+  btn.textContent='Move anyway'; btn.disabled=true;
+  var chk=function(){ var n=why.value.trim().length; btn.disabled=!(n>=15&&nm.value.trim()); $('#gateHelp').textContent=n<15?(15-n)+' more character'+(15-n===1?'':'s')+' required.':'Reason ready.'; };
+  why.addEventListener('input',chk); nm.addEventListener('input',chk);
+}
+
+/* ---- Automatic next action (V32.1). A typed next action always wins. With nothing typed
+   the job shows what is waiting on you at its current status. Never stored. ---- */
+function nextActionAuto(w){
+  var key=w&&w.statusKey; if(!key||key==='cancelled')return '';
+  if(key==='on-hold')return 'Take it off hold when ready';
+  var keys=trackStatusKeys(jobTrack(w)), i=keys.indexOf(key);
+  if(i<0||i>=keys.length-1)return '';
+  var nx=statusByKey(keys[i+1]);
+  return JOB_ACTIONS[key]||('Move to '+(nx?nx.label:'the next step'));
+}
+function nextActionOf(w){ var t=String((w&&w.nextAction)||'').trim(); return t||nextActionAuto(w); }
+function nextActionIsAuto(w){ return !String((w&&w.nextAction)||'').trim()&&!!nextActionAuto(w); }
+
 function jobFilesList(r){
   var out=[];
   (r.comments||[]).forEach(function(c){ (c.attachments||[]).forEach(function(a){ out.push({a:a,c:c}); }); });
@@ -7379,9 +7669,10 @@ function projectJobCardHtml(w,current){
 function panelDetailsHtml(r){
   var act=jobAction(r), late=nags(r), pj=projectOf(r);
   function row(k,v,cls){ return '<dt>'+esc(k)+'</dt><dd'+(cls?' class="'+cls+'"':'')+'>'+(v||'—')+'</dd>'; }
-  var h=cancellationNoteHtml(r)+jobWorkCutoffHtml(r);
+  var h=cancellationNoteHtml(r)+jobWorkCutoffHtml(r)+chasePanelHtml(r);
   h+='<div class="pn-act '+act.kind+'"><div class="pn-act-k">'+esc(act.head)+'</div><h3>'+esc(act.title)+'</h3><p>'+esc(act.text)+'</p>'+
-    (act.btn?'<button class="btn pri pn-big" data-pn-act="'+(act.raise?'raise':act.edit?'edit':'go')+'">'+esc(act.btn)+'</button>':'')+'</div>';
+    (act.btn?'<button class="btn pri pn-big" data-pn-act="'+(act.raise?'raise':act.edit?'edit':'go')+'">'+esc(act.btn)+'</button>':'')+
+    (function(){ var m=act.to?paperworkMissing(r,act.to):[]; return m.length?'<p class="pn-need">Needs '+esc(m.map(function(x){return x.long;}).join(' and '))+' before this can move on. You can still move it, with a reason.</p>':''; })()+'</div>';
   h+='<dl class="pn-rows">'+
     row('Client',esc(jobClient(r)))+
     row('Site',esc(jobSite(r)))+
@@ -7396,7 +7687,7 @@ function panelDetailsHtml(r){
     row('Description',esc(r.description||''))+
     (r.stageOwner?row('Stage owner',esc(r.stageOwner)):'')+
     (r.actionOwner?row('Action owner',esc(r.actionOwner)):'')+
-    (r.nextAction?row('Next action',esc(r.nextAction)):'')+
+    (nextActionOf(r)?row('Next action',esc(nextActionOf(r))+(nextActionIsAuto(r)?' <span class="auto-na">(automatic)</span>':'')):'')+
     (r.summary?row('Summary',esc(r.summary)):'')+
   '</dl>';
   if(pj){
@@ -7410,6 +7701,7 @@ function panelDetailsHtml(r){
 }
 function panelDetailsMount(r,el){
   el.onclick=function(e){
+    var chb=e.target.closest('[data-pn-chase]'); if(chb){ chaseDone(r.id); return; }
     var a=e.target.closest('[data-pn-act]');
     if(a){
       if(a.getAttribute('data-pn-act')==='edit'){ openJob(r.id); return; }
@@ -7472,15 +7764,17 @@ function undoToast(msg,onUndo,onDone){
 }
 function panelFilesHtml(r){
   var list=jobFilesList(r);
-  var bar='<div class="pn-fbar"><button type="button" class="btn sm" data-pn-addfile><i data-lucide="paperclip"></i>Add files</button><span class="pn-fhint">or drag files here</span><input type="file" id="pnFileIn" multiple hidden></div>';
+  var bar='<div class="pn-fbar"><button type="button" class="btn sm" data-pn-addfile><i data-lucide="paperclip"></i>Add files</button><label class="pn-fas" style="display:inline-flex;align-items:center;gap:5px;font-size:0.78rem;color:var(--ink-3)">as <select id="pnFileTag" class="pn-ftag">'+fileTagOptions('photo')+'</select></label><span class="pn-fhint">or drag files here</span><input type="file" id="pnFileIn" multiple hidden></div>';
   if(!list.length) return bar+panelEmpty('paperclip','No files on this job yet','Add photos, worksheets and certificates here, or attach them to an update.');
   return bar+list.map(function(x){
-    return '<div class="pn-file">'+attHtml([x.a])+'<div class="pn-fmeta">'+esc(x.c.by||'You')+' · '+evTime(x.c.t)+' · <button type="button" data-pn-goto="updates">See the update</button> · <button type="button" class="pn-frm" data-pn-rmfile="'+esc(x.a.id||'')+'">Remove</button></div></div>';
+    return '<div class="pn-file">'+attHtml([x.a],true)+'<div class="pn-fmeta"><select class="pn-ftag" data-pn-tag="'+esc(x.a.id||'')+'" aria-label="What this file is">'+fileTagOptions(fileTagKey(x.a))+'</select> · '+esc(x.c.by||'You')+' · '+evTime(x.c.t)+' · <button type="button" data-pn-goto="updates">See the update</button> · <button type="button" class="pn-frm" data-pn-rmfile="'+esc(x.a.id||'')+'">Remove</button></div></div>';
   }).join('');
 }
 function panelFilesAdd(r,fileList){
   var fs=Array.prototype.slice.call(fileList||[]); if(!fs.length)return;
+  var tagSel=$('#pnFileTag'), tag=tagSel?tagSel.value:'photo';
   Promise.all(fs.map(function(f){return idbPutFile(f);})).then(function(refs){
+    refs.forEach(function(x){ x.tag=tag; });
     r.comments=r.comments||[];
     r.comments.push({id:uid(),t:Date.now(),by:'L. Smith',type:'note',html:'',txt:'Added '+(refs.length===1?'a file':refs.length+' files'),attachments:refs,fileDrop:true});
     save(); refreshOverviewRow(r.id); openJobPanel(r.id,'files',true);
@@ -7513,6 +7807,13 @@ function panelFilesMount(r,el){
     var rm=e.target.closest('[data-pn-rmfile]'); if(rm){ panelFilesRemove(r,rm.getAttribute('data-pn-rmfile')); }
   };
   if(input)input.onchange=function(){ var f=input.files; panelFilesAdd(r,f); input.value=''; };
+  el.onchange=function(e){
+    var sel=e.target.closest&&e.target.closest('[data-pn-tag]'); if(!sel)return;
+    var hit=jobFilesList(r).filter(function(x){return x.a.id===sel.getAttribute('data-pn-tag');})[0]; if(!hit)return;
+    hit.a.tag=sel.value;
+    logEventNow(r,'File tag',(hit.a.name||'A file')+': '+fileTagLabel(hit.a));
+    save(); refreshOverviewRow(r.id); openJobPanel(r.id,'files',true); toast('Tagged as '+fileTagLabel(hit.a));
+  };
   var depth=0;
   el.ondragenter=function(e){ if(e.dataTransfer&&Array.prototype.indexOf.call(e.dataTransfer.types||[],'Files')>=0){ e.preventDefault(); depth++; el.classList.add('pn-drop'); } };
   el.ondragover=function(e){ if(e.dataTransfer&&Array.prototype.indexOf.call(e.dataTransfer.types||[],'Files')>=0){ e.preventDefault(); e.dataTransfer.dropEffect='copy'; } };
@@ -7601,16 +7902,17 @@ function addComment(r,type,html,text,files,after){
   r.comments.push({id:uid(),t:Date.now(),by:'L. Smith',type:type||'note',html:cleanRichHtml(html||''),txt:text,attachments:files||[]});
   save(); if(after)after(); refreshOverviewRow(r.id); toast('Update added');
 }
-function attHtml(atts){
+function attHtml(atts,showAll){
   if(!atts||!atts.length)return '';
   return '<div class="tl-files">'+atts.map(function(a){
     var isImg=/^image\//.test(a.type||'');
+    var tg=(showAll||fileTagKey(a)!=='photo')?'<span class="ftag'+(fileTagKey(a)==='worksheet'?' ws':'')+'">'+esc(fileTagLabel(a))+'</span>':'';
     if(a.store==='idb'&&a.id){
-      if(isImg) return '<a class="tl-file img" href="#" data-file-id="'+esc(a.id)+'" download="'+esc(a.name)+'" target="_blank" title="'+esc(a.name)+'"><img alt="'+esc(a.name)+'"></a>';
-      return '<a class="tl-file" href="#" data-file-id="'+esc(a.id)+'" download="'+esc(a.name)+'" target="_blank"><i data-lucide="paperclip"></i><span>'+esc(a.name)+'</span></a>';
+      if(isImg) return '<a class="tl-file img" href="#" data-file-id="'+esc(a.id)+'" download="'+esc(a.name)+'" target="_blank" title="'+esc(a.name)+'"><img alt="'+esc(a.name)+'">'+tg+'</a>';
+      return '<a class="tl-file" href="#" data-file-id="'+esc(a.id)+'" download="'+esc(a.name)+'" target="_blank"><i data-lucide="paperclip"></i><span>'+esc(a.name)+'</span>'+tg+'</a>';
     }
-    if(isImg) return '<a class="tl-file img" href="'+a.url+'" download="'+esc(a.name)+'" target="_blank" title="'+esc(a.name)+'"><img src="'+a.url+'" alt="'+esc(a.name)+'"></a>';
-    return '<a class="tl-file" href="'+a.url+'" download="'+esc(a.name)+'" target="_blank"><i data-lucide="paperclip"></i><span>'+esc(a.name)+'</span></a>';
+    if(isImg) return '<a class="tl-file img" href="'+a.url+'" download="'+esc(a.name)+'" target="_blank" title="'+esc(a.name)+'"><img src="'+a.url+'" alt="'+esc(a.name)+'">'+tg+'</a>';
+    return '<a class="tl-file" href="'+a.url+'" download="'+esc(a.name)+'" target="_blank"><i data-lucide="paperclip"></i><span>'+esc(a.name)+'</span>'+tg+'</a>';
   }).join('')+'</div>';
 }
 function jobWorkCutoffHtml(r,isNew){
