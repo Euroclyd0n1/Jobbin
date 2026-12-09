@@ -796,6 +796,7 @@ body.resizing-panel{ cursor:col-resize; user-select:none; -webkit-user-select:no
 .trk{ display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.68rem; font-weight:700; letter-spacing:.03em; text-transform:uppercase; white-space:nowrap; }
 .trk.r{ color:var(--amber-deep); background:var(--amber-soft); }
 .trk.q{ color:var(--blue); background:var(--blue-soft); }
+.trk.a{ color:var(--green); background:var(--green-soft); }
 .pnote{ display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--red); margin-left:5px; flex:0 0 auto; }
 .board-tbl tbody tr{ background:var(--surface); }
 .board-tbl th.col-sel, .board-tbl td.col-sel{ position:sticky; left:0; z-index:3; width:34px; min-width:34px; max-width:34px; box-sizing:border-box; background:inherit; }
@@ -1753,6 +1754,16 @@ function statusByKey(key){
 }
 
 function jobTrackLabel(w){ return jobTrack(w)==='reactive'?'Reactive':'Quote Request'; }
+/* V32.5: the Type shown on the board. A quote request upgrades to Approved Works once it reaches Quote approved,
+   and stays that way through the works, even while on hold or cancelled. Worked out from the status, never stored. */
+function jobQuoteApproved(w){
+  if(!w||jobTrack(w)!=='quote-request')return false;
+  var keys=trackStatusKeys('quote-request'), ai=keys.indexOf('quote-approved'); if(ai<0)return false;
+  var k=w.statusKey; if(k==='on-hold')k=w.preHoldStatusKey; else if(k==='cancelled')k=w.preCancelStatusKey;
+  return keys.indexOf(k)>=ai;
+}
+function jobTypeLabel(w){ return jobTrack(w)==='reactive'?'Reactive':(jobQuoteApproved(w)?'Approved Works':'Quote Request'); }
+function jobTypeClass(w){ return jobTrack(w)==='reactive'?'r':(jobQuoteApproved(w)?'a':'q'); }
 function jobTrack(w){ return w&&w.track==='reactive'?'reactive':'quote-request'; }
 
 function companyStatusSequences(){
@@ -2393,7 +2404,7 @@ function setAppearanceAccent(accent){
   if(view==='settings')render();
 }
 function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],bin:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
-var APP_VERSION='32.3';
+var APP_VERSION='32.5';
 var CURRENT_SCHEMA_VERSION=28;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
@@ -4283,7 +4294,7 @@ var  overdue=items.filter(function(it){return  it.over;}).length;
 }
 var q='';
 function boardDisplayRow(w){
-  var o=Object.assign({},w,{type:jobTrackLabel(w),client:jobClient(w),site:jobSite(w),supplier:jobSupplier(w),status:statusLabel(w),project:projectCodeOf(w),projectName:(projectOf(w)||{}).name||'',nextAction:nextActionOf(w)});
+  var o=Object.assign({},w,{type:jobTypeLabel(w),client:jobClient(w),site:jobSite(w),supplier:jobSupplier(w),status:statusLabel(w),project:projectCodeOf(w),projectName:(projectOf(w)||{}).name||'',nextAction:nextActionOf(w)});
   customCols().forEach(function(c){ o[c.id]=ccValue(w,c); });
   var dcs=BOARD_COLS.filter(function(c){return c.dir;});
   if(dcs.length){ var ctx=dirCtx(w); dcs.forEach(function(c){ o[c.k]=c.get(ctx); }); }
@@ -5056,7 +5067,7 @@ function rowHtml(r){
   var tip=function(v){ return ' title="'+esc(v||'')+'"'; };
   var cells={
     wqRef: td('wqRef','col-ref','data-openjob','<span class="wq-cell"><span class="wqlink">'+esc(r.wqRef||'—')+'<i data-lucide="maximize-2"></i></span>'+(hasPin?'<span class="pnote" title="Has a pinned note"></span>':'')+projectChipHtml(live)+'</span>'),
-    type: td('type','','data-f="type"','<span class="trk '+(jobTrack(live)==='reactive'?'r':'q')+'" title="'+(jobTrack(live)==='reactive'?'Reactive job':'Quote Request job')+'">'+esc(jobTrackLabel(live))+'</span>'),
+    type: td('type','','data-f="type"','<span class="trk '+jobTypeClass(live)+'" title="'+(jobTrack(live)==='reactive'?'Reactive job':(jobQuoteApproved(live)?'Quote Request job, quote approved':'Quote Request job, not yet approved'))+'">'+esc(jobTypeLabel(live))+'</span>'),
     client: td('client','edit','data-f="client"'+tip(r.client),esc(r.client||'—')),
     site: td('site','edit hide-sm','data-f="site"'+tip(r.site),esc(r.site||'—')),
     description: td('description','edit','data-f="description" style="max-width:260px"'+tip(r.description),esc(r.description||'—')),
@@ -7122,7 +7133,7 @@ function openJob(id,preset){
   var raiseSrc=(isNew&&preset&&preset.raiseFrom)?workById(preset.raiseFrom):null;
   if(raiseSrc){
     /* Carries client, site and description. Never value, contractor, dates, status or history. */
-    r.clientId=raiseSrc.clientId||''; r.siteId=raiseSrc.siteId||''; r.description=raiseSrc.description||'';
+    r.clientId=raiseSrc.clientId||''; r.siteId=raiseSrc.siteId||''; r.description=(preset.scope?String(preset.scope):(raiseSrc.description||''));
     r.track=raiseSrc.track==='reactive'?'quote-request':jobTrack(raiseSrc);
     r.statusKey=raiseSrc.track==='reactive'?'awaiting-quote':trackStatusKeys(r.track)[0];
     r.status=statusLabel(r);
@@ -7139,7 +7150,7 @@ function openJob(id,preset){
       '<button class="icon-btn" id="jobClose"><i data-lucide="x"></i></button>'+
     '</div>'+
     '<div class="modal-body">'+
-      (raiseSrc?'<p class="st-note">Carries the client, site and description from '+esc(raiseSrc.wqRef||'the earlier job')+'. It does not carry the value, contractor, dates or history. It gets its own job reference and stays linked to the earlier job.</p>':'')+
+      (raiseSrc?'<p class="st-note">Carries the client and site from '+esc(raiseSrc.wqRef||'the earlier job')+(preset.scope?', and the words of the update you picked as the description':' and its description')+'. It does not carry the value, contractor, dates or history. It gets its own job reference and stays linked to the earlier job.</p>':'')+
       '<div class="grid-2">'+
         '<div class="field"><label>Job Ref</label><input id="jWq" value="'+esc(r.wqRef||'')+'" placeholder="Job-…"><div id="jWqMsg" class="ref-msg" hidden></div></div>'+
         '<div class="field"><label>Value (£)</label><input id="jVal" type="number" step="0.01" value="'+(r.value===''||r.value==null?'':r.value)+'"></div>'+
@@ -7923,7 +7934,7 @@ function panelDetailsHtml(r){
     row('Site',esc(jobSite(r)))+
     row('Contractor',esc(jobSupplier(r)))+
     row('Trade',esc(r.trade||''))+
-    row('Track',jobTrack(r)==='reactive'?'Reactive':'Quote Request')+
+    row('Type',esc(jobTypeLabel(r)))+
     row('Value',r.value===''||r.value==null?'':esc(money(r.value)))+
     row('Start',r.startDate?esc(fmtDate(r.startDate)):'')+
     row('Due',r.dueDate?esc(fmtDate(r.dueDate))+(late?' · overdue':''):'',late?'late':'')+
@@ -8194,7 +8205,7 @@ function timelineHtml(r){
       out.push('<div class="tl-item'+(c.pinned?' pin':'')+'" data-cid="'+c.id+'">'+
         '<div class="tl-ic" data-ty="'+ty+'"><i data-lucide="'+(TYPE_IC[ty]||'message-square')+'"></i></div>'+
         '<div class="tl-main"><div class="tl-meta"><span class="mtxt"><span class="tl-type">'+esc(ty)+'</span> · '+esc(c.by||'You')+' · '+relTime(c.t)+(c.edited?'<span class="tl-edited">edited</span>':'')+'</span>'+
-        '<span class="tl-acts"><button class="icon-btn'+(tasked?' tasked':'')+'" data-mktask="'+c.id+'" title="'+(tasked?'Task created from this update':'Create a task from this update')+'"><i data-lucide="list-plus"></i></button><button class="icon-btn'+(c.pinned?' pinned':'')+'" data-pin="'+c.id+'" title="'+(c.pinned?'Unpin':'Pin')+'"><i data-lucide="pin"></i></button><button class="icon-btn" data-cedit="'+c.id+'" title="Edit"><i data-lucide="pen-line"></i></button><button class="icon-btn del" data-cdel="'+c.id+'" title="Delete"><i data-lucide="trash-2"></i></button></span></div>'+
+        '<span class="tl-acts">'+(jobTrack(r)==='reactive'?'<button class="icon-btn" data-mkquote="'+c.id+'" title="Raise a quote from this update" aria-label="Raise a quote from this update"><i data-lucide="file-plus"></i></button>':'')+'<button class="icon-btn'+(tasked?' tasked':'')+'" data-mktask="'+c.id+'" title="'+(tasked?'Task created from this update':'Create a task from this update')+'"><i data-lucide="list-plus"></i></button><button class="icon-btn'+(c.pinned?' pinned':'')+'" data-pin="'+c.id+'" title="'+(c.pinned?'Unpin':'Pin')+'"><i data-lucide="pin"></i></button><button class="icon-btn" data-cedit="'+c.id+'" title="Edit"><i data-lucide="pen-line"></i></button><button class="icon-btn del" data-cdel="'+c.id+'" title="Delete"><i data-lucide="trash-2"></i></button></span></div>'+
         '<div class="tl-txt" data-ctxt="'+c.id+'">'+body+'</div>'+attHtml(c.attachments)+(tasked?'<div class="tl-tasklink"><i data-lucide="circle-check-big"></i>Task created</div>':'')+'</div></div>');
       continue;
     }
@@ -8215,7 +8226,15 @@ function timelineHtml(r){
   return out.join('');
 }
 function findComment(r,id){ return (r.comments||[]).find(function(c){return c.id===id;}); }
+/* V32.2: a recommendation on a reactive job becomes a linked Quote Request. The update text is copied word for word into the new job's description. */
+function raiseQuoteFromUpdate(r,c){
+  var text=String((c&&c.txt)||'').replace(/\s+/g,' ').trim();
+  if(!text){ toast('That update has no words to copy.'); return; }
+  if(document.getElementById('jobScrim')&&document.getElementById('jobScrim').classList.contains('show'))closeScrimModal('jobScrim','jobModal');
+  openJob(null,{raiseFrom:r.id,scope:text});
+}
 function bindTimeline(r,tl,refreshAll){
+  $$('[data-mkquote]',tl).forEach(function(b){ b.addEventListener('click',function(){ var c=findComment(r,b.getAttribute('data-mkquote')); if(c)raiseQuoteFromUpdate(r,c); }); });
   $$('[data-mktask]',tl).forEach(function(b){ b.addEventListener('click',function(){ var c=findComment(r,b.getAttribute('data-mktask')); if(!c)return; makeTaskFromComment(r,c); refreshAll(); refreshOverviewRow(r.id); }); });
   $$('[data-pin]',tl).forEach(function(b){ b.addEventListener('click',function(){ var c=findComment(r,b.getAttribute('data-pin')); if(!c)return; c.pinned=!c.pinned; save(); refreshAll(); refreshOverviewRow(r.id); toast(c.pinned?'Comment pinned':'Comment unpinned'); }); });
   $$('[data-cdel]',tl).forEach(function(b){ b.addEventListener('click',function(){ var id=b.getAttribute('data-cdel'); confirmDel('Delete update?','This update and its files go to the recycle bin in Settings.',function(){ binDo('comment',r.comments,id,function(c){return (c.txt||'Update').slice(0,60);},'Job '+(r.wqRef||'')+' · update',{workId:r.id},true); save(); refreshAll(); refreshOverviewRow(r.id); var rc=(DB.bin||[])[0]; if(rc)binToast(rc); }); }); });
