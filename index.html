@@ -557,31 +557,53 @@ td.edit:hover{ box-shadow:inset 0 0 0 1px var(--line); border-radius:5px; }
 .col-rz:hover, .col-rz.on{ background:linear-gradient(to right,transparent 2px,var(--accent) 2px,var(--accent) 4px,transparent 4px); }
 body.col-resizing{ cursor:col-resize; user-select:none; -webkit-user-select:none; }
 .board-tbl td.dircell{ color:var(--ink-2); }
-.colp{ position:fixed; z-index:90; width:330px; max-height:min(560px,calc(100vh - 90px)); display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md); box-shadow:0 14px 40px rgba(0,0,0,.22); }
-.colp-head{ display:flex; align-items:center; justify-content:space-between; padding:14px 16px 4px; }
+.colp{ position:fixed; z-index:90; width:350px; max-height:min(640px,calc(100vh - 90px)); display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md); box-shadow:0 14px 40px rgba(0,0,0,.22); }
+.colp-head{ display:flex; align-items:center; justify-content:space-between; padding:14px 16px 6px; }
 .colp-head h3{ font-size:1rem; font-weight:700; }
-.colp-sub{ padding:0 16px 8px; font-size:0.76rem; color:var(--ink-3); }
-.colp-list{ overflow:auto; padding:2px 8px 8px; }
-.colp-row{ display:flex; align-items:center; gap:12px; padding:8px; border-radius:var(--r-sm); border-top:2px solid transparent; border-bottom:2px solid transparent; }
+.colp-sum{ display:flex; flex-wrap:wrap; align-items:center; gap:2px 10px; padding:0 16px 8px; font-size:0.72rem; color:var(--ink-2); }
+.colp-sc{ display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+.colp-dot{ width:8px; height:8px; border-radius:50%; flex:none; }
+.colp-dot.on{ background:var(--accent); }
+.colp-dot.hid{ border:1.5px dashed var(--accent); }
+.colp-dot.off{ background:var(--line); }
+.colp-search{ margin:0 16px 8px; width:calc(100% - 32px); padding:7px 10px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--surface-2); color:var(--ink); font:inherit; font-size:0.85rem; }
+.colp-search:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+.colp-key{ display:flex; flex-wrap:wrap; gap:4px 10px; padding:0 16px 8px; font-size:0.72rem; color:var(--ink-3); }
+.colp-key span{ display:inline-flex; align-items:center; gap:5px; }
+.colp-key i{ width:22px; height:20px; border-radius:6px; background:var(--surface-2); display:inline-grid; place-items:center; color:var(--ink-3); }
+.colp-key i.on{ color:var(--accent); }
+.colp svg{ width:14px; height:14px; display:block; }
+.colp-list{ overflow:auto; padding:0 8px 8px; }
+.colp-gh{ display:flex; align-items:center; gap:8px; width:100%; padding:8px 6px; margin-top:4px; border:0; border-top:1px solid var(--line); border-radius:0; background:none; color:var(--ink); font:inherit; font-size:0.86rem; font-weight:600; text-align:left; cursor:pointer; }
+.colp-gh:first-child{ margin-top:0; border-top-color:transparent; }
+.colp-gh:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+.colp-chev{ display:inline-grid; color:var(--ink-3); transform:rotate(-90deg); transition:transform .12s; }
+.colp-chev.open{ transform:none; }
+.colp-gname{ flex:1; }
+.colp-cnt{ flex:none; font-size:0.7rem; font-weight:500; color:var(--ink-3); background:var(--surface-2); border-radius:999px; padding:1px 8px; }
+.colp-row{ display:flex; align-items:center; gap:10px; padding:3px 4px; border-radius:var(--r-sm); border-top:2px solid transparent; border-bottom:2px solid transparent; }
 .colp-row:hover{ background:var(--surface-2); }
 .colp-row.dragging{ opacity:.4; }
 .colp-row.over-top{ border-top-color:var(--accent); }
 .colp-row.over-bot{ border-bottom-color:var(--accent); }
+.colp-row.is-off .colp-name{ color:var(--ink-3); }
 .colp-grip{ flex:none; width:11px; height:18px; cursor:grab; background:radial-gradient(circle,var(--ink-3) 1.4px,transparent 1.8px) 0 0/5.5px 6px; opacity:.8; border-radius:3px; }
 .colp-grip.lock{ opacity:.25; cursor:default; }
 .colp-grip:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-.colp-sw{ position:relative; flex:none; width:38px; height:22px; display:inline-block; }
-.colp-sw input{ position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; z-index:1; }
-.colp-track{ position:absolute; inset:0; border-radius:999px; background:var(--line); transition:background .15s; }
-.colp-track::after{ content:''; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:var(--surface); box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s; }
-.colp-sw input:checked + .colp-track{ background:var(--accent); }
-.colp-sw input:checked + .colp-track::after{ transform:translateX(16px); }
-.colp-sw input:disabled{ cursor:not-allowed; }
-.colp-sw input:disabled + .colp-track{ opacity:.45; }
-.colp-sw input:focus-visible + .colp-track{ outline:2px solid var(--accent); outline-offset:2px; }
-.colp-name{ flex:1; min-width:0; font-size:0.9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.colp-tag{ flex:none; font-size:0.62rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-3); }
-.colp-foot{ display:flex; justify-content:space-between; align-items:center; padding:10px 16px; border-top:1px solid var(--line); font-size:0.78rem; color:var(--ink-3); }
+.colp-name{ flex:1; min-width:0; font-size:0.88rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.colp-name svg{ display:inline-block; vertical-align:-2px; margin-left:4px; color:var(--ink-3); width:12px; height:12px; }
+.colp-tgs{ flex:none; display:flex; gap:6px; }
+.colp-tb{ width:30px; height:24px; padding:0; border:1px solid var(--line); border-radius:7px; background:transparent; color:var(--ink-3); display:grid; place-items:center; cursor:pointer; opacity:.75; }
+.colp-tb:hover:not(:disabled){ background:var(--surface-2); color:var(--ink); opacity:1; }
+.colp-tb:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; opacity:1; }
+.colp-tb[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--surface); opacity:1; }
+.colp-tb:disabled{ cursor:not-allowed; opacity:.5; }
+.colp-th{ display:flex; justify-content:flex-end; gap:6px; padding:0 20px 2px; font-size:0.64rem; font-weight:600; color:var(--ink-3); }
+.colp-th span{ width:30px; text-align:center; overflow:visible; }
+.colp-dot.bo{ background:var(--blue); }
+.colp-none{ padding:14px 8px; font-size:0.84rem; color:var(--ink-3); }
+.colp-foot .pin-link{ white-space:nowrap; }
+.colp-foot{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 16px; border-top:1px solid var(--line); font-size:0.74rem; color:var(--ink-3); }
 .chase-chip{ display:inline-flex; align-items:center; margin-left:8px; font-size:0.7rem; font-weight:700; padding:1px 8px; border-radius:999px; white-space:nowrap; border:1px solid var(--line); background:var(--surface-2); color:var(--ink-3); vertical-align:middle; }
 .chase-chip.soon{ background:var(--amber-soft); color:var(--amber-deep); border-color:var(--amber); }
 .chase-chip.hot{ background:var(--red-soft); color:var(--red); border-color:var(--red); }
@@ -2287,7 +2309,7 @@ function setAppearanceAccent(accent){
   if(view==='settings')render();
 }
 function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],bin:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
-var APP_VERSION='32.5';
+var APP_VERSION='32.8';
 var CURRENT_SCHEMA_VERSION=28;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
@@ -6812,70 +6834,138 @@ function exportBackup(){
 }
 /* Export follows the Job Board: the jobs shown, in the order shown. The board's own
    columns come first, in board order, then the detail columns the board has no room for. */
-/* ---- Column picker: a list with a grip to reorder and a switch to add or remove a column.
-   Switched off means removed from the board and the export. Hidden by right-click stays
-   ticked here. Job Ref is fixed in place. ---- */
-var COLP={drag:''};
+/* ---- Column picker (V32.7). One three-way choice per column: Show, Export only (the same as
+   a right-click hide: off the board, still in the export) or Remove (gone from the board and
+   the export). Columns sit in groups that fold, with a search box and a count of what is on.
+   Drag the grip to reorder inside a group. Job Ref is fixed in place. ---- */
+var COLP={drag:'',grp:'',fold:{},q:'',refocus:''};
+var COLP_GROUPS=['Job columns','Your columns','Site details','Managers','Practice roles','Contractor contacts'];
+var COLP_SV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+var COLP_ICO={
+  board:COLP_SV+'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+  exp:COLP_SV+'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>',
+  lock:COLP_SV+'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  chev:COLP_SV+'<path d="M6 9l6 6 6-6"/></svg>'
+};
 function closeColPicker(){ var el=document.getElementById('colPicker'); if(el)el.remove(); document.removeEventListener('mousedown',colPickerOutside,true); document.removeEventListener('keydown',colPickerKey,true); }
 function colPickerOutside(e){ var el=document.getElementById('colPicker'); if(!el)return; if(el.contains(e.target)||(e.target.closest&&e.target.closest('#colPickBtn,.cell-menu')))return; closeColPicker(); }
 function colPickerKey(e){ if(e.key==='Escape'&&document.getElementById('colPicker')){ e.stopPropagation(); closeColPicker(); } }
+/* Which group a column sits in, and which of its three states it is in. */
+function colGroupName(c){
+  if(c.dir){
+    if(c.group==='Site people')return 'Practice roles';
+    if(c.group==='Contractor')return 'Contractor contacts';
+    if(/^d_(rm|rmp|am|amp)$/.test(c.k))return 'Managers';
+    return 'Site details';
+  }
+  return c.custom?'Your columns':'Job columns';
+}
+function boardOnlyList(){ var a=getPref('boardOnly',[]); return Array.isArray(a)?a:[]; }
+/* on = board and export. bo = board only. hid = export only (the right-click hide). off = neither.
+   A column hidden by right-click AND kept out of the export counts as off in the picker. */
+function colState(c){
+  if(c.k==='wqRef')return 'on';
+  if(!boardColIsOn(c))return 'off';
+  var h=boardHiddenList().indexOf(c.k)>=0, o=boardOnlyList().indexOf(c.k)>=0;
+  return h&&o?'off':h?'hid':o?'bo':'on';
+}
+function colSetState(k,st){
+  var c=boardOrderedRegistry().filter(function(x){return x.k===k;})[0]; if(!c||k==='wqRef')return;
+  var o=boardOnlyList().filter(function(x){return x!==k;});
+  if(st==='off'){ setPref('boardOnly',o); colSwitch(k,false); return; }
+  if(!boardColIsOn(c))colSwitch(k,true);
+  var h=boardHiddenList().filter(function(x){return x!==k;});
+  if(st==='hid')h.push(k);
+  if(st==='bo')o.push(k);
+  setPref('hiddenCols',h); setPref('boardOnly',o); BOARD_COLSEL={}; refreshBoardBody(); colPickerRender();
+}
+/* One of the two switches on a row: Board or Export. */
+function colToggle(k,side){
+  var c=boardOrderedRegistry().filter(function(x){return x.k===k;})[0]; if(!c||k==='wqRef')return;
+  var st=colState(c), b=(st==='on'||st==='bo'), e=(st==='on'||st==='hid');
+  if(side==='board')b=!b; else e=!e;
+  colSetState(k,b?(e?'on':'bo'):(e?'hid':'off'));
+}
 function openColPicker(anchor){
   var again=document.getElementById('colPicker'); if(again){ closeColPicker(); if(anchor&&anchor.id==='colPickBtn')return; }
-  syncCustomCols();
+  syncCustomCols(); COLP.q=''; COLP.fold={}; COLP.refocus='';
   var pop=document.createElement('div'); pop.className='colp'; pop.id='colPicker'; pop.setAttribute('role','dialog'); pop.setAttribute('aria-label','Edit columns');
   document.body.appendChild(pop);
-  var r=anchor.getBoundingClientRect(), w=330;
+  var r=anchor.getBoundingClientRect(), w=350;
   pop.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.right-w))+'px';
   pop.style.top=Math.max(8,Math.min(window.innerHeight-200,r.bottom+6))+'px';
   colPickerRender();
   pop.addEventListener('click',function(e){
     if(e.target.closest('#colpClose')){ closeColPicker(); return; }
-    if(e.target.closest('#colpReset')){ ['colOrder','colOff','dirOn','colWidths','hiddenCols'].forEach(function(k){ setPref(k,k==='colWidths'?{}:[]); }); BOARD_COLSEL={}; refreshBoardBody(); colPickerRender(); toast('Columns back to the default'); }
+    if(e.target.closest('#colpReset')){ ['colOrder','colOff','dirOn','colWidths','hiddenCols','boardOnly'].forEach(function(k){ setPref(k,k==='colWidths'?{}:[]); }); BOARD_COLSEL={}; refreshBoardBody(); colPickerRender(); toast('Columns back to the default'); return; }
+    var tb=e.target.closest('[data-colb]');
+    if(tb){ if(tb.disabled)return; COLP.refocus='[data-colb="'+tb.getAttribute('data-colb')+'"][data-side="'+tb.getAttribute('data-side')+'"]'; colToggle(tb.getAttribute('data-colb'),tb.getAttribute('data-side')); return; }
+    var gh=e.target.closest('.colp-gh');
+    if(gh){ var g=gh.getAttribute('data-grp'); COLP.fold[g]=gh.getAttribute('aria-expanded')!=='true'; COLP.refocus='.colp-gh[data-grp="'+g+'"]'; colPickerRender(); }
   });
-  pop.addEventListener('change',function(e){
-    var cb=e.target.closest('[data-colon]'); if(!cb)return;
-    colSwitch(cb.getAttribute('data-colon'),cb.checked);
-  });
+  pop.addEventListener('input',function(e){ if(e.target.id==='colpSearch'){ COLP.q=e.target.value; colPickerRender(); } });
   pop.addEventListener('dragstart',function(e){
     var row=e.target.closest('.colp-row'); if(!row||row.getAttribute('data-k')==='wqRef'){ e.preventDefault(); return; }
-    COLP.drag=row.getAttribute('data-k'); row.classList.add('dragging');
+    COLP.drag=row.getAttribute('data-k'); COLP.grp=row.getAttribute('data-g'); row.classList.add('dragging');
     try{ e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',COLP.drag); }catch(x){}
   });
   pop.addEventListener('dragover',function(e){
-    var row=e.target.closest('.colp-row'); if(!row||!COLP.drag)return; e.preventDefault();
+    var row=e.target.closest('.colp-row'); if(!row||!COLP.drag||row.getAttribute('data-g')!==COLP.grp)return; e.preventDefault();
     var rr=row.getBoundingClientRect(), after=e.clientY>rr.top+rr.height/2;
     pop.querySelectorAll('.over-top,.over-bot').forEach(function(x){ x.classList.remove('over-top','over-bot'); });
     row.classList.add(after?'over-bot':'over-top');
   });
   pop.addEventListener('drop',function(e){
-    var row=e.target.closest('.colp-row'); if(!row||!COLP.drag)return; e.preventDefault();
+    var row=e.target.closest('.colp-row'); if(!row||!COLP.drag||row.getAttribute('data-g')!==COLP.grp)return; e.preventDefault();
     var rr=row.getBoundingClientRect(); colMove(COLP.drag,row.getAttribute('data-k'),e.clientY>rr.top+rr.height/2);
     COLP.drag='';
   });
   pop.addEventListener('dragend',function(){ COLP.drag=''; pop.querySelectorAll('.dragging,.over-top,.over-bot').forEach(function(x){ x.classList.remove('dragging','over-top','over-bot'); }); });
   pop.addEventListener('keydown',function(e){
     var g=e.target.closest('.colp-grip'); if(!g||!e.altKey||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
-    e.preventDefault(); var k=g.getAttribute('data-k'), keys=boardOrderedRegistry().map(function(c){return c.k;}), i=keys.indexOf(k), j=i+(e.key==='ArrowUp'?-1:1);
-    if(j<1||j>=keys.length)return; colMove(k,keys[j],e.key==='ArrowDown');
+    e.preventDefault(); var k=g.getAttribute('data-k'), reg=boardOrderedRegistry(), me=reg.filter(function(c){return c.k===k;})[0]; if(!me)return;
+    var keys=reg.filter(function(c){return colGroupName(c)===colGroupName(me);}).map(function(c){return c.k;}), i=keys.indexOf(k), j=i+(e.key==='ArrowUp'?-1:1);
+    if(j<0||j>=keys.length||keys[j]==='wqRef')return; colMove(k,keys[j],e.key==='ArrowDown');
     var ng=pop.querySelector('.colp-grip[data-k="'+k+'"]'); if(ng)ng.focus();
   });
   setTimeout(function(){ document.addEventListener('mousedown',colPickerOutside,true); document.addEventListener('keydown',colPickerKey,true); },0);
 }
+function colpRow(c,grp){
+  var st=colState(c), lock=c.k==='wqRef', canDrag=!lock&&!COLP.q, bd=(st==='on'||st==='bo'), ex=(st==='on'||st==='hid');
+  return '<div class="colp-row'+(st==='off'?' is-off':'')+'" data-k="'+esc(c.k)+'" data-g="'+esc(grp)+'"'+(canDrag?' draggable="true"':'')+'>'+
+    '<span class="colp-grip'+(lock?' lock':'')+'" data-k="'+esc(c.k)+'"'+(lock?'':' tabindex="0" role="button" aria-label="Reorder '+esc(c.label)+'. Alt and arrow keys move it."')+'></span>'+
+    '<span class="colp-name">'+esc(c.label)+(lock?COLP_ICO.lock:'')+'</span>'+
+    '<span class="colp-tgs">'+
+      '<button type="button" class="colp-tb" data-colb="'+esc(c.k)+'" data-side="board" aria-pressed="'+bd+'" title="On the board" aria-label="Show '+esc(c.label)+' on the board"'+(lock?' disabled':'')+'>'+COLP_ICO.board+'</button>'+
+      '<button type="button" class="colp-tb" data-colb="'+esc(c.k)+'" data-side="export" aria-pressed="'+ex+'" title="In the export" aria-label="Include '+esc(c.label)+' in the export"'+(lock?' disabled':'')+'>'+COLP_ICO.exp+'</button>'+
+    '</span></div>';
+}
 function colPickerRender(){
   var pop=document.getElementById('colPicker'); if(!pop)return;
-  var hid=boardHiddenList();
-  pop.innerHTML='<div class="colp-head"><h3>Edit columns</h3><button type="button" class="icon-btn" id="colpClose" aria-label="Close">×</button></div>'+
-    '<div class="colp-sub">Drag the dots to reorder. Switch a column off to remove it from the board and the export. Right-click hides stay ticked.</div>'+
-    '<div class="colp-list">'+boardOrderedRegistry().map(function(c){
-      var on=boardColIsOn(c), lock=c.k==='wqRef';
-      return '<div class="colp-row" data-k="'+esc(c.k)+'"'+(lock?'':' draggable="true"')+'>'+
-        '<span class="colp-grip'+(lock?' lock':'')+'" data-k="'+esc(c.k)+'"'+(lock?'':' tabindex="0" role="button" aria-label="Reorder '+esc(c.label)+'. Alt and arrow keys move it."')+'></span>'+
-        '<label class="colp-sw"><input type="checkbox" data-colon="'+esc(c.k)+'"'+(on?' checked':'')+(lock?' disabled':'')+' aria-label="Show '+esc(c.label)+'"><span class="colp-track"></span></label>'+
-        '<span class="colp-name">'+esc(c.label)+'</span>'+
-        (on&&hid.indexOf(c.k)>=0?'<span class="colp-tag">hidden</span>':(c.group&&c.group!=='Job'?'<span class="colp-tag">'+esc(c.group)+'</span>':''))+
-      '</div>';
-    }).join('')+'</div>'+
-    '<div class="colp-foot"><span>Job Ref always stays.</span><button type="button" class="pin-link" id="colpReset">Reset columns</button></div>';
+  if(!pop.querySelector('#colpList')){
+    pop.innerHTML='<div class="colp-head"><h3>Edit columns</h3><button type="button" class="icon-btn" id="colpClose" aria-label="Close">×</button></div>'+
+      '<div class="colp-sum" id="colpSum"></div>'+
+      '<input type="search" class="colp-search" id="colpSearch" placeholder="Search all columns…" aria-label="Search columns" autocomplete="off" value="'+esc(COLP.q)+'">'+
+      '<div class="colp-key" aria-hidden="true"><span><i class="on">'+COLP_ICO.board+'</i>On the board</span><span><i class="on">'+COLP_ICO.exp+'</i>In the export</span><span>Both off = removed</span></div>'+
+      '<div class="colp-th" aria-hidden="true"><span>Board</span><span>Export</span></div>'+
+      '<div class="colp-list" id="colpList"></div>'+
+      '<div class="colp-foot"><span>Drag the dots to reorder.</span><button type="button" class="pin-link" id="colpReset">Reset columns</button></div>';
+  }
+  var all=boardOrderedRegistry(), n={on:0,bo:0,hid:0,off:0};
+  all.forEach(function(c){ n[colState(c)]++; });
+  pop.querySelector('#colpSum').innerHTML='<span class="colp-sc"><span class="colp-dot on"></span>'+n.on+' on</span><span class="colp-sc"><span class="colp-dot bo"></span>'+n.bo+' board only</span><span class="colp-sc"><span class="colp-dot hid"></span>'+n.hid+' export only</span><span class="colp-sc"><span class="colp-dot off"></span>'+n.off+' removed</span>';
+  var q=COLP.q.trim().toLowerCase(), html='';
+  COLP_GROUPS.forEach(function(g){
+    var cols=all.filter(function(c){return colGroupName(c)===g;}); if(!cols.length)return;
+    var live=cols.filter(function(c){return colState(c)!=='off';}).length;
+    var shown=q?cols.filter(function(c){return c.label.toLowerCase().indexOf(q)>=0;}):cols;
+    if(q&&!shown.length)return;
+    var open=q?true:(g in COLP.fold?COLP.fold[g]:(g==='Job columns'||live>0));
+    html+='<button type="button" class="colp-gh" data-grp="'+esc(g)+'" aria-expanded="'+open+'"><span class="colp-chev'+(open?' open':'')+'">'+COLP_ICO.chev+'</span><span class="colp-gname">'+esc(g)+'</span><span class="colp-cnt">'+live+' of '+cols.length+' on</span></button>';
+    if(open)html+=shown.map(function(c){ return colpRow(c,g); }).join('');
+  });
+  pop.querySelector('#colpList').innerHTML=html||'<div class="colp-none">No column matches that.</div>';
+  if(COLP.refocus){ var f=pop.querySelector(COLP.refocus); COLP.refocus=''; if(f)f.focus(); }
 }
 function colSwitch(k,on){
   var c=boardOrderedRegistry().filter(function(x){return x.k===k;})[0]; if(!c||k==='wqRef')return;
@@ -6884,7 +6974,7 @@ function colSwitch(k,on){
   if(!on){
     if(boardFilters.values&&boardFilters.values[k])delete boardFilters.values[k];
     if(boardFilters.sortField===k){ boardFilters.sortField=''; boardFilters.sortDirection=''; }
-    setPref('hiddenCols',boardHiddenList().filter(function(x){return x!==k;})); delete BOARD_COLSEL[k];
+    setPref('hiddenCols',boardHiddenList().filter(function(x){return x!==k;})); setPref('boardOnly',boardOnlyList().filter(function(x){return x!==k;})); delete BOARD_COLSEL[k];
   }
   refreshBoardBody(); colPickerRender();
 }
@@ -6921,7 +7011,7 @@ function colMove(k,targetK,after){
     var w=Object.assign({},boardWidths()); delete w[h.getAttribute('data-rz')]; setPref('colWidths',w); refreshBoardBody();
   });
 })();
-/* Export follows the picker: switched on or hidden columns go out, switched off ones do not. */
+/* Export follows the picker: columns that are on or export only go out. Board only and removed ones do not. */
 function exportColumns(cols,isDate){
   syncCustomCols();
   var on={}, base={}; BOARD_COLS.forEach(function(c){ on[c.k]=1; }); BOARD_BASE.forEach(function(c){ base[c.k]=1; });
@@ -6930,6 +7020,7 @@ function exportColumns(cols,isDate){
   var n=0;
   BOARD_COLS.forEach(function(c){ if(c.custom){ cols.splice(at+1+n,0,[c.k,c.label]); n++; var cc=ccById(c.k); if(cc&&cc.type==='date'&&isDate)isDate[c.k]=1; } });
   BOARD_COLS.forEach(function(c){ if(c.dir)cols.push([c.k,c.label]); });
+  var bo=boardOnlyList(); if(bo.length)cols=cols.filter(function(c){ return bo.indexOf(c[0])<0; });
   return cols;
 }
 function exportCSV(){
