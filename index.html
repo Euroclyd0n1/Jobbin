@@ -558,6 +558,37 @@ td.edit:hover{ box-shadow:inset 0 0 0 1px var(--line); border-radius:5px; }
 .auto-na{ color:var(--ink-3); font-style:italic; }
 .gate-list{ margin:0 0 12px 18px; padding:0; font-size:0.88rem; color:var(--ink); }
 .gate-list li{ margin:3px 0; }
+.btn-ico{ padding-left:11px; padding-right:11px; gap:0; }
+.btn-ico svg{ display:block; }
+.col-rz{ position:absolute; top:0; right:-3px; width:7px; height:100%; cursor:col-resize; z-index:6; }
+.col-rz:hover, .col-rz.on{ background:linear-gradient(to right,transparent 2px,var(--accent) 2px,var(--accent) 4px,transparent 4px); }
+body.col-resizing{ cursor:col-resize; user-select:none; -webkit-user-select:none; }
+.board-tbl td.dircell{ color:var(--ink-2); }
+.colp{ position:fixed; z-index:90; width:330px; max-height:min(560px,calc(100vh - 90px)); display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md); box-shadow:0 14px 40px rgba(0,0,0,.22); }
+.colp-head{ display:flex; align-items:center; justify-content:space-between; padding:14px 16px 4px; }
+.colp-head h3{ font-size:1rem; font-weight:700; }
+.colp-sub{ padding:0 16px 8px; font-size:0.76rem; color:var(--ink-3); }
+.colp-list{ overflow:auto; padding:2px 8px 8px; }
+.colp-row{ display:flex; align-items:center; gap:12px; padding:8px; border-radius:var(--r-sm); border-top:2px solid transparent; border-bottom:2px solid transparent; }
+.colp-row:hover{ background:var(--surface-2); }
+.colp-row.dragging{ opacity:.4; }
+.colp-row.over-top{ border-top-color:var(--accent); }
+.colp-row.over-bot{ border-bottom-color:var(--accent); }
+.colp-grip{ flex:none; width:11px; height:18px; cursor:grab; background:radial-gradient(circle,var(--ink-3) 1.4px,transparent 1.8px) 0 0/5.5px 6px; opacity:.8; border-radius:3px; }
+.colp-grip.lock{ opacity:.25; cursor:default; }
+.colp-grip:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.colp-sw{ position:relative; flex:none; width:38px; height:22px; display:inline-block; }
+.colp-sw input{ position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; z-index:1; }
+.colp-track{ position:absolute; inset:0; border-radius:999px; background:var(--line); transition:background .15s; }
+.colp-track::after{ content:''; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:var(--surface); box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s; }
+.colp-sw input:checked + .colp-track{ background:var(--accent); }
+.colp-sw input:checked + .colp-track::after{ transform:translateX(16px); }
+.colp-sw input:disabled{ cursor:not-allowed; }
+.colp-sw input:disabled + .colp-track{ opacity:.45; }
+.colp-sw input:focus-visible + .colp-track{ outline:2px solid var(--accent); outline-offset:2px; }
+.colp-name{ flex:1; min-width:0; font-size:0.9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.colp-tag{ flex:none; font-size:0.62rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-3); }
+.colp-foot{ display:flex; justify-content:space-between; align-items:center; padding:10px 16px; border-top:1px solid var(--line); font-size:0.78rem; color:var(--ink-3); }
 .chase-chip{ display:inline-flex; align-items:center; margin-left:8px; font-size:0.7rem; font-weight:700; padding:1px 8px; border-radius:999px; white-space:nowrap; border:1px solid var(--line); background:var(--surface-2); color:var(--ink-3); vertical-align:middle; }
 .chase-chip.soon{ background:var(--amber-soft); color:var(--amber-deep); border-color:var(--amber); }
 .chase-chip.hot{ background:var(--red-soft); color:var(--red); border-color:var(--red); }
@@ -620,8 +651,8 @@ tbody tr.sel, tbody tr.sel:hover{ background:var(--accent-soft); }
 /* Project numbers line up down the right edge of the Job Ref column, whatever the length of the reference. */
 .wq-cell .pchip{ margin-left:auto; }
 .wq-cell .pnote{ margin-left:0; }
-.pchip{ display:inline-flex; align-items:center; margin-left:6px; padding:1px 7px; border-radius:6px; border:1px solid var(--green-line); background:var(--accent-soft); color:var(--green-deep); font-size:0.7rem; font-weight:700; letter-spacing:.02em; line-height:1.5; white-space:nowrap; }
-button.pchip:hover{ background:var(--green-soft); }
+.pchip{ display:inline-flex; align-items:center; margin-left:6px; padding:1px 7px; border-radius:6px; border:1px solid var(--accent-line); background:var(--accent-soft); color:var(--accent-deep); font-size:0.7rem; font-weight:700; letter-spacing:.02em; line-height:1.5; white-space:nowrap; }
+button.pchip:hover{ background:var(--accent-line); }
 .pchip.done{ background:var(--surface-2); border-color:var(--line); color:var(--ink-3); }
 .pj-sel{ padding:8px 12px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--surface); color:var(--ink-2); font-weight:600; font-size:0.86rem; max-width:260px; }
 .pj-sel.on{ border-color:var(--green-line); background:var(--accent-soft); color:var(--green-deep); }
@@ -2362,7 +2393,7 @@ function setAppearanceAccent(accent){
   if(view==='settings')render();
 }
 function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],bin:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
-var APP_VERSION='32.2';
+var APP_VERSION='32.3';
 var CURRENT_SCHEMA_VERSION=28;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
@@ -3752,6 +3783,7 @@ function updateNavCounts(){
   var tk=$('#nc-tasks'); if(tk)tk.textContent=DB.lines.filter(function(l){return l.kind==='task'&&!l.done;}).length;
 }
 function render(){
+  if(view!=='overview'&&typeof closeColPicker==='function')closeColPicker();
   var _sw=document.querySelector('#boardBody .tbl-wrap'), _sl=_sw?_sw.scrollLeft:0, _st=_sw?_sw.scrollTop:0;
   closeCellMenu();
   try{ chaseSync(); }catch(e){}
@@ -4253,6 +4285,8 @@ var q='';
 function boardDisplayRow(w){
   var o=Object.assign({},w,{type:jobTrackLabel(w),client:jobClient(w),site:jobSite(w),supplier:jobSupplier(w),status:statusLabel(w),project:projectCodeOf(w),projectName:(projectOf(w)||{}).name||'',nextAction:nextActionOf(w)});
   customCols().forEach(function(c){ o[c.id]=ccValue(w,c); });
+  var dcs=BOARD_COLS.filter(function(c){return c.dir;});
+  if(dcs.length){ var ctx=dirCtx(w); dcs.forEach(function(c){ o[c.k]=c.get(ctx); }); }
   return o;
 }
 function filteredRows(noLens,skipField){
@@ -4262,7 +4296,7 @@ function filteredRows(noLens,skipField){
   syncCustomCols();
   var rows=(DB.works||[]).map(boardDisplayRow);
   var searchText=q.trim().toLowerCase();
-  var searchCols=customCols().filter(function(c){ return c.type==='text'||c.type==='link'||c.type==='choice'; });
+  var searchCols=customCols().filter(function(c){ return c.type==='text'||c.type==='link'||c.type==='choice'; }).concat(BOARD_COLS.filter(function(c){return c.dir;}).map(function(c){return {id:c.k};}));
 
   if(boardFilters.pinnedOnly){ var pinSet=pinnedSet(); rows=rows.filter(function(row){ return pinSet[row.id]; }); }
 
@@ -4703,8 +4737,9 @@ function viewOverview(){
     projectSelectHtml()+
     '<div style="flex:1"></div>'+
 
-    '<button class="btn" id="csvBtn2" title="Exports the jobs shown here, in this order">'+
-      '<i data-lucide="table"></i>Export CSV'+
+    '<button class="btn btn-ico" id="colPickBtn" title="Edit columns" aria-label="Edit columns"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/></svg></button>'+
+    '<button class="btn btn-ico" id="csvBtn2" title="Export CSV: the jobs shown here, in this order" aria-label="Export CSV">'+
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>'+
     '</button>'+
 
     '<button class="btn pri" id="newBtn2">'+
@@ -4721,13 +4756,79 @@ function viewOverview(){
 /* ---- The Job Board table (V31.7.3). The tick, pin and job reference stay in view when the table
    scrolls sideways. A column where every job shown says the same thing is tucked away, and a
    double line marks the spot, like hidden columns in Excel. Click the line to show them. ---- */
-var BOARD_COLS=[
+var BOARD_BASE=[
   {k:'wqRef',label:'Job Ref',lock:true},{k:'type',label:'Type'},{k:'client',label:'Client',lock:true},
   {k:'site',label:'Site',sm:true},{k:'description',label:'Description'},{k:'supplier',label:'Supplier',sm:true,lock:true},
   {k:'value',label:'Value'},{k:'status',label:'Status',lock:true},{k:'nextAction',label:'Next action',sm:true},
   {k:'startDate',label:'Start',sm:true},{k:'dueDate',label:'Due'}
 ];
-var BOARD_BASE_N=BOARD_COLS.length;
+var BOARD_BASE_N=BOARD_BASE.length;
+var BOARD_COLS=BOARD_BASE.slice();
+/* ---- Column manager (V32.3). Every column the board can show comes from one list: the
+   built-in columns, the ones you made, and columns read live from the directory (the site
+   record, its managers and people, and the contractor). Directory columns are never copied
+   onto the job, so they cannot go stale. Three states: on, hidden (right-click, shows the
+   double line, still exported) and off (switched off in the picker: gone from the board and
+   from the export). Directory columns start off. ---- */
+var DIR_FIXED=[
+  {k:'d_code',label:'Site code',get:function(x){return x.site?x.site.code||'':'';}},
+  {k:'d_addr',label:'Address',get:function(x){return x.site?x.site.address||'':'';}},
+  {k:'d_post',label:'Postcode',get:function(x){return x.site?x.site.postcode||'':'';}},
+  {k:'d_sphone',label:'Site phone',get:function(x){return x.site?x.site.phone||'':'';}},
+  {k:'d_semail',label:'Site email',get:function(x){return x.site?x.site.email||'':'';}},
+  {k:'d_rm',label:'Regional manager',get:function(x){return x.mgr&&!x.mgr.none?x.mgr.name||'':'';}},
+  {k:'d_rmp',label:'Regional manager phone',get:function(x){return x.mgr&&!x.mgr.none?x.mgr.phone||'':'';}},
+  {k:'d_am',label:'Area manager',get:function(x){return x.area?x.area.name||'':'';}},
+  {k:'d_amp',label:'Area manager phone',get:function(x){return x.area?x.area.phone||'':'';}},
+  {k:'d_sp',label:'Contractor phone',group:'Contractor',get:function(x){return x.scp?x.scp.phone||'':'';}},
+  {k:'d_sc',label:'Contractor contact',group:'Contractor',get:function(x){return x.scp&&x.scp.people&&x.scp.people[0]?x.scp.people[0].name||'':'';}},
+  {k:'d_scp',label:'Contractor contact phone',group:'Contractor',get:function(x){return x.scp&&x.scp.people&&x.scp.people[0]?x.scp.people[0].phone||'':'';}},
+  {k:'d_sce',label:'Contractor contact email',group:'Contractor',get:function(x){return x.scp&&x.scp.people&&x.scp.people[0]?x.scp.people[0].email||'':'';}}
+];
+function dirRoleSlug(r){ return String(r||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'contact'; }
+function dirRoleDefs(){
+  var seen={}, out=[];
+  eachSite(function(s){ (s.people||[]).forEach(function(p){
+    var slug=dirRoleSlug(p.role); if(seen[slug])return; seen[slug]=1;
+    var lab=String(p.role||'').trim()||'Site contact'; lab=lab.charAt(0).toUpperCase()+lab.slice(1);
+    out.push({slug:slug,label:lab});
+  }); });
+  return out;
+}
+function dirColDefs(){
+  var out=DIR_FIXED.map(function(d){ return {k:d.k,label:d.label,dir:true,group:d.group||'Directory',get:d.get}; });
+  dirRoleDefs().forEach(function(r){
+    ['name','phone'].forEach(function(f){
+      out.splice(out.findIndex(function(c){return c.k==='d_sp';}),0,{k:'d_r_'+r.slug+'_'+f,label:f==='name'?r.label:r.label+' phone',dir:true,group:'Site people',get:function(x){
+        if(!x.site)return ''; var slug=r.slug;
+        return (x.site.people||[]).filter(function(p){return dirRoleSlug(p.role)===slug;}).map(function(p){return p[f]||'';}).filter(Boolean).join(', ');
+      }});
+    });
+  });
+  return out;
+}
+function dirCtx(w){
+  var hit=(w&&w.siteId)?siteRefById(w.siteId):null, area=null;
+  if(hit&&hit.site&&hit.site.areaId)area=areasOf(hit.client).filter(function(a){return a.id===hit.site.areaId;})[0]||null;
+  return {site:hit?hit.site:null,mgr:hit?hit.manager:null,area:area,scp:(w&&w.supplierId)?scpById(w.supplierId):null};
+}
+function boardRegistry(){
+  var reg=BOARD_BASE.map(function(c){ return Object.assign({group:'Job'},c); });
+  customCols().forEach(function(c){ reg.push({k:c.id,label:c.label,custom:true,group:'Yours'}); });
+  return reg.concat(dirColDefs());
+}
+function boardOrderedRegistry(){
+  var reg=boardRegistry(), saved=getPref('colOrder',[]); if(!Array.isArray(saved))saved=[];
+  var pos={}; saved.forEach(function(k,i){ if(!(k in pos))pos[k]=i; });
+  var a=reg.filter(function(c){return c.k in pos;}).sort(function(x,y){return pos[x.k]-pos[y.k];});
+  var b=reg.filter(function(c){return !(c.k in pos);});
+  var all=a.concat(b), ref=all.filter(function(c){return c.k==='wqRef';})[0];
+  if(ref)all=[ref].concat(all.filter(function(c){return c!==ref;}));
+  return all;
+}
+function boardOffList(){ var a=getPref('colOff',[]); return Array.isArray(a)?a:[]; }
+function boardDirOnList(){ var a=getPref('dirOn',[]); return Array.isArray(a)?a:[]; }
+function boardColIsOn(c){ if(c.k==='wqRef')return true; return c.dir?boardDirOnList().indexOf(c.k)>=0:boardOffList().indexOf(c.k)<0; }
 /* ---- Columns you add yourself (V31.7.4). Eight kinds. Each column is {id,label,type}, a list
    column also has options, and a Total column has the list of pound columns it adds up.
    A job keeps its values in job.custom, keyed by the column id, so renaming a column never
@@ -4754,9 +4855,13 @@ function ccValue(w,c){
 }
 function ccFieldType(c){ return (c.type==='number'||c.type==='money'||c.type==='total')?'number':c.type==='date'?'date':(c.type==='choice'||c.type==='check')?'choice':'text'; }
 function syncCustomCols(){
-  BOARD_COLS.length=BOARD_BASE_N;
-  Object.keys(BOARD_FIELD_TYPES).forEach(function(k){ if(k.indexOf('cc_')===0)delete BOARD_FIELD_TYPES[k]; });
-  customCols().forEach(function(c){ BOARD_COLS.push({k:c.id,label:c.label,custom:true}); BOARD_FIELD_TYPES[c.id]=ccFieldType(c); });
+  Object.keys(BOARD_FIELD_TYPES).forEach(function(k){ if(k.indexOf('cc_')===0||k.indexOf('d_')===0)delete BOARD_FIELD_TYPES[k]; });
+  BOARD_COLS.length=0;
+  boardOrderedRegistry().forEach(function(c){
+    if(c.custom){ var cc=ccById(c.k); if(cc)BOARD_FIELD_TYPES[c.k]=ccFieldType(cc); }
+    if(c.dir)BOARD_FIELD_TYPES[c.k]='text';
+    if(boardColIsOn(c))BOARD_COLS.push(c);
+  });
 }
 function ccSafeLink(v){ v=String(v||'').trim(); if(!v)return ''; if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v; return /^https?:\/\//i.test(v)?v:''; }
 function ccLinkText(v){ return String(v).replace(/^https?:\/\/(www\.)?/i,'').replace(/\/$/,''); }
@@ -4888,6 +4993,7 @@ function boardTh(k,label,sm){
   return '<th data-col="'+k+'" class="'+(k==='wqRef'?'col-ref':'')+(sm?' hide-sm':'')+boardEdgeCls(k)+(BOARD_COLSEL[k]?' col-picked':'')+'">'+
     (e.indexOf('l')>=0?'<span class="hid-mark" data-showcols="'+k+':l" title="'+tip+'"></span>':'')+
     boardHeader(k,label)+
+    '<span class="col-rz" data-rz="'+k+'" title="Drag to resize. Double-click to reset."></span>'+
     (e.indexOf('r')>=0?'<span class="hid-mark r" data-showcols="'+k+':r" title="'+tip+'"></span>':'')+
   '</th>';
 }
@@ -4897,10 +5003,17 @@ function boardNoteHtml(){
   var names=BOARD_COLS.filter(function(c){return BOARD_HID[c.k];}).map(function(c){return c.label;});
   return '<div class="hid-note"><span><b>'+n+(n===1?' column':' columns')+' hidden</b> ('+esc(names.join(', '))+').</span><button type="button" class="pin-link" data-showcols="all">Show all</button></div>';
 }
+function colWidthCss(w){
+  var out='';
+  Object.keys(w||{}).forEach(function(k){ var n=Math.round(+w[k]); if(!(n>=60))return; if(!/^[\w-]+$/.test(k))return;
+    out+='.board-tbl th[data-col="'+k+'"],.board-tbl td[data-c="'+k+'"]{width:'+n+'px!important;min-width:'+n+'px!important;max-width:'+n+'px!important}.board-tbl td[data-c="'+k+'"]{overflow:hidden;text-overflow:ellipsis}'; });
+  return out;
+}
+function boardWidths(){ var w=getPref('colWidths',{}); return (w&&typeof w==='object'&&!Array.isArray(w))?w:{}; }
 function boardBodyHtml(rows){
   syncCustomCols();
   boardLayout(rows);
-  return (boardFilters.pinnedOnly&&rows.length?'<div class="pin-strip"><span>Showing <b>'+rows.length+' pinned '+(rows.length===1?'job':'jobs')+'</b> of '+DB.works.length+'.</span><button type="button" class="pin-link" id="pinShowAll">Show all</button></div>':'')+
+  return '<style id="colWStyle">'+colWidthCss(boardWidths())+'</style>'+(boardFilters.pinnedOnly&&rows.length?'<div class="pin-strip"><span>Showing <b>'+rows.length+' pinned '+(rows.length===1?'job':'jobs')+'</b> of '+DB.works.length+'.</span><button type="button" class="pin-link" id="pinShowAll">Show all</button></div>':'')+
   (
     rows.length
       ? boardNoteHtml()+'<div class="tbl-wrap'+(selIds().length?' has-sel':'')+'">'+
@@ -4939,23 +5052,30 @@ function rowHtml(r){
   var overdue=r.dueDate&&r.dueDate<isoIn(0)&&!statusIsFinished(live)&&!statusIsOnHold(live);
   var hasPin=(r.comments||[]).some(function(c){return c.pinned;});
   var ticked=!!boardSel[r.id];
-  function td(k,cls,attrs,inner){ if(BOARD_HID[k])return ''; var c=((cls||'')+boardEdgeCls(k)).trim(); return '<td'+(c?' class="'+c+'"':'')+(attrs?' '+attrs:'')+'>'+inner+'</td>'; }
+  function td(k,cls,attrs,inner){ if(BOARD_HID[k])return ''; var c=((cls||'')+boardEdgeCls(k)).trim(); return '<td'+(c?' class="'+c+'"':'')+' data-c="'+k+'"'+(attrs?' '+attrs:'')+'>'+inner+'</td>'; }
   var tip=function(v){ return ' title="'+esc(v||'')+'"'; };
+  var cells={
+    wqRef: td('wqRef','col-ref','data-openjob','<span class="wq-cell"><span class="wqlink">'+esc(r.wqRef||'—')+'<i data-lucide="maximize-2"></i></span>'+(hasPin?'<span class="pnote" title="Has a pinned note"></span>':'')+projectChipHtml(live)+'</span>'),
+    type: td('type','','data-f="type"','<span class="trk '+(jobTrack(live)==='reactive'?'r':'q')+'" title="'+(jobTrack(live)==='reactive'?'Reactive job':'Quote Request job')+'">'+esc(jobTrackLabel(live))+'</span>'),
+    client: td('client','edit','data-f="client"'+tip(r.client),esc(r.client||'—')),
+    site: td('site','edit hide-sm','data-f="site"'+tip(r.site),esc(r.site||'—')),
+    description: td('description','edit','data-f="description" style="max-width:260px"'+tip(r.description),esc(r.description||'—')),
+    supplier: td('supplier','edit hide-sm','data-f="supplier"'+tip(r.supplier),esc(r.supplier||'—')),
+    value: td('value','edit','data-f="value"','<span class="val">'+money(r.value)+'</span>'),
+    status: td('status','','data-f="status"','<span class="pill" data-status style="color:'+m.c+';background:'+m.bg+'">'+esc(statusLabel(live))+'</span>'+chaseChipHtml(live)),
+    nextAction: td('nextAction','edit hide-sm','data-f="nextAction" style="max-width:180px"'+tip(r.nextAction),(nextActionIsAuto(live)&&r.nextAction)?'<span class="auto-na" title="Worked out from the status. Type your own to replace it.">'+esc(r.nextAction)+'</span>':esc(r.nextAction||'—')),
+    startDate: td('startDate','edit hide-sm','data-f="startDate"',fmtDate(r.startDate||'')),
+    dueDate: td('dueDate','edit','data-f="dueDate"'+(overdue?' style="color:var(--red);font-weight:650"':''),fmtDate(r.dueDate)),
+  };
   return '<tr data-id="'+r.id+'"'+(ticked?' class="sel"':'')+'>'+
     '<td class="col-sel"><button type="button" class="cb-btn" data-sel role="checkbox" aria-checked="'+(ticked?'true':'false')+'" aria-label="Tick '+esc(r.wqRef||'this job')+'"><span class="cb'+(ticked?' on':'')+'"></span></button></td>'+
     '<td class="col-pin">'+pinBtnHtml(r.id)+'</td>'+
-    td('wqRef','col-ref','data-openjob','<span class="wq-cell"><span class="wqlink">'+esc(r.wqRef||'—')+'<i data-lucide="maximize-2"></i></span>'+(hasPin?'<span class="pnote" title="Has a pinned note"></span>':'')+projectChipHtml(live)+'</span>')+
-    td('type','','data-f="type"','<span class="trk '+(jobTrack(live)==='reactive'?'r':'q')+'" title="'+(jobTrack(live)==='reactive'?'Reactive job':'Quote Request job')+'">'+esc(jobTrackLabel(live))+'</span>')+
-    td('client','edit','data-f="client"'+tip(r.client),esc(r.client||'—'))+
-    td('site','edit hide-sm','data-f="site"'+tip(r.site),esc(r.site||'—'))+
-    td('description','edit','data-f="description" style="max-width:260px"'+tip(r.description),esc(r.description||'—'))+
-    td('supplier','edit hide-sm','data-f="supplier"'+tip(r.supplier),esc(r.supplier||'—'))+
-    td('value','edit','data-f="value"','<span class="val">'+money(r.value)+'</span>')+
-    td('status','','data-f="status"','<span class="pill" data-status style="color:'+m.c+';background:'+m.bg+'">'+esc(statusLabel(live))+'</span>'+chaseChipHtml(live))+
-    td('nextAction','edit hide-sm','data-f="nextAction" style="max-width:180px"'+tip(r.nextAction),(nextActionIsAuto(live)&&r.nextAction)?'<span class="auto-na" title="Worked out from the status. Type your own to replace it.">'+esc(r.nextAction)+'</span>':esc(r.nextAction||'—'))+
-    td('startDate','edit hide-sm','data-f="startDate"',fmtDate(r.startDate||''))+
-    td('dueDate','edit','data-f="dueDate"'+(overdue?' style="color:var(--red);font-weight:650"':''),fmtDate(r.dueDate))+
-    customCols().map(function(c){ return ccCellHtml(r,c,td); }).join('')+
+    BOARD_COLS.map(function(c){
+      if(cells[c.k]!==undefined)return cells[c.k];
+      if(c.custom){ var cc=ccById(c.k); return cc?ccCellHtml(r,cc,td):''; }
+      if(c.dir){ var dv=r[c.k]; return td(c.k,'dircell','data-f="'+c.k+'"'+tip(dv),dv?esc(dv):'—'); }
+      return '';
+    }).join('')+
     '<td class="col-add"></td>'+
   '</tr>';
 }
@@ -6539,12 +6659,16 @@ function bindView(){
         if(mineAt<customCols().length-1)opts.push({value:'cc-right',label:'Move right'});
         opts.push({value:'cc-del',label:'Delete column',c:'var(--red)'});
       }
+      if(boardWidths()[k])opts.push({value:'rw',label:'Reset width'});
+      opts.push({value:'cols',label:'Choose columns…'});
       opts.push({value:'cc-add',label:'Add a column'});
       var fake={getBoundingClientRect:function(){ return {left:e.clientX,right:e.clientX,top:e.clientY,bottom:e.clientY,width:0,height:0}; }};
       openCellDropdown(fake,opts,'__none',function(v){
         if(v==='hide')boardHideCols(keys);
         else if(v==='all')boardShowCols(BOARD_COLS.map(function(c){return c.k;}));
         else if(v==='clear')BOARD_COLSEL={};
+        else if(v==='rw'){ var w2=Object.assign({},boardWidths()); delete w2[k]; setPref('colWidths',w2); BOARD_COLSEL={}; }
+        else if(v==='cols'){ BOARD_COLSEL={}; refreshBoardBody(); openColPicker(fake); return; }
         else if(v==='cc-add'){ BOARD_COLSEL={}; refreshBoardBody(); ccDialog(''); return; }
         else if(v==='cc-edit'){ BOARD_COLSEL={}; refreshBoardBody(); ccDialog(k); return; }
         else if(v==='cc-left'||v==='cc-right'){ BOARD_COLSEL={}; ccMove(k,v==='cc-left'?-1:1); return; }
@@ -6618,6 +6742,7 @@ if(sortButton){
       var pm=e.target.closest('[data-pj-more]'); if(pm){ openProjectMoreMenu(pm); return; }
       if(e.target.closest('#newBtn2')){ openJob(); return; }
       if(e.target.closest('#csvBtn2')){ exportCSV(); return; }
+      if(e.target.closest('#colPickBtn')){ openColPicker(e.target.closest('#colPickBtn')); return; }
       if(e.target.closest('[data-openjob]')){ openJobPanel(rowIdOf(e.target),'details'); return; }
       var st=e.target.closest('[data-status]'); if(st){ openStatusMenu(st); return; }
       if(e.target.closest('[data-addcol]')){ ccDialog(''); return; }
@@ -6806,6 +6931,126 @@ function exportBackup(){
 }
 /* Export follows the Job Board: the jobs shown, in the order shown. The board's own
    columns come first, in board order, then the detail columns the board has no room for. */
+/* ---- Column picker: a list with a grip to reorder and a switch to add or remove a column.
+   Switched off means removed from the board and the export. Hidden by right-click stays
+   ticked here. Job Ref is fixed in place. ---- */
+var COLP={drag:''};
+function closeColPicker(){ var el=document.getElementById('colPicker'); if(el)el.remove(); document.removeEventListener('mousedown',colPickerOutside,true); document.removeEventListener('keydown',colPickerKey,true); }
+function colPickerOutside(e){ var el=document.getElementById('colPicker'); if(!el)return; if(el.contains(e.target)||(e.target.closest&&e.target.closest('#colPickBtn,.cell-menu')))return; closeColPicker(); }
+function colPickerKey(e){ if(e.key==='Escape'&&document.getElementById('colPicker')){ e.stopPropagation(); closeColPicker(); } }
+function openColPicker(anchor){
+  var again=document.getElementById('colPicker'); if(again){ closeColPicker(); if(anchor&&anchor.id==='colPickBtn')return; }
+  syncCustomCols();
+  var pop=document.createElement('div'); pop.className='colp'; pop.id='colPicker'; pop.setAttribute('role','dialog'); pop.setAttribute('aria-label','Edit columns');
+  document.body.appendChild(pop);
+  var r=anchor.getBoundingClientRect(), w=330;
+  pop.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.right-w))+'px';
+  pop.style.top=Math.max(8,Math.min(window.innerHeight-200,r.bottom+6))+'px';
+  colPickerRender();
+  pop.addEventListener('click',function(e){
+    if(e.target.closest('#colpClose')){ closeColPicker(); return; }
+    if(e.target.closest('#colpReset')){ ['colOrder','colOff','dirOn','colWidths','hiddenCols'].forEach(function(k){ setPref(k,k==='colWidths'?{}:[]); }); BOARD_COLSEL={}; refreshBoardBody(); colPickerRender(); toast('Columns back to the default'); }
+  });
+  pop.addEventListener('change',function(e){
+    var cb=e.target.closest('[data-colon]'); if(!cb)return;
+    colSwitch(cb.getAttribute('data-colon'),cb.checked);
+  });
+  pop.addEventListener('dragstart',function(e){
+    var row=e.target.closest('.colp-row'); if(!row||row.getAttribute('data-k')==='wqRef'){ e.preventDefault(); return; }
+    COLP.drag=row.getAttribute('data-k'); row.classList.add('dragging');
+    try{ e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',COLP.drag); }catch(x){}
+  });
+  pop.addEventListener('dragover',function(e){
+    var row=e.target.closest('.colp-row'); if(!row||!COLP.drag)return; e.preventDefault();
+    var rr=row.getBoundingClientRect(), after=e.clientY>rr.top+rr.height/2;
+    pop.querySelectorAll('.over-top,.over-bot').forEach(function(x){ x.classList.remove('over-top','over-bot'); });
+    row.classList.add(after?'over-bot':'over-top');
+  });
+  pop.addEventListener('drop',function(e){
+    var row=e.target.closest('.colp-row'); if(!row||!COLP.drag)return; e.preventDefault();
+    var rr=row.getBoundingClientRect(); colMove(COLP.drag,row.getAttribute('data-k'),e.clientY>rr.top+rr.height/2);
+    COLP.drag='';
+  });
+  pop.addEventListener('dragend',function(){ COLP.drag=''; pop.querySelectorAll('.dragging,.over-top,.over-bot').forEach(function(x){ x.classList.remove('dragging','over-top','over-bot'); }); });
+  pop.addEventListener('keydown',function(e){
+    var g=e.target.closest('.colp-grip'); if(!g||!e.altKey||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
+    e.preventDefault(); var k=g.getAttribute('data-k'), keys=boardOrderedRegistry().map(function(c){return c.k;}), i=keys.indexOf(k), j=i+(e.key==='ArrowUp'?-1:1);
+    if(j<1||j>=keys.length)return; colMove(k,keys[j],e.key==='ArrowDown');
+    var ng=pop.querySelector('.colp-grip[data-k="'+k+'"]'); if(ng)ng.focus();
+  });
+  setTimeout(function(){ document.addEventListener('mousedown',colPickerOutside,true); document.addEventListener('keydown',colPickerKey,true); },0);
+}
+function colPickerRender(){
+  var pop=document.getElementById('colPicker'); if(!pop)return;
+  var hid=boardHiddenList();
+  pop.innerHTML='<div class="colp-head"><h3>Edit columns</h3><button type="button" class="icon-btn" id="colpClose" aria-label="Close">×</button></div>'+
+    '<div class="colp-sub">Drag the dots to reorder. Switch a column off to remove it from the board and the export. Right-click hides stay ticked.</div>'+
+    '<div class="colp-list">'+boardOrderedRegistry().map(function(c){
+      var on=boardColIsOn(c), lock=c.k==='wqRef';
+      return '<div class="colp-row" data-k="'+esc(c.k)+'"'+(lock?'':' draggable="true"')+'>'+
+        '<span class="colp-grip'+(lock?' lock':'')+'" data-k="'+esc(c.k)+'"'+(lock?'':' tabindex="0" role="button" aria-label="Reorder '+esc(c.label)+'. Alt and arrow keys move it."')+'></span>'+
+        '<label class="colp-sw"><input type="checkbox" data-colon="'+esc(c.k)+'"'+(on?' checked':'')+(lock?' disabled':'')+' aria-label="Show '+esc(c.label)+'"><span class="colp-track"></span></label>'+
+        '<span class="colp-name">'+esc(c.label)+'</span>'+
+        (on&&hid.indexOf(c.k)>=0?'<span class="colp-tag">hidden</span>':(c.group&&c.group!=='Job'?'<span class="colp-tag">'+esc(c.group)+'</span>':''))+
+      '</div>';
+    }).join('')+'</div>'+
+    '<div class="colp-foot"><span>Job Ref always stays.</span><button type="button" class="pin-link" id="colpReset">Reset columns</button></div>';
+}
+function colSwitch(k,on){
+  var c=boardOrderedRegistry().filter(function(x){return x.k===k;})[0]; if(!c||k==='wqRef')return;
+  if(c.dir){ var d=boardDirOnList().filter(function(x){return x!==k;}); if(on)d.push(k); setPref('dirOn',d); }
+  else { var o=boardOffList().filter(function(x){return x!==k;}); if(!on)o.push(k); setPref('colOff',o); }
+  if(!on){
+    if(boardFilters.values&&boardFilters.values[k])delete boardFilters.values[k];
+    if(boardFilters.sortField===k){ boardFilters.sortField=''; boardFilters.sortDirection=''; }
+    setPref('hiddenCols',boardHiddenList().filter(function(x){return x!==k;})); delete BOARD_COLSEL[k];
+  }
+  refreshBoardBody(); colPickerRender();
+}
+function colMove(k,targetK,after){
+  if(k===targetK||k==='wqRef')return;
+  var keys=boardOrderedRegistry().map(function(c){return c.k;});
+  keys=keys.filter(function(x){return x!==k;});
+  var i=keys.indexOf(targetK); if(i<0)return;
+  keys.splice(i+(after?1:0),0,k);
+  if(keys[0]!=='wqRef'){ keys=keys.filter(function(x){return x!=='wqRef';}); keys.unshift('wqRef'); }
+  setPref('colOrder',keys); refreshBoardBody(); colPickerRender();
+}
+/* Drag the edge of a header to resize. Double-click the edge to reset. */
+(function(){
+  var st=null;
+  document.addEventListener('mousedown',function(e){
+    var h=e.target.closest&&e.target.closest('.col-rz'); if(!h||e.button!==0)return;
+    e.preventDefault(); e.stopPropagation();
+    var th=h.closest('th'), k=h.getAttribute('data-rz');
+    st={k:k,x:e.clientX,w:th.getBoundingClientRect().width,widths:Object.assign({},boardWidths()),h:h};
+    h.classList.add('on'); document.body.classList.add('col-resizing');
+  },true);
+  document.addEventListener('mousemove',function(e){
+    if(!st)return;
+    st.widths[st.k]=Math.round(Math.max(60,Math.min(700,st.w+e.clientX-st.x)));
+    var el=document.getElementById('colWStyle'); if(el)el.textContent=colWidthCss(st.widths);
+  });
+  document.addEventListener('mouseup',function(){
+    if(!st)return; st.h.classList.remove('on'); document.body.classList.remove('col-resizing');
+    var w=st.widths; st=null; setPref('colWidths',w);
+  });
+  document.addEventListener('dblclick',function(e){
+    var h=e.target.closest&&e.target.closest('.col-rz'); if(!h)return;
+    var w=Object.assign({},boardWidths()); delete w[h.getAttribute('data-rz')]; setPref('colWidths',w); refreshBoardBody();
+  });
+})();
+/* Export follows the picker: switched on or hidden columns go out, switched off ones do not. */
+function exportColumns(cols,isDate){
+  syncCustomCols();
+  var on={}, base={}; BOARD_COLS.forEach(function(c){ on[c.k]=1; }); BOARD_BASE.forEach(function(c){ base[c.k]=1; });
+  cols=cols.filter(function(c){ return !base[c[0]]||on[c[0]]; });
+  var at=cols.findIndex(function(c){return c[0]==='dueDate';}); if(at<0)at=cols.length-1;
+  var n=0;
+  BOARD_COLS.forEach(function(c){ if(c.custom){ cols.splice(at+1+n,0,[c.k,c.label]); n++; var cc=ccById(c.k); if(cc&&cc.type==='date'&&isDate)isDate[c.k]=1; } });
+  BOARD_COLS.forEach(function(c){ if(c.dir)cols.push([c.k,c.label]); });
+  return cols;
+}
 function exportCSV(){
   try{
     var rows=filteredRows();
@@ -6813,7 +7058,7 @@ function exportCSV(){
     var cols=[['wqRef','Job Ref'],['type','Type'],['client','Client'],['site','Site'],['description','Description'],['supplier','Supplier'],['value','Value (£)'],['status','Status'],['nextAction','Next Action'],['startDate','Start Date'],['dueDate','Due Date'],['dateReceived','Date Received'],['stageOwner','Stage Owner'],['actionOwner','Action Owner'],['summary','Summary'],['project','Project'],['projectName','Project name'],['trade','Trade']];
     var isDate={startDate:1,dueDate:1,dateReceived:1};
     var dueAt=cols.findIndex(function(c){return c[0]==='dueDate';});
-    customCols().forEach(function(c,i){ cols.splice(dueAt+1+i,0,[c.id,c.label]); if(c.type==='date')isDate[c.id]=1; });
+    cols=exportColumns(cols,isDate);
     var ukDate=function(v){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'')); return m?m[3]+'-'+m[2]+'-'+m[1]:(v||''); };
     var qq=function(v){ v=(v==null?'':String(v)); if(/^[=+\-@\t\r]/.test(v))v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
     var lines=[cols.map(function(c){return qq(c[1]);}).join(',')];
