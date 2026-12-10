@@ -712,6 +712,7 @@ button.pchip:hover{ background:var(--accent-line); }
 .pj-more{ color:var(--ink-3); }
 .pj-here{ flex:none; font-size:0.62rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent-deep); background:var(--surface); border:1px solid var(--accent-line); border-radius:20px; padding:0 7px; }
 .pj-hint{ font-size:0.76rem; color:var(--ink-3); margin-top:3px; }
+.pj-hint.bad{ color:var(--red); }
 /* ---- Search box (Ctrl or Cmd + K) and Log a task ---- */
 .cmdk-btn{ display:inline-flex; align-items:center; gap:7px; }
 .cmdk-btn kbd, .cmdk-box kbd{ font:600 0.68rem ui-monospace,Menlo,Consolas,monospace; border:1px solid var(--line); border-bottom-width:2px; border-radius:6px; padding:0 6px; color:var(--ink-3); background:var(--surface-2); }
@@ -1322,7 +1323,53 @@ button.life:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; 
 .composer-files{ display:flex; flex-wrap:wrap; gap:6px; flex:1 1 auto; min-width:0; }
 .cfile{ display:inline-flex; align-items:center; gap:5px; font-size:0.74rem; padding:3px 8px; border-radius:6px; background:var(--surface-2); border:1px solid var(--line); color:var(--ink-2); max-width:180px; }
 .cfile span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.cfile.tagd{ max-width:310px; } .composer-files:not(:empty)+.composer-hint{ display:none; }
+.cfile.tagd{ max-width:310px; }
+#capTeam{ font:inherit; font-size:0.84rem; padding:7px 10px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--surface); color:var(--ink); }
+.cap-sum{ display:flex; flex-wrap:wrap; gap:6px 26px; margin:0 0 16px; padding:12px 16px; border:1px solid var(--line); border-radius:var(--r); background:var(--surface); }
+.cap-sum div{ font-size:0.76rem; color:var(--ink-3); }
+.cap-sum b{ display:block; font-size:1.25rem; line-height:1.25; color:var(--ink); font-weight:700; }
+.cap-sum b.bad{ color:var(--red); }
+.cap-wk{ font-weight:650; font-size:0.9rem; color:var(--ink); min-width:150px; text-align:center; }
+.cap-now{ font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--accent-deep); background:var(--accent-soft); padding:2px 8px; border-radius:999px; margin-left:8px; }
+.cap-row{ --c1:var(--accent); --c2:var(--accent-line); border:1px solid var(--line); border-radius:var(--r); background:var(--surface); margin-bottom:10px; overflow:hidden; }
+.cap-row.near{ --c1:var(--amber-deep); --c2:oklch(0.86 0.09 78); }
+.cap-row.over{ --c1:var(--red); --c2:oklch(0.82 0.09 25); border-color:var(--red); }
+.cap-main{ display:grid; grid-template-columns:minmax(150px,220px) minmax(120px,1fr) 150px 20px; gap:18px; align-items:center; padding:14px 16px; width:100%; text-align:left; cursor:pointer; }
+.cap-main:hover{ background:var(--surface-2); }
+.cap-who b{ display:block; font-size:0.95rem; color:var(--ink); }
+.cap-who small{ display:block; font-size:0.76rem; color:var(--ink-3); margin-top:2px; }
+.cap-lead{ display:inline-block; font-size:0.62rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; background:var(--accent-soft); color:var(--accent-deep); padding:1px 7px; border-radius:999px; margin-left:6px; vertical-align:1px; }
+.cap-bar{ position:relative; height:14px; border-radius:999px; background:var(--surface-2); border:1px solid var(--line-soft); overflow:hidden; display:flex; }
+.cap-bar i{ display:block; height:100%; }
+.cap-bar .d{ background:var(--c1); }
+.cap-bar .t{ background:var(--c2); }
+.cap-bar .tick{ position:absolute; top:-1px; bottom:-1px; width:2px; background:var(--ink); opacity:.55; }
+.cap-fig{ text-align:right; }
+.cap-fig b{ display:block; font-size:1.05rem; color:var(--ink); }
+.cap-fig small{ display:block; font-size:0.76rem; color:var(--ink-3); margin-top:1px; }
+.cap-row.over .cap-fig small.st{ color:var(--red); font-weight:650; }
+.cap-row.near .cap-fig small.st{ color:var(--amber-deep); font-weight:650; }
+.cap-chev{ color:var(--ink-3); transition:transform .15s; }
+.cap-row.open .cap-chev{ transform:rotate(90deg); }
+.cap-det{ border-top:1px solid var(--line-soft); padding:6px 16px 12px; background:var(--surface); }
+.cap-t{ display:grid; grid-template-columns:18px 1fr auto 78px 64px; gap:10px; align-items:center; width:100%; text-align:left; padding:7px 0; border-top:1px solid var(--line-soft); font-size:0.86rem; }
+.cap-t:first-child{ border-top:none; }
+.cap-t .mk{ color:var(--ink-3); text-align:center; }
+.cap-t.fin .tx{ color:var(--ink-3); text-decoration:line-through; }
+.cap-t .jb{ font-size:0.74rem; color:var(--accent-deep); background:var(--accent-soft); border-radius:6px; padding:1px 7px; white-space:nowrap; }
+.cap-t .dy{ font-size:0.78rem; color:var(--ink-3); text-align:right; }
+.cap-t .dy.late{ color:var(--red); font-weight:650; }
+.cap-t .es{ font-size:0.82rem; text-align:right; font-weight:600; color:var(--ink); }
+.cap-t .es.no{ font-weight:400; color:var(--ink-3); font-style:italic; }
+.cap-t:hover .tx{ text-decoration:underline; }
+.cap-note{ font-size:0.78rem; color:var(--ink-3); margin-top:8px; }
+.cap-foot{ font-size:0.78rem; color:var(--ink-3); margin-top:14px; max-width:720px; }
+.cap-prow{ display:grid; grid-template-columns:1.4fr 1fr 130px 120px 34px; gap:8px; align-items:center; margin-bottom:8px; }
+.cap-prow input,.cap-prow select{ width:100%; font:inherit; font-size:0.88rem; padding:8px 10px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--surface); color:var(--ink); }
+.cap-prow input:focus,.cap-prow select:focus{ outline:2px solid var(--accent-line); border-color:var(--accent); }
+.cap-phead{ display:grid; grid-template-columns:1.4fr 1fr 130px 120px 34px; gap:8px; font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); margin-bottom:6px; }
+.cap-prow .pp-you{ font-size:0.7rem; color:var(--ink-3); text-align:center; }
+@media (max-width:820px){ .cap-main{ grid-template-columns:1fr 20px; } .cap-bar-w{ grid-column:1 / -1; grid-row:2; } .cap-fig{ grid-column:1 / -1; grid-row:3; text-align:left; } .cap-t{ grid-template-columns:18px 1fr 64px; } .cap-t .jb,.cap-t .dy{ display:none; } .cap-prow,.cap-phead{ grid-template-columns:1fr 1fr; } } .composer-files:not(:empty)+.composer-hint{ display:none; }
 .cfile.tagd select{ flex:0 0 auto; }
 .tl-item.tl-from{ border-left:3px solid var(--ink-3); padding-left:9px; }
 .tl-item.tl-from .tl-txt{ color:var(--ink-2); }
@@ -1591,6 +1638,7 @@ button.life:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; 
       <div class="nav-label">Workspace</div>
       <button  data-view="dashboard"  class=""><svg  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  data-lucide="layout-dashboard"  class="lucide lucide-layout-dashboard"><rect  width="7"  height="9"  x="3"  y="3"  rx="1"></rect><rect  width="7"  height="5"  x="14"  y="3"  rx="1"></rect><rect  width="7"  height="9"  x="14"  y="12"  rx="1"></rect><rect  width="7"  height="5"  x="3"  y="16"  rx="1"></rect></svg>Overview</button>
       <button  data-view="overview"><svg  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  data-lucide="clipboard-list"  class="lucide lucide-clipboard-list"><rect  width="8"  height="4"  x="8"  y="2"  rx="1"  ry="1"></rect><path  d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path  d="M12 11h4"></path><path  d="M12 16h4"></path><path  d="M8 11h.01"></path><path  d="M8 16h.01"></path></svg>Job Board<span  class="ncount amber"  id="nc-works">7</span></button>
+      <button data-view="capacity"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="gauge" class="lucide lucide-gauge"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg>Capacity</button>
       <button  data-view="tasks"><svg  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  data-lucide="check-check"  class="lucide lucide-check-check"><path  d="M18 6 7 17l-5-5"></path><path  d="m22 10-7.5 7.5L13 16"></path></svg>Dot Log<span  class="ncount"  id="nc-tasks">6</span></button>
       <div class="nav-label">Directory</div>
       <button data-view="clients"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="building-2" class="lucide lucide-building-2"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path><path d="M10 6h4"></path><path d="M10 10h4"></path><path d="M10 14h4"></path><path d="M10 18h4"></path></svg>Clients</button>
@@ -2336,8 +2384,8 @@ function setAppearanceAccent(accent){
   if(view==='settings')render();
 }
 function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],bin:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
-var APP_VERSION='32.11';
-var CURRENT_SCHEMA_VERSION=28;
+var APP_VERSION='32.12';
+var CURRENT_SCHEMA_VERSION=29;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
   function(data){
@@ -2697,6 +2745,13 @@ var MIGRATIONS=[
   // v27 -> v28: every file on a job carries a tag. Untagged files become Photo.
   function(data){
     (data.works||[]).forEach(function(w){ (w.comments||[]).forEach(function(c){ (c.attachments||[]).forEach(function(a){ if(a&&!a.tag)a.tag='photo'; }); }); });
+    return data;
+  },
+  // v28 -> v29: a list of people with their contracted hours, for the Capacity view. You are the first person.
+  // Tasks may carry a time estimate in minutes; none of the old ones do, so nothing else changes.
+  function(data){
+    if(!Array.isArray(data.people))data.people=[];
+    if(!data.people.some(function(p){return p&&p.id==='local';}))data.people.unshift({id:'local',name:'L. Smith',team:'',role:'member',hours:37.5});
     return data;
   }
 ];
@@ -3617,7 +3672,7 @@ function refreshOverviewRow(id){
   icons(); markPanelRow();
 }
 var view='dashboard';
-var TITLES={dashboard:['Overview','Overview of your job register'],overview:['Job Board','Job register — click the Job ref to open a job and its updates'],tasks:['Dot Log','One dated log for everything: tasks, events and notes'],clients:['Clients','Client › regional manager › site › people'],internal:['Internal','Your internal colleagues'],scps:['Supply Chain','Partners, trades & performance'],settings:['Settings','Appearance, storage, Drive backup, trades, export']};
+var TITLES={dashboard:['Overview','Overview of your job register'],overview:['Job Board','Job register — click the Job ref to open a job and its updates'],tasks:['Dot Log','One dated log for everything: tasks, events and notes'],capacity:['Capacity','Booked hours against each person\'s contracted week'],clients:['Clients','Client › regional manager › site › people'],internal:['Internal','Your internal colleagues'],scps:['Supply Chain','Partners, trades & performance'],settings:['Settings','Appearance, storage, Drive backup, trades, export']};
 function go(v){ view=v; $$('#nav button').forEach(function(b){ b.classList.toggle('on',b.dataset.view===v); }); var t=TITLES[v]||TITLES.dashboard; $('#ttl').textContent=t[0]; $('#sub').textContent=t[1]; render(); closeSide(); }
 /* ---- File viewer. One viewer for every file link in the app. Nothing is saved or copied:
    it reads the file already kept on this device. ---- */
@@ -3736,6 +3791,7 @@ function render(){
     if(view==='dashboard') c.innerHTML=viewDashboard();
     else if(view==='overview') c.innerHTML=viewOverview();
     else if(view==='tasks') c.innerHTML=viewTasks();
+    else if(view==='capacity') c.innerHTML=viewCapacity();
     else if(view==='internal') c.innerHTML=viewInternal();
     else if(view==='clients') c.innerHTML=viewClients();
     else if(view==='scps') c.innerHTML=viewScps();
@@ -5330,6 +5386,140 @@ function openStatusMenu(pill){
   });
 }
 var viInternal='g', internalCols=3;
+
+/* ---- Capacity (V32.12). Hours booked this week against each person's contracted week.
+   Only tasks in the Work area count. Personal tasks never count and are never listed here.
+   A task counts in the week of its due date (or its start day when it has no due date). An open task
+   that is overdue counts in the current week, because that is when it still has to be done. ---- */
+function peopleList(){
+  if(!DB)return [];
+  if(!Array.isArray(DB.people))DB.people=[];
+  if(!DB.people.some(function(p){return p&&p.id===LOCAL_USER.id;}))DB.people.unshift({id:LOCAL_USER.id,name:LOCAL_USER.name,team:'',role:'member',hours:37.5});
+  return DB.people;
+}
+function personById(id){ return peopleList().filter(function(p){return p.id===id;})[0]||null; }
+/* "30m", "1h", "2.5h", "1h30", "1:30". A bare number is hours. Returns minutes, 0 for empty, NaN when not understood. */
+function parseEst(v){
+  var s=String(v==null?'':v).trim().toLowerCase().replace(/,/g,'.'), m, out=NaN;
+  if(!s)return 0;
+  if((m=/^(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours)\s*(?:(\d+)\s*(?:m|min|mins|minutes?)?)?$/.exec(s)))out=Math.round(parseFloat(m[1])*60+(m[2]?parseInt(m[2],10):0));
+  else if((m=/^(\d+)\s*:\s*(\d{1,2})$/.exec(s)))out=(+m[1])*60+(+m[2]);
+  else if((m=/^(\d+(?:\.\d+)?)\s*(?:m|min|mins|minutes?)$/.exec(s)))out=Math.round(parseFloat(m[1]));
+  else if((m=/^(\d+(?:\.\d+)?)$/.exec(s)))out=Math.round(parseFloat(m[1])*60);
+  return (out>=0&&out<=59940)?out:NaN;
+}
+function fmtEst(min){ min=Math.round(+min||0); if(min<=0)return ''; var h=Math.floor(min/60), m=min%60; return h?(h+'h'+(m?' '+m+'m':'')):m+'m'; }
+function fmtHrs(min){ var h=Math.round((+min||0)/6)/10; return (h%1===0?String(h):h.toFixed(1))+'h'; }
+function capEstEcho(){
+  var inp=$('#lnEst'), box=$('#lnEstEcho'); if(!inp||!box)return;
+  var m=parseEst(inp.value);
+  box.className='pj-hint'+(isNaN(m)||m>960?' bad':'');
+  box.textContent=isNaN(m)?'Not understood. Try 30m, 1h or 2.5h.':!m?'':(m>960?'That reads as '+fmtEst(m)+'. If you meant minutes, add an m.':'Reads as '+fmtEst(m));
+}
+var capWs='', capTeam='', capOpen={};
+function capTasksFor(p){
+  return DB.lines.filter(function(l){ return l.kind==='task'&&!l.struck&&l.area==='work'&&(l.ownerId||LOCAL_USER.id)===p.id; });
+}
+function capOpenJobs(p){
+  var nm=String(p.name||'').trim().toLowerCase(); if(!nm)return 0;
+  return DB.works.filter(function(w){
+    var b=statusBucket(w); if(b!=='active'&&b!=='open')return false;
+    return [w.stageOwner,w.actionOwner].some(function(o){ return String(o||'').trim().toLowerCase()===nm; });
+  }).length;
+}
+function capWeek(p,ws){
+  var we=addDaysIso(ws,6), cur=(ws===weekStartIso(isoIn(0))), rows=[], noDate=0, done=0, todo=0, noEst=0;
+  capTasksFor(p).forEach(function(l){
+    var d=l.due||l.start||'';
+    if(!d){ if(!l.done)noDate++; return; }
+    var late=(cur&&!l.done&&d<ws);
+    if(!late&&(d<ws||d>we))return;
+    rows.push({l:l,d:d,late:late});
+    var e=+l.est||0; if(!e)noEst++; else if(l.done)done+=e; else todo+=e;
+  });
+  rows.sort(function(a,b){ return a.d<b.d?-1:a.d>b.d?1:String(a.l.text).localeCompare(String(b.l.text)); });
+  var booked=done+todo, cap=Math.round((+p.hours||0)*60), pct=cap?booked/cap:0;
+  var state=!cap?'none':pct>1?'over':pct>=0.85?'near':'ok';
+  return {rows:rows,done:done,todo:todo,booked:booked,cap:cap,pct:pct,state:state,noDate:noDate,noEst:noEst,jobs:capOpenJobs(p)};
+}
+function capPeopleShown(){
+  var all=peopleList(), teams=[]; all.forEach(function(p){ if(p.team&&teams.indexOf(p.team)<0)teams.push(p.team); });
+  if(capTeam&&teams.indexOf(capTeam)<0)capTeam='';
+  return {teams:teams,list:all.filter(function(p){ return !capTeam||p.team===capTeam; })};
+}
+function capRowHtml(p,d){
+  var scale=Math.max(d.cap,d.booked,1), dp=d.done/scale*100, tp=d.todo/scale*100, tick=d.cap/scale*100;
+  var open=!!capOpen[p.id];
+  var status=d.state==='none'?'No contracted hours set':d.state==='over'?fmtHrs(d.booked-d.cap)+' over':d.state==='near'?'Nearly full':d.booked?Math.round(d.pct*100)+'% booked':'Nothing booked';
+  var h='<div class="cap-row '+d.state+(open?' open':'')+'" data-cap-person="'+esc(p.id)+'">'+
+    '<button type="button" class="cap-main" data-cap-toggle="'+esc(p.id)+'" aria-expanded="'+open+'">'+
+      '<span class="cap-who"><b>'+esc(p.name||'Unnamed')+(p.role==='lead'?'<span class="cap-lead">Lead</span>':'')+'</b><small>'+esc([p.team,d.jobs+(d.jobs===1?' open job':' open jobs')].filter(Boolean).join(' · '))+'</small></span>'+
+      '<span class="cap-bar-w"><span class="cap-bar" role="img" aria-label="'+esc(fmtHrs(d.booked)+' booked of '+fmtHrs(d.cap))+'"><i class="d" style="width:'+dp.toFixed(2)+'%"></i><i class="t" style="width:'+tp.toFixed(2)+'%"></i>'+(d.cap&&d.booked>d.cap?'<span class="tick" style="left:'+tick.toFixed(2)+'%"></span>':'')+'</span></span>'+
+      '<span class="cap-fig"><b>'+esc(fmtHrs(d.booked))+' <span style="font-weight:400;color:var(--ink-3)">of '+esc(fmtHrs(d.cap))+'</span></b><small class="st">'+esc(status)+'</small></span>'+
+      '<i class="cap-chev" data-lucide="chevron-right"></i></button>';
+  if(open){
+    h+='<div class="cap-det">';
+    if(!d.rows.length)h+='<div class="cap-note" style="margin-top:6px">No work tasks fall in this week.</div>';
+    d.rows.forEach(function(r){
+      var l=r.l, job=l.linkedWorkId?workById(l.linkedWorkId):null;
+      h+='<button type="button" class="cap-t'+(l.done?' fin':'')+'" data-cap-task="'+esc(l.id)+'"><span class="mk">'+(l.done?'×':'•')+'</span><span class="tx">'+esc(l.text)+'</span>'+(job?'<span class="jb">'+esc(job.wqRef||'Job')+'</span>':'<span></span>')+
+        '<span class="dy'+(r.late?' late':'')+'">'+(r.late?'Overdue':esc(fmtDayLong(r.d)))+'</span><span class="es'+(l.est?'':' no')+'">'+(l.est?esc(fmtEst(l.est)):'no time')+'</span></button>';
+    });
+    var notes=[];
+    if(d.noEst)notes.push(d.noEst+(d.noEst===1?' task has':' tasks have')+' no time estimate, so '+(d.noEst===1?'it counts':'they count')+' as zero.');
+    if(d.noDate)notes.push(d.noDate+' open work '+(d.noDate===1?'task has':'tasks have')+' no date and is not counted in any week.');
+    if(notes.length)h+='<div class="cap-note">'+esc(notes.join(' '))+'</div>';
+    h+='</div>';
+  }
+  return h+'</div>';
+}
+function viewCapacity(){
+  if(!capWs)capWs=weekStartIso(isoIn(0));
+  var sh=capPeopleShown(), cur=(capWs===weekStartIso(isoIn(0)));
+  var data=sh.list.map(function(p){ return {p:p,d:capWeek(p,capWs)}; });
+  var booked=0, cap=0, over=0, noEst=0;
+  data.forEach(function(x){ booked+=x.d.booked; cap+=x.d.cap; if(x.d.state==='over')over++; noEst+=x.d.noEst; });
+  var head='<div class="dir-head"><div class="seg"><button id="capPrev" aria-label="Previous week" title="Previous week"><i data-lucide="chevron-left"></i></button><button id="capNext" aria-label="Next week" title="Next week"><i data-lucide="chevron-right"></i></button></div>'+
+    '<span class="cap-wk">Week of '+esc(fmtDayLong(capWs))+(cur?'<span class="cap-now">This week</span>':'')+'</span>'+(cur?'':'<button class="btn sm" id="capToday">Back to this week</button>')+
+    '<div class="spacer"></div>'+(sh.teams.length?'<select id="capTeam" aria-label="Team"><option value="">Everyone</option>'+sh.teams.map(function(t){return '<option value="'+esc(t)+'"'+(t===capTeam?' selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select>':'')+
+    '<button class="btn" id="capPeople"><i data-lucide="users"></i>People and hours</button></div>';
+  var sum='<div class="cap-sum"><div><b>'+esc(fmtHrs(booked))+'</b>booked this week</div><div><b>'+esc(fmtHrs(cap))+'</b>contracted</div><div><b'+(over?' class="bad"':'')+'>'+over+'</b>'+(over===1?'person over':'people over')+'</div>'+(noEst?'<div><b>'+noEst+'</b>'+(noEst===1?'task':'tasks')+' with no estimate</div>':'')+'</div>';
+  var body=data.map(function(x){ return capRowHtml(x.p,x.d); }).join('');
+  return head+sum+body+'<p class="cap-foot">Only tasks in the Work area count here, by due date. Personal tasks never count and are never listed. An overdue open task counts in the current week. Add a time estimate to a task in the Dot Log. Leave and bank holidays are not taken off the contracted hours.</p>';
+}
+function peopleRowHtml(p){
+  var me=p.id===LOCAL_USER.id;
+  return '<div class="cap-prow" data-pid="'+esc(p.id)+'"><input class="pp-name" placeholder="Name" value="'+esc(p.name||'')+'" aria-label="Name"><input class="pp-team" list="capTeamsDL" placeholder="Team" value="'+esc(p.team||'')+'" aria-label="Team">'+
+    '<select class="pp-role" aria-label="Role"><option value="member"'+(p.role!=='lead'?' selected':'')+'>Member</option><option value="lead"'+(p.role==='lead'?' selected':'')+'>Team lead</option></select>'+
+    '<input class="pp-h" type="number" min="0" max="80" step="0.5" list="capHoursDL" value="'+esc(p.hours==null?37.5:p.hours)+'" aria-label="Contracted hours per week">'+
+    (me?'<span class="pp-you">You</span>':'<button type="button" class="icon-btn" data-pp-rm title="Remove this person" aria-label="Remove this person"><i data-lucide="trash-2"></i></button>')+'</div>';
+}
+function openPeopleManager(){
+  var all=peopleList(), teams=[]; all.forEach(function(p){ if(p.team&&teams.indexOf(p.team)<0)teams.push(p.team); });
+  var body='<p style="margin:0 0 12px;color:var(--ink-2);font-size:0.86rem">Everyone who is given work. Contracted hours are per week and you can change them whenever a contract changes.</p>'+
+    '<datalist id="capHoursDL">'+[18,20,24,30,35,37.5,40].map(function(h){return '<option value="'+h+'">';}).join('')+'</datalist><datalist id="capTeamsDL">'+teams.map(function(t){return '<option value="'+esc(t)+'">';}).join('')+'</datalist>'+
+    '<div class="cap-phead"><span>Name</span><span>Team</span><span>Role</span><span>Hours a week</span><span></span></div><div id="ppRows">'+all.map(peopleRowHtml).join('')+'</div>'+
+    '<button class="btn sm" type="button" id="ppAdd"><i data-lucide="user-plus"></i>Add person</button>'+
+    '<p class="st-note">Removing someone moves their tasks to you. Their jobs keep the name written on them. Who can see whose work comes later, when Jobbin has sign-ins.</p>';
+  openAdd('People and hours',body,function(){
+    var rows=$$('#ppRows .cap-prow'), next=[], keep={}, bad=false;
+    rows.forEach(function(r){
+      var name=r.querySelector('.pp-name').value.trim(), id=r.getAttribute('data-pid'), hrs=parseFloat(r.querySelector('.pp-h').value);
+      if(!name&&id!==LOCAL_USER.id)return;
+      if(!name){ bad=true; return; }
+      if(isNaN(hrs)||hrs<0||hrs>80){ bad=true; return; }
+      next.push({id:id,name:name,team:r.querySelector('.pp-team').value.trim(),role:r.querySelector('.pp-role').value==='lead'?'lead':'member',hours:hrs}); keep[id]=1;
+    });
+    if(bad){ toast('Each person needs a name and hours between 0 and 80.'); return false; }
+    if(!keep[LOCAL_USER.id])return false;
+    var gone=peopleList().filter(function(p){ return !keep[p.id]; }).map(function(p){return p.id;});
+    if(gone.length)DB.lines.forEach(function(l){ if(gone.indexOf(l.ownerId)>=0)l.ownerId=LOCAL_USER.id; });
+    DB.people=next; save(); toast('People saved'); return true;
+  });
+  $('#addModal').classList.add('imp-wide'); $('#addModal').style.maxWidth='760px';
+  $('#ppAdd').onclick=function(){ var t=($$('#ppRows .pp-team').pop()||{}).value||''; $('#ppRows').insertAdjacentHTML('beforeend',peopleRowHtml({id:'p'+uid(),name:'',team:t,role:'member',hours:37.5})); icons(); var n=$$('#ppRows .pp-name'); if(n.length)n[n.length-1].focus(); };
+  $('#ppRows').onclick=function(e){ var b=e.target.closest('[data-pp-rm]'); if(b)b.closest('.cap-prow').remove(); };
+}
 function viewInternal(){
   var list=DB.internal;
   return '<div class="dir-head"><button class="btn pri" id="addInternal"><i data-lucide="user-plus"></i>Add person</button><div class="spacer"></div>'+(list.length?(viInternal==='g'?colSeg(internalCols,'colsInternal'):'')+viewSeg(viInternal,'segInternal'):'')+'</div>'+
@@ -6486,6 +6676,9 @@ function lineEditorHtml(l){
     it('attach','','📎','Attach a file…')+'<input type="file" id="lnFile" multiple hidden></div>';
   h+='<div class="pm-g"><div class="pm-lab">Details</div>'+
     lineDateFieldsHtml(l)+'<div class="field"><label>Area</label><select id="lnArea"'+(col?' disabled':'')+'>'+logAreaOptions(l.area)+'</select></div></div>'+
+    (isTask?'<div class="pm-g"><div class="pm-lab">Time</div><div class="grid-2"><div class="field"><label>Time needed</label><input id="lnEst" value="'+esc(fmtEst(l.est))+'" placeholder="30m, 1h, 2.5h" autocomplete="off"><div class="pj-hint" id="lnEstEcho"></div></div>'+
+      (peopleList().length>1?'<div class="field"><label>Who does it</label><select id="lnWho">'+peopleList().map(function(p){return '<option value="'+esc(p.id)+'"'+((l.ownerId||LOCAL_USER.id)===p.id?' selected':'')+'>'+esc(p.name+(p.team?' · '+p.team:''))+'</option>';}).join('')+'</select></div>':'')+
+      '</div><p class="pj-hint">Counts towards Capacity when the Area is Work.</p></div>':'')+
     '<div id="lnWarn"></div>'+
     '<div class="field"><label>Linked job</label><select id="lnJob"><option value="">None</option>'+DB.works.map(function(w){return '<option value="'+w.id+'" '+(l.linkedWorkId===w.id?'selected':'')+'>'+esc(workLabel(w))+'</option>';}).join('')+'</select></div>'+
     (l.kind==='task'?'<div class="grid-2"><div class="field"><label>Waiting on (optional)</label><input id="lnWait" value="'+esc(l.waitingOn||'')+'" placeholder="Who owes you?"></div><div class="field"><label>Defer until (chase on)</label><input id="lnDefer" type="date" value="'+esc(l.defer||'')+'" title="The day Chase now shows. Pick a day before the due date."></div></div>':'<input id="lnWait" value="'+esc(l.waitingOn||'')+'" hidden><input id="lnDefer" type="date" value="'+esc(l.defer||'')+'" hidden>')+
@@ -6573,7 +6766,7 @@ function bindLinePanel(){
     if(b){ if(b.tagName==='INPUT')return; e.preventDefault(); if(lnTimer){ clearTimeout(lnTimer); lnTimer=null; lineCommit(); } linePanelAction(b.getAttribute('data-pa'),b.getAttribute('data-v')||''); return; }
     if(e.target.closest('#lnDelete')){ var l=lineById(wl.editingId); var n=l?lineKids(l.id).length:0; confirmDel('Delete '+lineWord(l)+'?','This '+lineWord(l)+(n?' and its '+n+' subtask'+(n===1?'':'s'):'')+' goes to the recycle bin in Settings.',function(){ var del=wl.editingId; wl.editingId=null; closePanel(); wlDelete(del); }); }
   });
-  el.addEventListener('input',function(e){ if(PANEL_KEY==='line'&&e.target.matches('#lnText,#lnWait,#lnCtx,#lnNotes'))queue(); });
+  el.addEventListener('input',function(e){ if(PANEL_KEY==='line'&&e.target.matches('#lnText,#lnWait,#lnCtx,#lnNotes,#lnEst'))queue(); if(e.target.id==='lnEst')capEstEcho(); });
   el.addEventListener('change',function(e){
     if(PANEL_KEY!=='line')return;
     var tg=e.target, l=lineById(wl.editingId); if(!l)return;
@@ -6614,7 +6807,7 @@ function lineOpenEditor(id){
   lineFlush();
   var l=lineById(id); if(!l)return;
   wl.editingId=id; bindLinePanel();
-  openPanel('line','Edit '+lineWord(l),lineEditorHtml(l),function(el){ lineWarn(); bindAttachmentLinks(el); });
+  openPanel('line','Edit '+lineWord(l),lineEditorHtml(l),function(el){ lineWarn(); capEstEcho(); bindAttachmentLinks(el); });
   markLineRow();
   setTimeout(function(){ var ti=$('#lnText'); if(ti&&PANEL_KEY==='line'&&wl.editingId===id)ti.focus(); },60);
 }
@@ -6635,6 +6828,8 @@ function lineCommit(){
   l.due=validIsoDate($('#lnDue').value)?$('#lnDue').value:'';
   l.linkedWorkId=$('#lnJob').value; l.waitingOn=$('#lnWait').value.trim(); l.defer=validIsoDate($('#lnDefer').value)?$('#lnDefer').value:'';
   l.context=$('#lnCtx').value.trim().replace(/^@/,'');
+  var estEl=$('#lnEst'); if(estEl){ var pm=parseEst(estEl.value); if(!isNaN(pm))l.est=pm; capEstEcho(); }
+  var whoEl=$('#lnWho'); if(whoEl&&whoEl.value&&personById(whoEl.value))l.ownerId=whoEl.value;
   if($('#lnNotes'))l.notes=$('#lnNotes').value;
   save(); render(); lineWarn();
   if(had!==l.collectionId)lineRepaint();
@@ -6847,6 +7042,16 @@ if(sortButton){
       else if(e.target.hasAttribute('data-wl-monthadd')){ e.preventDefault(); wlAddToMonth(e.target,e.target.getAttribute('data-wl-monthadd')); }
       else if(e.target.hasAttribute('data-wl-futadd')){ e.preventDefault(); wlAddToMonth(e.target,e.target.getAttribute('data-wl-futadd')); }
     };
+  } else if(view==='capacity'){
+    c.onclick=function(e){
+      if(e.target.closest('#capPrev')){ capWs=addDaysIso(capWs||weekStartIso(isoIn(0)),-7); render(); return; }
+      if(e.target.closest('#capNext')){ capWs=addDaysIso(capWs||weekStartIso(isoIn(0)),7); render(); return; }
+      if(e.target.closest('#capToday')){ capWs=weekStartIso(isoIn(0)); render(); return; }
+      if(e.target.closest('#capPeople')){ openPeopleManager(); return; }
+      var tk=e.target.closest('[data-cap-task]'); if(tk){ lineOpenEditor(tk.getAttribute('data-cap-task')); return; }
+      var tg=e.target.closest('[data-cap-toggle]'); if(tg){ var id=tg.getAttribute('data-cap-toggle'); capOpen[id]=!capOpen[id]; render(); var again=$('[data-cap-toggle="'+id+'"]'); if(again)again.focus({preventScroll:true}); return; }
+    };
+    c.onchange=function(e){ if(e.target.id==='capTeam'){ capTeam=e.target.value; render(); } };
   } else if(view==='internal'){
     c.onclick=function(e){
       if(e.target.closest('#addInternal')){ editInternal(); return; }
@@ -8387,7 +8592,7 @@ function startCommentEdit(r,id,tl,refreshAll){
   ce.addEventListener('keydown',function(e){ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();commit();} if(e.key==='Escape'){refreshAll();} });
 }
 function openAdd(title,bodyHtml,onSave){
-  var m=$('#addModal'); m.classList.remove('imp-wide');
+  var m=$('#addModal'); m.classList.remove('imp-wide'); m.style.maxWidth='';
   m.innerHTML='<div class="modal-head"><h2>'+esc(title)+'</h2><button class="icon-btn" id="addClose"><i data-lucide="x"></i></button></div><div class="modal-body">'+bodyHtml+'</div><div class="modal-foot"><div class="grow"></div><button class="btn" id="addCancel">Cancel</button><button class="btn pri" id="addSave"><i data-lucide="check"></i>Save</button></div>';
   openScrimModal('addScrim','addModal'); icons();
   var close=function(){ closeScrimModal('addScrim','addModal'); };
