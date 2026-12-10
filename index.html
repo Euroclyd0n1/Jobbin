@@ -1504,26 +1504,37 @@ button.life:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; 
 .accent-swatch.blue{ background:oklch(0.560 0.130 247); }
 .accent-swatch.red{ background:oklch(0.570 0.155 24); }
 .accent-swatch.orange{ background:oklch(0.680 0.145 58); }
-.st-row{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; padding:9px 0; border-top:1px solid var(--line-soft); }
-.st-row:first-child{ border-top:none; }
-.st-ctrls{ display:flex; align-items:center; flex-wrap:wrap; gap:6px; flex:1 1 100%; padding-left:16px; }
-.st-acts{ display:flex; align-items:center; gap:4px; flex:0 0 auto; margin-left:auto; }
 .st-dot{ width:8px; height:8px; border-radius:50%; flex:0 0 auto; }
-.st-name{ flex:1 1 auto; min-width:0; padding:5px 9px; border:1px solid transparent; border-radius:var(--r-sm); background:transparent; font-size:0.9rem; font-weight:600; }
+.st-name{ flex:1 1 auto; min-width:0; padding:5px 6px; border:1px solid transparent; border-radius:var(--r-sm); background:transparent; font-size:0.9rem; font-weight:600; }
 .st-name:hover{ border-color:var(--line); background:var(--paper); }
 .st-name:focus{ outline:none; border-color:var(--accent-line); box-shadow:0 0 0 3px var(--accent-soft); background:var(--paper); }
 .st-tag{ font-size:0.66rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; padding:2px 8px; border-radius:20px; flex:0 0 auto; }
-.st-used{ font-size:0.72rem; color:var(--ink-3); flex:0 0 auto; font-variant-numeric:tabular-nums; }
-.st-row .icon-btn{ width:24px; height:24px; flex:0 0 auto; }
-.st-row .icon-btn i{ width:13px; height:13px; }
-.st-row .icon-btn[disabled]{ opacity:.3; cursor:default; }
+.st-line{ display:flex; align-items:center; gap:8px; padding:4px 0; border-top:1px solid var(--line-soft); }
+.st-gh + .st-line{ border-top:none; }
+.st-cc{ flex:0 0 auto; width:44px; display:flex; justify-content:center; }
+.st-acts{ flex:0 0 auto; width:70px; display:flex; justify-content:flex-end; gap:2px; }
+.st-th{ display:flex; align-items:flex-end; gap:8px; padding:6px 0 4px; border-bottom:1px solid var(--line); font-size:0.66rem; font-weight:600; color:var(--ink-3); }
+.st-th .st-thn{ flex:1 1 auto; }
+.st-th .st-cc{ text-align:center; line-height:1.15; font-size:0.6rem; }
+.st-th .st-acts{ visibility:hidden; }
+.st-gh{ display:flex; align-items:flex-start; gap:10px; padding:10px 0 4px; margin-top:6px; border-top:1px solid var(--line); font-size:0.78rem; color:var(--ink-2); }
+.st-th + .st-gh{ margin-top:0; border-top:none; }
+.st-tick{ width:20px; height:20px; padding:0; border:1.5px solid var(--line); border-radius:6px; background:transparent; color:var(--surface); display:grid; place-items:center; cursor:pointer; }
+.st-tick.on{ background:var(--accent); border-color:var(--accent); }
+.st-tick i{ width:12px; height:12px; }
+.st-tick:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.st-line .icon-btn{ width:22px; height:22px; flex:0 0 auto; }
+.st-line .icon-btn i{ width:13px; height:13px; }
+.st-line .icon-btn[disabled]{ opacity:.3; cursor:default; }
+.st-start{ margin:8px 0 6px; padding:8px 10px; border:1px solid var(--line); border-radius:var(--r-md); background:var(--paper); }
+.st-starth{ font-size:0.66rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-3); margin-bottom:4px; }
+.st-sl{ display:flex; align-items:center; gap:8px; padding:4px 0; font-size:0.8rem; color:var(--ink-2); }
+.st-sl span{ flex:1 1 auto; }
+.st-sl select{ flex:0 0 auto; max-width:58%; padding:5px 8px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--surface); color:var(--ink); font:inherit; font-size:0.8rem; font-weight:600; }
 .st-add{ display:flex; gap:7px; flex-wrap:wrap; margin-top:10px; }
 .st-add input{ flex:1 1 130px; min-width:0; padding:8px 10px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--paper); outline:none; }
 .st-add select{ padding:8px 10px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--paper); outline:none; }
 .st-note{ font-size:0.74rem; color:var(--ink-3); margin-top:8px; }
-.st-hint{ flex:1 1 200px; min-width:160px; font-size:0.78rem; color:var(--ink-2); }
-.st-share{ padding:3px 9px; font-size:0.7rem; font-weight:650; flex:0 0 auto; }
-.st-share.on{ background:var(--accent-soft); color:var(--accent-deep); border-color:var(--accent-line); }
 
 @media (max-width:880px){
   .app, .app.panel-open{ grid-template-columns:1fr; }
@@ -2309,7 +2320,7 @@ function setAppearanceAccent(accent){
   if(view==='settings')render();
 }
 function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],bin:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
-var APP_VERSION='32.8';
+var APP_VERSION='32.9';
 var CURRENT_SCHEMA_VERSION=28;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
@@ -5433,6 +5444,15 @@ function companyStore(){
   return DB.companySettings;
 }
 
+/* Where a job starts. A brand new quote request starts at the status you choose (the first in the list
+   unless changed). A quote raised from a reactive job, or a job switched from Reactive to Quote Request,
+   starts at its own choice (Awaiting quote unless changed). If the chosen status has gone, it falls
+   back to the first one in the Quote Request list. */
+function startStatusKey(kind){
+  var seq=trackStatusKeys('quote-request'), st=companyStore().startStatus||{};
+  var want=kind==='fromReactive'?(st.fromReactive||'awaiting-quote'):(st.quote||seq[0]);
+  return seq.indexOf(want)>=0?want:seq[0];
+}
 function statusExceptionKeys(){ return ['on-hold','cancelled']; }
 function isExceptionStatus(key){ return statusExceptionKeys().indexOf(key)>=0; }
 function jobsUsingStatus(key){ return (DB.works||[]).filter(function(w){ return w.statusKey===key; }).length; }
@@ -5643,48 +5663,75 @@ function removeStatus(key){
     store.statusSequences[track]=store.statusSequences[track].filter(function(x){ return x!==key; });
   });
   store.statusDefinitions=store.statusDefinitions.filter(function(x){ return x.key!==key; });
+  if(store.startStatus){ if(store.startStatus.quote===key)delete store.startStatus.quote; if(store.startStatus.fromReactive===key)delete store.startStatus.fromReactive; }
   commitStatusChange();
   toast(s.label+' removed from both tracks');
   return true;
 }
 
+/* One line per status: its name, whether the other list shares it, and the buttons. The stage is
+   not repeated on every row. It is the heading the row sits under. */
+function stageOfStatus(s){
+  for(var i=0;i<STATUS_STAGES.length;i++){ var p=STATUS_STAGES[i]; if(p.bucket===s.bucket&&p.phase===s.phase)return p; }
+  var m=statusDefinitionVisualMeta(s);
+  return {key:'x-'+(s.bucket||'')+'-'+(s.phase||''),label:m.label,bucket:s.bucket,phase:s.phase,hint:''};
+}
 function statusRowHtml(track,key,index,total){
   var s=statusByKey(key);
   if(!s||s.key!==key)return '';
-  var m=statusDefinitionVisualMeta(s),used=jobsUsingStatus(key);
+  var m=statusDefinitionVisualMeta(s);
   var shared=statusTrackList(key).length>1&&!isExceptionStatus(key);
   var other=track==='reactive'?'quote-request':'reactive';
-  /* Two deliberate lines, never a width-dependent wrap. The name owns the
-     first line so it reads first, at any panel width. The second line keeps
-     the stage and its job count together on the left, with the buttons pushed
-     away to the right so they never crowd the wording. */
-  return '<div class="st-row">'+
+  var tip=(shared?'Stop using ':'Also use ')+s.label+(shared?' on ':' on ')+TRACK_LABELS[other];
+  return '<div class="st-line">'+
     '<span class="st-dot" style="background:'+m.c+'"></span>'+
     '<input class="st-name" value="'+esc(s.label)+'" data-status-rename="'+esc(key)+'" aria-label="Status name">'+
-    '<span class="st-ctrls">'+
-      '<span class="st-tag" style="color:'+m.c+';background:'+m.bg+'">'+esc(m.label)+'</span>'+
-      '<span class="st-used">'+(used?used+' job'+(used===1?'':'s'):'no jobs')+'</span>'+
-      (track
-        ?'<span class="st-acts">'+
-           '<button class="btn sm st-share'+(shared?' on':'')+'" data-status-share="'+esc(other+'|'+key)+'" title="'+(shared?'Stop using it on '+esc(TRACK_LABELS[other]):'Also use it on '+esc(TRACK_LABELS[other]))+'">'+(shared?'− ':'+ ')+esc(TRACK_LABELS[other])+'</button>'+
-           '<button class="icon-btn" data-status-up="'+esc(track+'|'+key)+'" title="Move up"'+(index===0?' disabled':'')+'><i data-lucide="chevron-up"></i></button>'+
-           '<button class="icon-btn" data-status-down="'+esc(track+'|'+key)+'" title="Move down"'+(index===total-1?' disabled':'')+'><i data-lucide="chevron-down"></i></button>'+
-           '<button class="icon-btn del" data-status-del="'+esc(key)+'" title="Remove"><i data-lucide="trash-2"></i></button>'+
-         '</span>'
-        :'')+
-    '</span>'+
+    (track
+      ?'<span class="st-cc"><button type="button" class="st-tick'+(shared?' on':'')+'" role="checkbox" aria-checked="'+(shared?'true':'false')+'" data-status-share="'+esc(other+'|'+key)+'" title="'+esc(tip)+'" aria-label="'+esc(tip)+'">'+(shared?'<i data-lucide="check"></i>':'')+'</button></span>'+
+       '<span class="st-acts">'+
+         '<button class="icon-btn" data-status-up="'+esc(track+'|'+key)+'" title="Move up" aria-label="Move up"'+(index===0?' disabled':'')+'><i data-lucide="chevron-up"></i></button>'+
+         '<button class="icon-btn" data-status-down="'+esc(track+'|'+key)+'" title="Move down" aria-label="Move down"'+(index===total-1?' disabled':'')+'><i data-lucide="chevron-down"></i></button>'+
+         '<button class="icon-btn del" data-status-del="'+esc(key)+'" title="Remove" aria-label="Remove"><i data-lucide="trash-2"></i></button>'+
+       '</span>'
+      :'<span class="st-tag" style="color:'+m.c+';background:'+m.bg+'">'+esc(m.label)+'</span>')+
+  '</div>';
+}
+
+function statusStartBoxHtml(){
+  var opts=trackStatuses('quote-request').filter(function(x){ return x.bucket==='active'; });
+  function sel(kind,label){
+    var cur=startStatusKey(kind);
+    return '<label class="st-sl"><span>'+label+'</span><select data-status-start="'+kind+'" aria-label="'+esc(label)+'">'+opts.map(function(x){
+      return '<option value="'+esc(x.key)+'"'+(x.key===cur?' selected':'')+'>'+esc(x.label)+'</option>';
+    }).join('')+'</select></label>';
+  }
+  return '<div class="st-start"><div class="st-starth">Where jobs start</div>'+
+    sel('new','A new quote request starts at')+
+    sel('fromReactive','A quote raised from a reactive job starts at')+
   '</div>';
 }
 
 function statusTrackSectionHtml(track){
-  var keys=companyStore().statusSequences[track];
+  var keys=companyStore().statusSequences[track], other=track==='reactive'?'quote-request':'reactive', last='';
+  var rows=keys.map(function(key,i){
+    var s=statusByKey(key); if(!s||s.key!==key)return '';
+    var p=stageOfStatus(s), head='';
+    if(p.key!==last){
+      var m=statusDefinitionVisualMeta({bucket:p.bucket,phase:p.phase});
+      head='<div class="st-gh"><span class="st-tag" style="color:'+m.c+';background:'+m.bg+'">'+esc(p.label)+'</span><span>'+esc(p.hint)+'</span></div>';
+      last=p.key;
+    }
+    return head+statusRowHtml(track,key,i,keys.length);
+  }).join('');
   return '<div class="pgrp">'+
     '<h3>'+esc(TRACK_LABELS[track])+'</h3>'+
     '<p>'+(track==='reactive'
       ?'Jobs that go straight to attendance, with no quote first.'
       :'Jobs that need a survey, a price and client approval before work starts.')+
     ' Order runs start to finish.</p>'+
-    keys.map(function(key,i){ return statusRowHtml(track,key,i,keys.length); }).join('')+
+    (track==='quote-request'?statusStartBoxHtml():'')+
+    '<div class="st-th"><span class="st-thn"></span><span class="st-cc">Also on '+esc(TRACK_LABELS[other])+'</span><span class="st-acts"></span></div>'+
+    rows+
     '<div class="st-add">'+
       '<input id="stAdd-'+track+'" placeholder="New status name">'+
       '<select id="stStage-'+track+'">'+STATUS_STAGES.map(function(p){
@@ -5697,20 +5744,7 @@ function statusTrackSectionHtml(track){
 
 function statusPanelHtml(){
   var exceptions=statusExceptionKeys();
-  /* The legend reads first because you need it while choosing a stage, not
-     after scrolling past every list. Its coloured tags double as the key for
-     the stage tag on every row below. */
-  return '<div class="pgrp">'+
-      '<h3>What the stages mean</h3>'+
-      STATUS_STAGES.map(function(p){
-        var m=statusDefinitionVisualMeta({bucket:p.bucket,phase:p.phase});
-        return '<div class="st-row">'+
-          '<span class="st-tag" style="color:'+m.c+';background:'+m.bg+'">'+esc(p.label)+'</span>'+
-          '<span class="st-hint">'+esc(p.hint)+'</span>'+
-        '</div>';
-      }).join('')+
-    '</div>'+
-    statusTrackSectionHtml('quote-request')+
+  return statusTrackSectionHtml('quote-request')+
     statusTrackSectionHtml('reactive')+
     '<div class="pgrp">'+
       '<h3>Shared exceptions</h3>'+
@@ -5729,6 +5763,13 @@ function openStatusPanel(){
       input.addEventListener('keydown',function(e){
         if(e.key==='Enter'){ e.preventDefault(); input.blur(); }
         if(e.key==='Escape')openStatusPanel();
+      });
+    });
+    $$('[data-status-start]',el).forEach(function(sl){
+      sl.addEventListener('change',function(){
+        var store=companyStore(); if(!store.startStatus||typeof store.startStatus!=='object')store.startStatus={};
+        store.startStatus[sl.getAttribute('data-status-start')==='new'?'quote':'fromReactive']=sl.value;
+        save(); toast('Start point saved');
       });
     });
     $$('[data-status-share]',el).forEach(function(b){
@@ -7062,7 +7103,7 @@ function openJob(id,preset){
     wqRef:'',
     projectId:'',
     track:'quote-request',
-    statusKey:'awaiting-survey-eta',
+    statusKey:startStatusKey('new'),
     preHoldStatusKey:'',
     preCancelStatusKey:'',
     cancellations:[],
@@ -7095,7 +7136,7 @@ function openJob(id,preset){
     /* Carries client, site and description. Never value, contractor, dates, status or history. */
     r.clientId=raiseSrc.clientId||''; r.siteId=raiseSrc.siteId||''; r.description=(preset.scope?String(preset.scope):(raiseSrc.description||''));
     r.track=raiseSrc.track==='reactive'?'quote-request':jobTrack(raiseSrc);
-    r.statusKey=raiseSrc.track==='reactive'?'awaiting-quote':trackStatusKeys(r.track)[0];
+    r.statusKey=raiseSrc.track==='reactive'?startStatusKey('fromReactive'):startStatusKey('new');
     r.status=statusLabel(r);
   }
 
@@ -7265,7 +7306,8 @@ function openJob(id,preset){
   $('#jSup').addEventListener('change',refreshExceptionControls);
 
   jt.addEventListener('change',function(){
-    fillStatusSelect(trackStatusKeys(jt.value)[0]);
+    var fromReactive=(!isNew&&track==='reactive')||(raiseSrc&&raiseSrc.track==='reactive');
+    fillStatusSelect(jt.value==='quote-request'?startStatusKey(fromReactive?'fromReactive':'new'):trackStatusKeys(jt.value)[0]);
   });
 
   openScrimModal('jobScrim','jobModal');
