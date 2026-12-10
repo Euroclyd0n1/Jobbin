@@ -1019,6 +1019,33 @@ tbody tr.pn-on, tbody tr.pn-on:hover{ background:var(--surface-2); box-shadow:in
 
 .cal-ev{ font:inherit; color:inherit; background:none; border:0; padding:0; text-align:left; cursor:pointer; }
 .cal-ev:hover, .cal-ev:focus-visible{ text-decoration:underline; }
+.wl-mstyle{ margin-left:10px; }
+.wl-modeseg{ margin-right:10px; }
+.wl-gridleaf{ padding:24px 22px 26px; }
+.wl-grid{ overflow-x:auto; }
+.wl-grid .gdow, .wl-grid .gbody{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); min-width:640px; }
+.wl-grid .gdow span{ font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); padding:4px 8px; }
+.wl-grid .gbody{ border-top:1px solid var(--line); border-left:1px solid var(--line); background:var(--surface); }
+.wl-grid .gc{ min-height:108px; min-width:0; padding:4px 6px 6px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); cursor:pointer; display:flex; flex-direction:column; gap:2px; }
+.wl-grid .gc:hover{ background:color-mix(in srgb,var(--ink) 4%,var(--surface)); }
+.wl-grid .gc.wk{ background:color-mix(in srgb,var(--ink) 4%,var(--surface)); }
+.wl-grid .gc.out{ opacity:.5; }
+.wl-grid .gc.today{ background:color-mix(in srgb,var(--accent) 13%,var(--surface)); box-shadow:inset 0 0 0 2px var(--accent); }
+.wl-grid .gc.adding{ cursor:default; }
+.wl-grid .gh{ display:flex; align-items:baseline; justify-content:space-between; gap:6px; }
+.wl-grid .wl-calnum{ text-align:left; font-size:0.84rem; }
+.wl-grid .gc.today .wl-calnum{ color:var(--accent-deep); }
+.wl-grid .gn{ font-size:0.68rem; color:var(--ink-3); }
+.wl-grid .cal-ev{ display:block; width:100%; font-size:0.74rem; line-height:1.45; }
+.wl-grid .cal-ev::before{ margin-right:5px; }
+.wl-grid .gc{ padding:4px 5px 6px; }
+.wl-grid .gkey{ display:flex; flex-direction:column; gap:1px; margin-top:3px; font-size:0.66rem; line-height:1.3; color:var(--ink-3); }
+#calTip{ position:fixed; z-index:10000; display:none; max-width:min(340px,90vw); padding:6px 10px; border-radius:8px; background:var(--ink); color:var(--surface); font-size:0.8rem; line-height:1.35; box-shadow:0 6px 18px rgba(0,0,0,.28); pointer-events:none; white-space:normal; overflow-wrap:anywhere; }
+.wl-grid .gmore{ font:inherit; font-size:0.74rem; font-weight:650; color:var(--accent-deep); background:none; border:0; padding:1px 0; text-align:left; cursor:pointer; }
+.wl-grid .gmore:hover{ text-decoration:underline; }
+.wl-grid .wl-calin{ margin:2px 0 0; font-size:0.8rem; padding:4px 6px; }
+.wl-gridside{ display:grid; grid-template-columns:1fr 1fr; gap:30px; }
+@media (max-width:900px){ .wl-gridside{ grid-template-columns:1fr; } }
 .cal-ev[data-fin]:hover{ text-decoration:line-through underline; }
 .wl-calnum{ font:inherit; font-weight:650; text-align:right; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
 .wl-calnum:hover, .wl-calnum:focus-visible{ color:var(--accent); text-decoration:underline; }
@@ -1080,7 +1107,7 @@ tbody tr.pn-on, tbody tr.pn-on:hover{ background:var(--surface-2); box-shadow:in
 .wl-leaf .wl-cardhead b{ font:400 1.45rem Georgia,'Times New Roman',serif; }
 .wl-leaf .wl-day{ margin-bottom:18px; }
 .wl-top{ gap:10px; }
-.wl-search{ flex:0 1 380px; min-width:140px; padding:8px 16px; border:1px solid var(--line); border-radius:20px; background:var(--surface); font-size:0.88rem; outline:none; color:var(--ink); }
+.wl-search{ flex:0 1 250px; min-width:140px; padding:8px 16px; border:1px solid var(--line); border-radius:20px; background:var(--surface); font-size:0.88rem; outline:none; color:var(--ink); }
 .wl-search:focus{ border-color:var(--accent-line); box-shadow:0 0 0 3px var(--accent-soft); }
 .wl-history{ margin-top:14px; padding-top:12px; border-top:1px dashed var(--line); }
 .wl-history .wl-histbody{ margin-top:10px; min-height:0; }
@@ -2384,7 +2411,7 @@ function setAppearanceAccent(accent){
   if(view==='settings')render();
 }
 function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],bin:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
-var APP_VERSION='32.12';
+var APP_VERSION='32.13';
 var CURRENT_SCHEMA_VERSION=29;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
@@ -6145,7 +6172,7 @@ var MARKS={priority:'*'};
 var MARK_NAME={priority:'Priority'};
 var LINE_KINDS={task:'Task',event:'Event',note:'Note'};
 function lineWord(l){ return (l&&LINE_KINDS[l.kind])?LINE_KINDS[l.kind].toLowerCase():'task'; }
-var wl={view:'week',week:0,month:null,colId:null,q:'',prev:'week',history:false,area:'all',kind:'task',mark:null,logDate:null,extras:false,editingId:null};
+var wl={mode:'week',view:'week',week:0,month:null,colId:null,q:'',prev:'week',history:false,area:'all',kind:'task',mark:null,logDate:null,extras:false,editingId:null};
 var lnTimer=null;
 /* ---- months ---- */
 function mOf(d){ return String(d).slice(0,7); }
@@ -6263,15 +6290,15 @@ function renderSubnav(){
       var create=e.target.closest('[data-wl-newcol]'); if(create){ openColDialog(null,create.dataset.wlNewcol,''); return; }
       var col=e.target.closest('[data-wl-col]'); if(col){ wl.q=''; wl.view='col'; wl.colId=col.dataset.wlCol; if(view!=='tasks')go('tasks'); else { render(); closeSide(); } return; }
       var b=e.target.closest('[data-wl-view]'); if(!b)return;
-      wl.q=''; wl.view=b.getAttribute('data-wl-view'); wl.logDate=null; if(wl.view==='month')wl.month=null; if(wl.view==='week')wl.week=0;
+      wl.q=''; wl.view=b.getAttribute('data-wl-view'); if(wl.view==='log')wl.view=wl.mode==='month'?'month':'week'; wl.logDate=null; if(wl.view==='month')wl.month=null; if(wl.view==='week')wl.week=0;
       if(view!=='tasks')go('tasks'); else { render(); closeSide(); }
     });
   }
   /* On small screens the open menu always lists the Dot Log pages, so any of them is one tap away. */
   var sideEl=$('#side'), menuOpen=sideEl&&sideEl.classList.contains('show');
   if(view!=='tasks'&&!menuOpen){ el.innerHTML=''; return; }
-  var item=function(k,l,r){ return '<button type="button" data-wl-view="'+k+'" class="'+(view==='tasks'&&wl.view===k?'cur':'')+'">'+esc(l)+(r?'<span class="sd">'+esc(r)+'</span>':'')+'</button>'; };
-  el.innerHTML=item('week','This week',fmtDayLong(isoIn(0)))+item('month','Monthly')+item('future','Future')+wlColNavHtml();
+  var item=function(k,l,r,on){ return '<button type="button" data-wl-view="'+k+'" class="'+(view==='tasks'&&(on||wl.view===k)?'cur':'')+'">'+esc(l)+(r?'<span class="sd">'+esc(r)+'</span>':'')+'</button>'; };
+  el.innerHTML=item('log','Task log',fmtDayLong(isoIn(0)),wl.view==='week'||wl.view==='month')+item('future','Future')+wlColNavHtml();
 }
 /* Keep the index in the existing sidebar, leaving the paper its full width. */
 function wlColNavHtml(){
@@ -6382,6 +6409,9 @@ function wlCaptureHtml(logDate,placeholder){
       '<label>Link a job<select id="wlJob">'+jobs+'</select></label>'+
       '<label>Waiting on<input id="wlWait" placeholder="nobody"></label></div></div>';
 }
+function wlModeSeg(){
+  return '<span class="wl-seg wl-modeseg" role="group" aria-label="Week or month"><button type="button" data-wl-mode="week" class="'+(wl.view==='week'?'on':'')+'"><span>Week</span></button><button type="button" data-wl-mode="month" class="'+(wl.view==='month'?'on':'')+'"><span>Month</span></button></span>';
+}
 function wlTopHtml(left){
   var seg=function(v,l,dot){ return '<button data-wl-area="'+v+'" class="'+(wl.area===v?'on':'')+'">'+(dot||'')+'<span>'+l+'</span></button>'; };
   return '<div class="wl-top">'+(left||'')+'<span class="grow"></span>'+
@@ -6398,6 +6428,7 @@ function wlComingUpHtml(){
 }
 function wlShell(top,main,side,after){ return '<div><div class="wl">'+top+'<section class="wl-paper wl-spread"><div class="wl-leaf">'+main+'</div><div class="wl-leaf">'+side+'</div></section>'+(after||'')+'</div></div>'; }
 function viewTasks(){
+  if(wl.view==='week'||wl.view==='month')wl.mode=wl.view;
   if(wl.view==='manage')return viewLogManage();
   if(wl.view==='search')return viewSearch();
   if(wl.view==='month')return viewMonth();
@@ -6406,7 +6437,7 @@ function viewTasks(){
   wl.view='week';
   var t=isoIn(0), ws=addDaysIso(weekStartIso(t),7*wl.week), we=addDaysIso(ws,6), cur=wl.week===0, i;
   var logDate=(wl.logDate&&wl.logDate>=ws&&wl.logDate<=we)?wl.logDate:'';
-  var top=wlTopHtml('<span class="wl-pager"><button class="btn sm" data-wl-week="-1" title="Earlier week">&larr;</button><button class="btn sm" data-wl-week="0"'+(cur?' disabled':'')+'>This week</button><button class="btn sm" data-wl-week="1" title="Later week">&rarr;</button></span><span class="wl-weeklabel">Weekly log</span>');
+  var top=wlTopHtml(wlModeSeg()+'<span class="wl-pager"><button class="btn sm" data-wl-week="-1" title="Earlier week">&larr;</button><button class="btn sm" data-wl-week="0"'+(cur?' disabled':'')+'>This week</button><button class="btn sm" data-wl-week="1" title="Later week">&rarr;</button></span><span class="wl-weeklabel">Weekly log</span>');
   var after='';
   var main='<h2 class="wl-h2">Weekly log <span class="wl-wk">Week of '+esc(fmtDate(ws))+'</span></h2><p class="wl-sub">One log for everything. Switch between All, Personal and Work at the top.</p>';
   if(cur){
@@ -6463,15 +6494,51 @@ function viewMonth(){
   var tasks=DB.lines.filter(function(l){return !lineDay(l)&&l.month===m&&lineVisible(l);}).sort(function(a,b){return (a.created||0)-(b.created||0);});
   var peek=DB.lines.filter(function(l){return lineVisible(l)&&((lineDay(l)&&mOf(lineDay(l))===nm)||(!lineDay(l)&&l.month===nm));}).sort(function(a,b){return (lineDay(a)||'~').localeCompare(lineDay(b)||'~');});
   var glyph={task:'•',event:'○',note:'–'};
-  var top=wlTopHtml('<span class="wl-pager"><button class="btn sm" data-wl-month="-1" title="Earlier month">&larr;</button><button class="btn sm" data-wl-month="0"'+(m===mOf(t)?' disabled':'')+'>This month</button><button class="btn sm" data-wl-month="1" title="Later month">&rarr;</button></span><span class="wl-weeklabel">Monthly log</span>');
+  var top=wlTopHtml(wlModeSeg()+'<span class="wl-pager"><button class="btn sm" data-wl-month="-1" title="Earlier month">&larr;</button><button class="btn sm" data-wl-month="0"'+(m===mOf(t)?' disabled':'')+'>This month</button><button class="btn sm" data-wl-month="1" title="Later month">&rarr;</button></span><span class="wl-seg wl-mstyle" role="group" aria-label="Month layout"><button type="button" data-wl-mstyle="log" class="'+(getPref('wlMonthStyle','log')!=='grid'?'on':'')+'" title="One line per day"><span>Log</span></button><button type="button" data-wl-mstyle="grid" class="'+(getPref('wlMonthStyle','log')==='grid'?'on':'')+'" title="A traditional month calendar"><span>Calendar</span></button></span>');
   var main='<h2 class="wl-h2">'+esc(monthYear(m))+'</h2><p class="wl-sub">Calendar: everything dated this month. Click a day to add to it (start with o for an event, - for a note). Click an item to edit it, or the date number to open its week.</p><ul class="wl-cal">'+cal+'</ul>';
   var side='<div class="wl-card"><div class="wl-cardhead"><b>Tasks this month</b></div><p class="wl-subnote">Sometime in '+esc(monthName(m))+', no set day. Once a task is put on a day it lives on the calendar.</p>'+
     (tasks.length?'<ul class="wl-list">'+tasks.map(function(l){return lineRowHtml(l);}).join('')+'</ul>':'<p class="wl-none">No tasks yet.</p>')+
     '<div class="wl-slim"><input data-wl-monthadd="'+m+'" maxlength="540" placeholder="+ Add a task for '+esc(monthName(m))+', then Enter" aria-label="Add a monthly task"><button class="btn sm" data-wl-monthaddbtn="'+m+'">Add</button></div></div>'+
     '<div class="wl-card"><div class="wl-cardhead"><b>Next month · '+esc(monthName(nm))+'</b><button type="button" class="btn sm" data-wl-month="1">Open '+esc(monthName(nm))+' &rarr;</button></div>'+
     (peek.length?peek.slice(0,8).map(function(l){ return '<div class="wl-srow" data-id="'+l.id+'"><span class="d">'+(lineDay(l)?esc(fmtDate(lineDay(l))):'Any day')+'</span><span><span class="m">'+esc(glyph[l.kind]||'')+' '+esc(l.text)+'</span></span></div>'; }).join('')+(peek.length>8?'<p class="wl-none">+'+(peek.length-8)+' more in '+esc(monthName(nm))+'</p>':''):'<p class="wl-none">Nothing in '+esc(monthName(nm))+' yet.</p>')+'</div>';
+  if(getPref('wlMonthStyle','log')==='grid'){
+    var gm='<h2 class="wl-h2">'+esc(monthYear(m))+'</h2><p class="wl-sub">Click a day to add to it (start with o for an event, - for a note). Click an item to edit it, or the date number to open its week.</p>'+monthGridHtml(m,t);
+    return '<div><div class="wl">'+top+'<section class="wl-paper"><div class="wl-leaf wl-gridleaf">'+gm+'</div></section><section class="wl-paper"><div class="wl-leaf"><div class="wl-gridside">'+side+'</div></div></section></div></div>';
+  }
   return wlShell(top,main,side);
 }
+/* A traditional month: Monday to Sunday, whole weeks, the days either side of the month shown faded. */
+var WL_DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function monthGridHtml(m,t){
+  var last=m+'-'+String(daysInMonthIso(m)).padStart(2,'0'), start=weekStartIso(m+'-01'), end=addDaysIso(weekStartIso(last),6), by={}, cells='', d=start;
+  DB.lines.forEach(function(l){ var ld=lineDay(l); if(ld&&ld>=start&&ld<=end&&lineVisible(l))(by[ld]=by[ld]||[]).push(l); });
+  while(d<=end){
+    var list=(by[d]||[]).sort(function(a,b){ return (a.created||0)-(b.created||0); }), dow=dateFromIso(d).getDay(), expanded=(wl.calMore===d), shown=expanded?list:list.slice(0,3), dayNo=+d.slice(8);
+    cells+='<div class="gc'+(mOf(d)!==m?' out':'')+((dow===0||dow===6)?' wk':'')+(d===t?' today':'')+(wl.calAdd===d?' adding':'')+'" role="gridcell" data-wl-calday="'+d+'" aria-label="'+esc(fmtDayLong(d)+', '+list.length+(list.length===1?' item':' items'))+'">'+
+      '<div class="gh"><button type="button" class="wl-calnum" data-wl-goday="'+d+'" title="Open this week">'+dayNo+'</button>'+(dayNo===1?'<span class="gn">'+esc(dateFromIso(d).toLocaleDateString('en-GB',{month:'short'}))+'</span>':'')+'</div>'+
+      shown.map(function(l){ return '<button type="button" class="cal-ev" data-wl-calline="'+l.id+'" data-k="'+l.kind+'"'+(l.done?' data-fin="1"':'')+' data-tip="'+esc(l.text)+'" aria-label="'+esc(l.text)+'">'+esc(l.text)+'</button>'; }).join('')+
+      (list.length>3?'<button type="button" class="gmore" data-wl-calmore="'+(expanded?'':d)+'">'+(expanded?'Show less':'+'+(list.length-3)+' more')+'</button>':'')+
+      (wl.calAdd===d?'<input class="wl-calin" data-wl-calin="'+d+'" maxlength="540" placeholder="Add…" aria-label="Add on '+esc(fmtDate(d))+'. Type words for a task, o then words for an event, - then words for a note."><div class="gkey" aria-hidden="true"><span>words = task</span><span>o words = event</span><span>- words = note</span></div>':'')+'</div>';
+    d=addDaysIso(d,1);
+  }
+  return '<div class="wl-grid" role="grid"><div class="gdow" role="row">'+WL_DOW.map(function(x){return '<span role="columnheader">'+x+'</span>';}).join('')+'</div><div class="gbody">'+cells+'</div></div>';
+}
+/* Full text of a clipped calendar item the moment the pointer is on it. The browser's own tooltip waits about a second. */
+(function(){
+  var tip=null;
+  function hide(){ if(tip)tip.style.display='none'; }
+  function show(el){
+    if(!(el.scrollWidth>el.clientWidth+1)){ hide(); return; }
+    if(!tip){ tip=document.createElement('div'); tip.id='calTip'; tip.setAttribute('role','tooltip'); document.body.appendChild(tip); }
+    tip.textContent=el.getAttribute('data-tip')||''; tip.style.display='block';
+    var r=el.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight, x=Math.max(8,Math.min(r.left,window.innerWidth-w-8)), y=r.top-h-6;
+    if(y<8)y=r.bottom+6;
+    tip.style.left=Math.round(x)+'px'; tip.style.top=Math.round(y)+'px';
+  }
+  document.addEventListener('mouseover',function(e){ var el=e.target.closest&&e.target.closest('[data-tip]'); if(el)show(el); else hide(); });
+  document.addEventListener('focusin',function(e){ var el=e.target.closest&&e.target.closest('[data-tip]'); if(el)show(el); else hide(); });
+  document.addEventListener('mousedown',hide,true); document.addEventListener('focusout',hide); window.addEventListener('scroll',hide,true);
+})();
 /* ---- Future log ---- */
 function futureBoxHtml(mm){
   var list=DB.lines.filter(function(l){return !lineDay(l)&&l.month===mm&&lineVisible(l);}).sort(function(a,b){return (a.created||0)-(b.created||0);});
@@ -7008,6 +7075,14 @@ if(sortButton){
       if(e.target.closest('#wlLog')){ wlLog(); return; }
       var mab=e.target.closest('[data-wl-monthaddbtn]'); if(mab){ var mi=$('[data-wl-monthadd="'+mab.getAttribute('data-wl-monthaddbtn')+'"]',c); if(mi)wlAddToMonth(mi,mab.getAttribute('data-wl-monthaddbtn')); return; }
       var ad=e.target.closest('[data-wl-addday]'); if(ad){ wlGoToDay(ad.getAttribute('data-wl-addday'),true); return; }
+      var wm=e.target.closest('[data-wl-mode]'); if(wm){
+        var to=wm.getAttribute('data-wl-mode'), tdy=isoIn(0), anchor;
+        if(to==='month'&&wl.view==='week'){ anchor=addDaysIso(addDaysIso(weekStartIso(tdy),7*wl.week),3); wl.month=(mOf(anchor)===mOf(tdy))?null:mOf(anchor); }
+        else if(to==='week'&&wl.view==='month'){ var mm=wl.month||mOf(tdy); anchor=(mm===mOf(tdy))?tdy:mm+'-01'; wl.week=Math.round((dateFromIso(weekStartIso(anchor))-dateFromIso(weekStartIso(tdy)))/(7*864e5)); }
+        wl.view=to; wl.mode=to; wl.logDate=null; wl.calAdd=null; wl.calMore=null; render(); return;
+      }
+      var ms=e.target.closest('[data-wl-mstyle]'); if(ms){ setPref('wlMonthStyle',ms.getAttribute('data-wl-mstyle')==='grid'?'grid':'log'); wl.calAdd=null; wl.calMore=null; render(); return; }
+      var gm0=e.target.closest('[data-wl-calmore]'); if(gm0){ wl.calMore=gm0.getAttribute('data-wl-calmore')||null; render(); return; }
       var gd=e.target.closest('[data-wl-goday]'); if(gd){ wl.calAdd=null; wlGoToDay(gd.getAttribute('data-wl-goday'),false); return; }
       if(e.target.closest('[data-wl-calin]'))return;
       var cl=e.target.closest('[data-wl-calline]'); if(cl){ lineOpenEditor(cl.getAttribute('data-wl-calline')); return; }
