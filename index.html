@@ -572,16 +572,18 @@ body.col-resizing{ cursor:col-resize; user-select:none; -webkit-user-select:none
 .colp-key span{ display:inline-flex; align-items:center; gap:5px; }
 .colp-key i{ width:22px; height:20px; border-radius:6px; background:var(--surface-2); display:inline-grid; place-items:center; color:var(--ink-3); }
 .colp-key i.on{ color:var(--accent); }
-.colp svg{ width:14px; height:14px; display:block; }
-.colp-list{ overflow:auto; padding:0 8px 8px; }
+.colp svg{ width:13px; height:13px; display:block; }
+.colp-list{ flex:1 1 auto; min-height:0; overflow:auto; padding:0 8px 8px; }
+.colp-grow{ position:absolute; right:3px; bottom:3px; width:14px; height:14px; cursor:ns-resize; touch-action:none; opacity:.55; background:linear-gradient(135deg,transparent 0 44%,var(--ink-3) 44% 52%,transparent 52% 62%,var(--ink-3) 62% 70%,transparent 70% 80%,var(--ink-3) 80% 88%,transparent 88%); }
+.colp-grow:hover{ opacity:1; }
 .colp-gh{ display:flex; align-items:center; gap:8px; width:100%; padding:8px 6px; margin-top:4px; border:0; border-top:1px solid var(--line); border-radius:0; background:none; color:var(--ink); font:inherit; font-size:0.86rem; font-weight:600; text-align:left; cursor:pointer; }
-.colp-gh:first-child{ margin-top:0; border-top-color:transparent; }
+.colp-th + .colp-gh{ margin-top:0; border-top-color:transparent; }
 .colp-gh:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
 .colp-chev{ display:inline-grid; color:var(--ink-3); transform:rotate(-90deg); transition:transform .12s; }
 .colp-chev.open{ transform:none; }
 .colp-gname{ flex:1; }
 .colp-cnt{ flex:none; font-size:0.7rem; font-weight:500; color:var(--ink-3); background:var(--surface-2); border-radius:999px; padding:1px 8px; }
-.colp-row{ display:flex; align-items:center; gap:10px; padding:3px 4px; border-radius:var(--r-sm); border-top:2px solid transparent; border-bottom:2px solid transparent; }
+.colp-row{ display:flex; align-items:center; gap:8px; padding:1px 4px; border-radius:var(--r-sm); border-top:2px solid transparent; border-bottom:2px solid transparent; }
 .colp-row:hover{ background:var(--surface-2); }
 .colp-row.dragging{ opacity:.4; }
 .colp-row.over-top{ border-top-color:var(--accent); }
@@ -592,14 +594,14 @@ body.col-resizing{ cursor:col-resize; user-select:none; -webkit-user-select:none
 .colp-grip:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .colp-name{ flex:1; min-width:0; font-size:0.88rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .colp-name svg{ display:inline-block; vertical-align:-2px; margin-left:4px; color:var(--ink-3); width:12px; height:12px; }
-.colp-tgs{ flex:none; display:flex; gap:6px; }
-.colp-tb{ width:30px; height:24px; padding:0; border:1px solid var(--line); border-radius:7px; background:transparent; color:var(--ink-3); display:grid; place-items:center; cursor:pointer; opacity:.75; }
+.colp-tgs{ flex:none; display:flex; gap:4px; }
+.colp-tb{ width:26px; height:20px; padding:0; border:1px solid var(--line); border-radius:6px; background:transparent; color:var(--ink-3); display:grid; place-items:center; cursor:pointer; opacity:.75; }
 .colp-tb:hover:not(:disabled){ background:var(--surface-2); color:var(--ink); opacity:1; }
 .colp-tb:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; opacity:1; }
 .colp-tb[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--surface); opacity:1; }
 .colp-tb:disabled{ cursor:not-allowed; opacity:.5; }
-.colp-th{ display:flex; justify-content:flex-end; gap:6px; padding:0 20px 2px; font-size:0.64rem; font-weight:600; color:var(--ink-3); }
-.colp-th span{ width:30px; text-align:center; overflow:visible; }
+.colp-th{ position:sticky; top:0; z-index:1; display:flex; justify-content:flex-end; gap:4px; padding:2px 4px; background:var(--surface); font-size:0.58rem; font-weight:600; color:var(--ink-3); }
+.colp-th span{ width:26px; text-align:center; overflow:visible; }
 .colp-dot.bo{ background:var(--blue); }
 .colp-none{ padding:14px 8px; font-size:0.84rem; color:var(--ink-3); }
 .colp-foot .pin-link{ white-space:nowrap; }
@@ -2319,7 +2321,7 @@ function setAppearanceAccent(accent){
   if(view==='settings')render();
 }
 function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],bin:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
-var APP_VERSION='32.9';
+var APP_VERSION='32.10';
 var CURRENT_SCHEMA_VERSION=28;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
@@ -6958,10 +6960,31 @@ function openColPicker(anchor){
   syncCustomCols(); COLP.q=''; COLP.fold={}; COLP.refocus='';
   var pop=document.createElement('div'); pop.className='colp'; pop.id='colPicker'; pop.setAttribute('role','dialog'); pop.setAttribute('aria-label','Edit columns');
   document.body.appendChild(pop);
-  var r=anchor.getBoundingClientRect(), w=350;
+  var r=anchor.getBoundingClientRect(), saved=getPref('colpSize',null), w=350;
   pop.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.right-w))+'px';
   pop.style.top=Math.max(8,Math.min(window.innerHeight-200,r.bottom+6))+'px';
+  if(saved&&+saved.h>=260){ pop.style.maxHeight='none'; pop.style.height=Math.max(260,Math.min(+saved.h,window.innerHeight-(parseFloat(pop.style.top)||0)-8))+'px'; }
   colPickerRender();
+  /* The grip in the bottom right corner: drag down to show more columns, up to show fewer. Double-click it to go back to the usual height. */
+  pop.addEventListener('pointerdown',function(e){
+    var g=e.target.closest('#colpGrow'); if(!g||e.button>0)return;
+    e.preventDefault();
+    var st={y:e.clientY,h:pop.offsetHeight,top:pop.getBoundingClientRect().top};
+    try{ g.setPointerCapture(e.pointerId); }catch(x){}
+    function move(ev){
+      var nh=Math.max(260,Math.min(window.innerHeight-st.top-8,st.h+ev.clientY-st.y));
+      pop.style.maxHeight='none'; pop.style.height=Math.round(nh)+'px';
+    }
+    function up(){
+      g.removeEventListener('pointermove',move); g.removeEventListener('pointerup',up); g.removeEventListener('pointercancel',up);
+      setPref('colpSize',{h:pop.offsetHeight});
+    }
+    g.addEventListener('pointermove',move); g.addEventListener('pointerup',up); g.addEventListener('pointercancel',up);
+  });
+  pop.addEventListener('dblclick',function(e){
+    if(!e.target.closest('#colpGrow'))return;
+    pop.style.height=''; pop.style.maxHeight=''; setPref('colpSize',null);
+  });
   pop.addEventListener('click',function(e){
     if(e.target.closest('#colpClose')){ closeColPicker(); return; }
     if(e.target.closest('#colpReset')){ ['colOrder','colOff','dirOn','colWidths','hiddenCols','boardOnly'].forEach(function(k){ setPref(k,k==='colWidths'?{}:[]); }); BOARD_COLSEL={}; refreshBoardBody(); colPickerRender(); toast('Columns back to the default'); return; }
@@ -7014,9 +7037,9 @@ function colPickerRender(){
       '<div class="colp-sum" id="colpSum"></div>'+
       '<input type="search" class="colp-search" id="colpSearch" placeholder="Search all columns…" aria-label="Search columns" autocomplete="off" value="'+esc(COLP.q)+'">'+
       '<div class="colp-key" aria-hidden="true"><span><i class="on">'+COLP_ICO.board+'</i>On the board</span><span><i class="on">'+COLP_ICO.exp+'</i>In the export</span><span>Both off = removed</span></div>'+
-      '<div class="colp-th" aria-hidden="true"><span>Board</span><span>Export</span></div>'+
       '<div class="colp-list" id="colpList"></div>'+
-      '<div class="colp-foot"><span>Drag the dots to reorder.</span><button type="button" class="pin-link" id="colpReset">Reset columns</button></div>';
+      '<div class="colp-foot"><span>Drag the dots to reorder.</span><button type="button" class="pin-link" id="colpReset">Reset columns</button></div>'+
+      '<span class="colp-grow" id="colpGrow" title="Drag down to show more columns. Double-click to put it back." aria-hidden="true"></span>';
   }
   var all=boardOrderedRegistry(), n={on:0,bo:0,hid:0,off:0};
   all.forEach(function(c){ n[colState(c)]++; });
@@ -7031,7 +7054,7 @@ function colPickerRender(){
     html+='<button type="button" class="colp-gh" data-grp="'+esc(g)+'" aria-expanded="'+open+'"><span class="colp-chev'+(open?' open':'')+'">'+COLP_ICO.chev+'</span><span class="colp-gname">'+esc(g)+'</span><span class="colp-cnt">'+live+' of '+cols.length+' on</span></button>';
     if(open)html+=shown.map(function(c){ return colpRow(c,g); }).join('');
   });
-  pop.querySelector('#colpList').innerHTML=html||'<div class="colp-none">No column matches that.</div>';
+  pop.querySelector('#colpList').innerHTML=html?'<div class="colp-th" aria-hidden="true"><span>Board</span><span>Export</span></div>'+html:'<div class="colp-none">No column matches that.</div>';
   if(COLP.refocus){ var f=pop.querySelector(COLP.refocus); COLP.refocus=''; if(f)f.focus(); }
 }
 function colSwitch(k,on){
