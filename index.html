@@ -793,7 +793,8 @@ body.resizing-panel{ cursor:col-resize; user-select:none; -webkit-user-select:no
 .pn-rows dd{ margin:0; overflow-wrap:anywhere; }
 .pn-rows dd.late{ color:var(--red); font-weight:650; }
 .pn-h{ font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--ink-3); margin:22px 0 9px; }
-.pn-foot{ margin-top:22px; display:flex; gap:8px; }
+.pn-foot{ margin-top:22px; padding-top:14px; border-top:1px solid var(--line-soft); display:flex; gap:7px; }
+.pn-foot .btn{ flex:0 1 auto; min-width:0; padding-left:11px; padding-right:11px; white-space:nowrap; font-size:0.82rem; }
 .pn-empty{ text-align:center; padding:34px 14px 20px; color:var(--ink-3); }
 .pn-empty .ic{ width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background:var(--surface-2); display:grid; place-items:center; margin:0 auto 12px; color:var(--accent); }
 .pn-empty h3{ font-size:0.95rem; color:var(--ink); font-weight:620; margin-bottom:4px; }
@@ -1321,6 +1322,20 @@ button.life:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; 
 .composer-files{ display:flex; flex-wrap:wrap; gap:6px; flex:1 1 auto; min-width:0; }
 .cfile{ display:inline-flex; align-items:center; gap:5px; font-size:0.74rem; padding:3px 8px; border-radius:6px; background:var(--surface-2); border:1px solid var(--line); color:var(--ink-2); max-width:180px; }
 .cfile span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cfile.tagd{ max-width:310px; } .composer-files:not(:empty)+.composer-hint{ display:none; }
+.cfile.tagd select{ flex:0 0 auto; }
+.tl-item.tl-from{ border-left:3px solid var(--ink-3); padding-left:9px; }
+.tl-item.tl-from .tl-txt{ color:var(--ink-2); }
+.tl-fromtag{ display:inline-block; font:inherit; font-size:0.64rem; font-weight:700; padding:1px 7px; margin-left:6px; border-radius:999px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink-2); cursor:pointer; white-space:nowrap; }
+.tl-fromtag:hover{ color:var(--accent-deep); border-color:var(--accent); }
+.dup-row{ display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-top:1px solid var(--line-soft); }
+.dup-row:first-of-type{ border-top:none; }
+.dup-row>input{ margin-top:3px; flex:none; }
+.dup-row b{ display:block; font-size:0.88rem; }
+.dup-row small{ display:block; font-size:0.76rem; color:var(--ink-3); margin-top:1px; }
+.dup-sub{ display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; font-size:0.8rem; color:var(--ink-2); }
+.dup-sub label{ display:inline-flex; align-items:center; gap:5px; }
+.dup-sub.off{ opacity:.45; }
 .cfile i{ width:13px; height:13px; flex:0 0 auto; }
 .cfile button{ display:inline-flex; color:var(--ink-3); flex:0 0 auto; }
 .cfile button:hover{ color:var(--red); }
@@ -2321,7 +2336,7 @@ function setAppearanceAccent(accent){
   if(view==='settings')render();
 }
 function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],bin:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
-var APP_VERSION='32.10';
+var APP_VERSION='32.11';
 var CURRENT_SCHEMA_VERSION=28;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
@@ -3435,9 +3450,10 @@ function bindComposer(boxSel,onSend,refresh){
   var fileInput=box.querySelector('.composer-file');
   var pendWrap=box.querySelector('.composer-files');
   function renderPend(){
-    pendWrap.innerHTML=pend.map(function(f,i){ return '<span class="cfile"><i data-lucide="paperclip"></i><span>'+esc(f.name)+'</span><button type="button" data-rmf="'+i+'"><i data-lucide="x" width="12" height="12"></i></button></span>'; }).join('');
+    pendWrap.innerHTML=pend.map(function(f,i){ return '<span class="cfile tagd"><i data-lucide="paperclip"></i><span title="'+esc(f.name)+'">'+esc(f.name)+'</span><select class="pn-ftag" data-ptag="'+i+'" aria-label="What this file is" title="What this file is">'+fileTagOptions(fileTagKey(f))+'</select><button type="button" data-rmf="'+i+'" title="Take this file off" aria-label="Take this file off"><i data-lucide="x" width="12" height="12"></i></button></span>'; }).join('');
     icons();
     $$('[data-rmf]',pendWrap).forEach(function(b){ b.addEventListener('click',function(){ pend.splice(+b.getAttribute('data-rmf'),1); renderPend(); }); });
+    $$('[data-ptag]',pendWrap).forEach(function(sel){ sel.addEventListener('change',function(){ var f=pend[+sel.getAttribute('data-ptag')]; if(f)f.tag=sel.value; }); });
   }
   box.querySelector('[data-attach]').addEventListener('click',function(){ fileInput.click(); });
   var evBtn=box.querySelector('[data-evtoggle]');
@@ -5067,14 +5083,71 @@ function linkJobs(source,target,type){
   if(!source.related.some(function(x){return x.id===target.id&&x.dir==='to';}))source.related.push({id:target.id,type:type,dir:'to',t:t});
   if(!target.related.some(function(x){return x.id===source.id&&x.dir==='from';}))target.related.push({id:source.id,type:type,dir:'from',t:t});
   logEvent(source,'Job raised',(target.wqRef||'New job')+(type==='reactive-follow-on'?' (follow-on quote)':''));
-  logEvent(target,'Raised from',(source.wqRef||'Earlier job'));
+  logEvent(target,type==='duplicate'?'Re-raised from':'Raised from',(source.wqRef||'Earlier job'));
   return true;
+}
+/* ---- Duplicate job (V32.11). For raising a cancelled job again. You tick what comes across.
+   Files are shared, not copied: both jobs point at the same stored file, and a stored file is
+   only ever deleted once nothing points at it. A carried note keeps where it came from. ---- */
+function noteHasWords(c){ return !!c&&!c.fileDrop&&!!String(c.txt||'').trim(); }
+function carriedComments(src,d){
+  var from={id:src.id,ref:src.wqRef||'an earlier job'}, out=[], loose=[], tagOn={};
+  (d.tags||[]).forEach(function(k){ tagOn[k]=1; });
+  (src.comments||[]).forEach(function(c){
+    var atts=(c.attachments||[]).filter(function(a){ return tagOn[fileTagKey(a)]; }).map(function(a){ var n={},k; for(k in a)n[k]=a[k]; n.carried=true; return n; });
+    var keep=noteHasWords(c)&&(d.notes==='all'||(d.notes==='pinned'&&c.pinned));
+    if(keep)out.push({id:uid(),t:c.t,by:c.by,type:c.type||'note',html:c.html||'',txt:c.txt||'',pinned:!!c.pinned,attachments:atts,from:c.from||from});
+    else if(atts.length)loose=loose.concat(atts);
+  });
+  if(loose.length)out.push({id:uid(),t:Date.now(),by:'L. Smith',type:'note',html:'',txt:'Files carried over from '+from.ref,attachments:loose,fileDrop:true,from:from});
+  return out;
+}
+function commentFromRef(c){ if(!c||!c.from)return ''; var o=workById(c.from.id); return (o&&o.wqRef)||c.from.ref||'an earlier job'; }
+function openDuplicateJob(src){
+  if(!src)return;
+  var ref=src.wqRef||'this job';
+  var notes=(src.comments||[]).filter(noteHasWords), pinned=notes.filter(function(c){return c.pinned;}).length;
+  var files=jobFilesList(src), counts={};
+  files.forEach(function(x){ var k=fileTagKey(x.a); counts[k]=(counts[k]||0)+1; });
+  var kinds=FILE_TAGS.filter(function(t){ return counts[t.key]; });
+  var supName=jobSupplier(src);
+  function row(id,on,title,sub,extra,locked){
+    return '<div class="dup-row"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+(locked?' disabled':'')+'><div style="min-width:0;flex:1"><label for="'+id+'"><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></label>'+(extra||'')+'</div></div>';
+  }
+  var body='<p style="margin:0 0 6px;color:var(--ink-2);font-size:0.86rem">Makes a new job linked to '+esc(ref)+'. The original does not change.</p>'+
+    row('dupSite',true,'Client and site',[jobClient(src),jobSite(src)].filter(Boolean).join(', ')+'. Always carried over.','',true)+
+    row('dupDesc',true,'Description',src.description||'No description on this job.')+
+    row('dupSup',!!(supName||src.trade),'Contractor and trade',[supName,src.trade].filter(Boolean).join(', ')||'None on this job.','',!(supName||src.trade))+
+    row('dupVal',false,'Value',(src.value!==''&&src.value!=null?money(src.value)+'. ':'')+'Off to start with, since a job raised again is often priced again.','',(src.value===''||src.value==null))+
+    row('dupNotes',notes.length>0,'Notes and updates',notes.length?notes.length+(notes.length===1?' note':' notes')+', '+pinned+' pinned. They show on the new job marked "From '+ref+'".':'No notes on this job.',
+      notes.length?'<div class="dup-sub" id="dupNotesSub"><label><input type="radio" name="dupNotesHow" value="all" checked>All notes</label><label><input type="radio" name="dupNotesHow" value="pinned"'+(pinned?'':' disabled')+'>Pinned only</label></div>':'',!notes.length)+
+    row('dupFiles',files.length>0,'Files',files.length?files.length+(files.length===1?' file':' files')+'. Tick the kinds you want. They are shared with '+ref+', so they take no extra space.':'No files on this job.',
+      kinds.length?'<div class="dup-sub" id="dupFilesSub">'+kinds.map(function(t){ return '<label><input type="checkbox" data-dup-tag="'+t.key+'" checked>'+esc(t.label)+' ('+counts[t.key]+')</label>'; }).join('')+'</div>':'',!files.length)+
+    '<p class="st-note">Dates, status and history are never carried over. The new job starts at its first status.</p>';
+  openAdd('Duplicate '+ref,body,function(){
+    var q=function(id){ var el=$('#'+id); return !!(el&&el.checked&&(!el.disabled||id==='dupSite')); };
+    var how=($('input[name="dupNotesHow"]:checked')||{}).value||'all';
+    var tags=q('dupFiles')?$$('[data-dup-tag]').filter(function(x){return x.checked;}).map(function(x){return x.getAttribute('data-dup-tag');}):[];
+    var opts={desc:q('dupDesc'),contractor:q('dupSup'),value:q('dupVal'),notes:q('dupNotes')?how:'',tags:tags};
+    setTimeout(function(){ openJob(null,{raiseFrom:src.id,dup:opts}); },60);
+    return true;
+  });
+  var sv=$('#addSave'); if(sv)sv.innerHTML='<i data-lucide="copy-plus"></i>Duplicate job'; icons();
+  /* The main Files tick is a master switch for the kinds under it, and the other way round. */
+  var fm=$('#dupFiles'), fs=$('#dupFilesSub'), nm=$('#dupNotes'), ns=$('#dupNotesSub');
+  function sync(){ if(fs)fs.classList.toggle('off',!fm.checked); if(ns)ns.classList.toggle('off',!nm.checked); }
+  if(fm&&fs){
+    fm.addEventListener('change',function(){ $$('[data-dup-tag]',fs).forEach(function(x){ x.checked=fm.checked; }); sync(); });
+    fs.addEventListener('change',function(){ fm.checked=$$('[data-dup-tag]',fs).some(function(x){return x.checked;}); sync(); });
+  }
+  if(nm)nm.addEventListener('change',sync);
+  sync();
 }
 function relatedRowsHtml(w){
   var out='';
   (w.related||[]).forEach(function(x){
-    var other=workById(x.id), from=x.dir==='from', fo=x.type==='reactive-follow-on';
-    var label=from?(fo?'Follow-on quote of':'Raised from'):(fo?'Follow-on quote':'Job raised');
+    var other=workById(x.id), from=x.dir==='from', fo=x.type==='reactive-follow-on', du=x.type==='duplicate';
+    var label=du?(from?'Re-raised from':'Re-raised as'):from?(fo?'Follow-on quote of':'Raised from'):(fo?'Follow-on quote':'Job raised');
     var val=other?'<button type="button" class="pn-link" data-pn-job="'+esc(other.id)+'">'+esc(other.wqRef||'No reference')+'</button> <span class="pn-link-sub">'+esc(statusLabel(other))+'</span>':'<span class="pn-link-sub">Linked job unavailable</span>';
     out+='<dt>'+esc(label)+'</dt><dd>'+val+'</dd>';
   });
@@ -5119,7 +5192,7 @@ function requestStatusReason(rec,kind,targetLabel,onConfirm){
         :'Explain why this job is being reopened as '+esc(targetLabel))+
     '"></textarea></div>'+
     '<p id="statusReasonHelp" style="font-size:0.76rem;color:var(--ink-3)">At least 15 characters required.</p>'+
-    (cancelling?'<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:0.86rem"><input type="checkbox" id="statusInError">Created in error</label><p style="font-size:0.76rem;color:var(--ink-3);margin-top:6px">You can reopen a cancelled job for '+REOPEN_DAYS+' days. After that, raise a new job from it.</p>':''),
+    (cancelling?'<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:0.86rem"><input type="checkbox" id="statusInError">Created in error</label><p style="font-size:0.76rem;color:var(--ink-3);margin-top:6px">You can reopen a cancelled job for '+REOPEN_DAYS+' days. After that, duplicate it to raise it again.</p>':''),
     function(){
       var reason=$('#statusReason').value.trim();
       if(reason.length<15)return false;
@@ -5188,7 +5261,7 @@ function setJobStatus(rec,key,onDone,beforeApply){
   if(reopening){
     var win=reopenInfo(rec);
     if(!win||!win.open){
-      toast('The '+REOPEN_DAYS+' day window to reopen has passed. Raise a new job from this one instead.');
+      toast('The '+REOPEN_DAYS+' day window to reopen has passed. Duplicate the job to raise it again.');
       return;
     }
   }
@@ -6715,7 +6788,7 @@ if(sortButton){
       if(e.target.closest('#newBtn2')){ openJob(); return; }
       if(e.target.closest('#csvBtn2')){ exportCSV(); return; }
       if(e.target.closest('#colPickBtn')){ openColPicker(e.target.closest('#colPickBtn')); return; }
-      if(e.target.closest('[data-openjob]')){ openJobPanel(rowIdOf(e.target),'details'); return; }
+      if(e.target.closest('[data-openjob]')){ openJobPanel(rowIdOf(e.target),'updates'); return; }
       var st=e.target.closest('[data-status]'); if(st){ openStatusMenu(st); return; }
       if(e.target.closest('[data-addcol]')){ ccDialog(''); return; }
       var tk=e.target.closest('[data-cctick]'); if(tk){ var tc=ccById(tk.getAttribute('data-cctick')), tw=workById(rowIdOf(tk)); if(tc&&tw){ var nv=!ccRaw(tw,tc); bulkCellApply(bulkTargets(tw,true),tc.label,function(w){ var prev=!!ccRaw(w,tc); if(prev===nv)return undefined; ccSet(w,tc,nv); logEvent(w,tc.label,nv?'Ticked':'Unticked'); return prev; },function(w,prev){ ccSet(w,tc,prev); }); } return; }
@@ -6750,7 +6823,7 @@ if(sortButton){
       var ec=e.target.closest('[data-wl-editcol]'); if(ec){ openColDialog(colById(ec.getAttribute('data-wl-editcol'))); return; }
       var dc=e.target.closest('[data-wl-delcol]'); if(dc){ deleteCollection(dc.getAttribute('data-wl-delcol')); return; }
       var cl=e.target.closest('[data-wl-col]'); if(cl){ wl.view='col'; wl.colId=cl.getAttribute('data-wl-col'); render(); return; }
-      var jobEl=e.target.closest('[data-openwork]'); if(jobEl){ openJobPanel(jobEl.getAttribute('data-openwork'),'details'); return; }
+      var jobEl=e.target.closest('[data-openwork]'); if(jobEl){ openJobPanel(jobEl.getAttribute('data-openwork'),'updates'); return; }
       var sr=e.target.closest('.wl-srow'); if(sr){ lineOpenEditor(sr.getAttribute('data-id')); return; }
       var row=e.target.closest('.wl-line'); if(!row)return; var id=row.dataset.id;
       if(e.target.closest('[data-wl="toggle"]')){ wlToggle(id); return; }
@@ -7186,6 +7259,16 @@ function openJob(id,preset){
     r.clientId=raiseSrc.clientId||''; r.siteId=raiseSrc.siteId||''; r.description=(preset.scope?String(preset.scope):(raiseSrc.description||''));
     r.track=raiseSrc.track==='reactive'?'quote-request':jobTrack(raiseSrc);
     r.statusKey=raiseSrc.track==='reactive'?startStatusKey('fromReactive'):startStatusKey('new');
+    if(preset.dup){
+      /* Duplicate job: the same kind of job again, with only what was ticked. Never dates, status or history. */
+      var dup=preset.dup;
+      r.track=jobTrack(raiseSrc);
+      r.statusKey=r.track==='quote-request'?startStatusKey('new'):trackStatusKeys(r.track)[0];
+      if(!dup.desc)r.description='';
+      if(dup.contractor){ r.supplierId=raiseSrc.supplierId||''; r.supplier=raiseSrc.supplier||''; r.trade=raiseSrc.trade||''; }
+      if(dup.value)r.value=raiseSrc.value;
+      r.comments=carriedComments(raiseSrc,dup);
+    }
     r.status=statusLabel(r);
   }
 
@@ -7200,7 +7283,7 @@ function openJob(id,preset){
       '<button class="icon-btn" id="jobClose"><i data-lucide="x"></i></button>'+
     '</div>'+
     '<div class="modal-body">'+
-      (raiseSrc?'<p class="st-note">Carries the client and site from '+esc(raiseSrc.wqRef||'the earlier job')+(preset.scope?', and the words of the update you picked as the description':' and its description')+'. It does not carry the value, contractor, dates or history. It gets its own job reference and stays linked to the earlier job.</p>':'')+
+      (raiseSrc&&preset.dup?'<p class="st-note">A duplicate of '+esc(raiseSrc.wqRef||'the earlier job')+', with what you ticked carried over. It gets its own job reference, starts at its first status and stays linked to the earlier job. Nothing is saved until you press Save.</p>':raiseSrc?'<p class="st-note">Carries the client and site from '+esc(raiseSrc.wqRef||'the earlier job')+(preset.scope?', and the words of the update you picked as the description':' and its description')+'. It does not carry the value, contractor, dates or history. It gets its own job reference and stays linked to the earlier job.</p>':'')+
       '<div class="grid-2">'+
         '<div class="field"><label>Job Ref</label><input id="jWq" value="'+esc(r.wqRef||'')+'" placeholder="Job-…"><div id="jWqMsg" class="ref-msg" hidden></div></div>'+
         '<div class="field"><label>Value (£)</label><input id="jVal" type="number" step="0.01" value="'+(r.value===''||r.value==null?'':r.value)+'"></div>'+
@@ -7355,7 +7438,7 @@ function openJob(id,preset){
   $('#jSup').addEventListener('change',refreshExceptionControls);
 
   jt.addEventListener('change',function(){
-    var fromReactive=(!isNew&&track==='reactive')||(raiseSrc&&raiseSrc.track==='reactive');
+    var fromReactive=(!isNew&&track==='reactive')||(raiseSrc&&!preset.dup&&raiseSrc.track==='reactive');
     fillStatusSelect(jt.value==='quote-request'?startStatusKey(fromReactive?'fromReactive':'new'):trackStatusKeys(jt.value)[0]);
   });
 
@@ -7415,7 +7498,7 @@ function openJob(id,preset){
           'Job created',
           nextTrack==='reactive'?'Reactive':'Quote Request'
         );
-        if(raiseSrc)linkJobs(raiseSrc,r,(raiseSrc.track==='reactive'&&nextTrack==='quote-request')?'reactive-follow-on':'raised-from');
+        if(raiseSrc)linkJobs(raiseSrc,r,preset.dup?'duplicate':(raiseSrc.track==='reactive'&&nextTrack==='quote-request')?'reactive-follow-on':'raised-from');
       }else{
         if(nextTrack!==prevTrack){
           logEvent(
@@ -7529,7 +7612,7 @@ function cmdkItems(raw){
     var pinSetS=pinnedSet(), jobHits=DB.works.filter(function(w){ return has([w.wqRef,jobClient(w),jobSite(w),w.description,jobSupplier(w)].join(' ')); });
     var jobsSorted=jobHits.filter(function(w){ return pinSetS[w.id]; }).concat(jobHits.filter(function(w){ return !pinSetS[w.id]; })), anyPinS=jobsSorted.some(function(w){ return pinSetS[w.id]; });
     jobsSorted.slice(0,6).forEach(function(w){
-      add(pinSetS[w.id]?'Pinned jobs':(anyPinS?'Other jobs':'Jobs'),'J','<b>'+esc(w.wqRef||'Job')+'</b> · '+esc([jobSite(w),jobClient(w)].filter(Boolean).join(' · ')),statusLabel(w),function(){ openJobPanel(w.id,'details'); },'',false,pinSetS[w.id]?PIN_SVG:'');
+      add(pinSetS[w.id]?'Pinned jobs':(anyPinS?'Other jobs':'Jobs'),'J','<b>'+esc(w.wqRef||'Job')+'</b> · '+esc([jobSite(w),jobClient(w)].filter(Boolean).join(' · ')),statusLabel(w),function(){ openJobPanel(w.id,'updates'); },'',false,pinSetS[w.id]?PIN_SVG:'');
     });
     var sites=[]; eachSite(function(st,c,m){ if(has([st.name,st.address,st.postcode,c.name].join(' ')))sites.push({st:st,c:c,m:m}); });
     sites.slice(0,4).forEach(function(x){ add('Sites and contractors','S','<b>'+esc(x.st.name)+'</b> (site)',x.c.name,function(){ cmdkGoClient(x.c,x.m,x.st); },standingNoteText(x.st),!isOffered(x.st)); });
@@ -7704,7 +7787,7 @@ function jobAction(r){
   if(key==='cancelled'){
     to=keys.indexOf(r.preCancelStatusKey)>=0?r.preCancelStatusKey:keys[0];
     var win=reopenInfo(r);
-    if(!win||!win.open)return {kind:'warn',head:'Cancelled',title:'This job was cancelled',text:'The '+REOPEN_DAYS+' day window to reopen has passed. Raise a new job from this one instead.',btn:'Raise a new job from this one',raise:true};
+    if(!win||!win.open)return {kind:'warn',head:'Cancelled',title:'This job was cancelled',text:'The '+REOPEN_DAYS+' day window to reopen has passed. Duplicate it to raise it again, with what you need carried over.',btn:'Duplicate job',raise:true};
     return {kind:'warn',head:'Cancelled',title:'This job was cancelled',text:'Reopen it if the work is back on. You will be asked why. '+reopenLeftText(win),btn:'Reopen job',to:to};
   }
   if(key==='on-hold'){
@@ -7860,7 +7943,7 @@ var PAPERWORK_GATES={
   'reactive':[{at:'completed',need:'worksheet'}],
   'quote-request':[{at:'awaiting-quote-approval',need:'findings'},{at:'completed',need:'completion'}]
 };
-function worksheetsOn(w){ return jobFilesList(w).filter(function(x){ return fileTagKey(x.a)==='worksheet'; }); }
+function worksheetsOn(w){ return jobFilesList(w).filter(function(x){ return fileTagKey(x.a)==='worksheet'&&!x.a.carried; }); }
 function reactiveBehind(w){
   var hit=null;
   (w.related||[]).forEach(function(x){ if(!hit&&x.dir==='from'&&x.type==='reactive-follow-on'){ var o=workById(x.id); if(o)hit=o; } });
@@ -8003,7 +8086,7 @@ function panelDetailsHtml(r){
       '<div class="pj-hint">'+st.n+(st.n===1?' job':' jobs')+' · '+esc(money(st.value))+' · '+(st.complete?'complete':st.open+' still open')+'</div>';
     if(all.length>1) h+='<div class="pj-list pj-sum" style="margin-top:9px">'+all.map(function(w){ return projectJobCardHtml(w,w.id===r.id); }).join('')+'</div>';
   }
-  h+='<div class="pn-foot"><button class="btn" data-pn-act="edit"><i data-lucide="pencil"></i>Edit job</button><button class="btn" data-pn-act="raise" title="Opens a new job with this one\'s client, site and description"><i data-lucide="copy-plus"></i>Raise a new job from this one</button></div>';
+  h+='<div class="pn-foot"><button class="btn" data-pn-act="edit">Edit job</button><button class="btn" data-pn-act="raise" title="Makes a new job from this one. You choose what is carried over."><i data-lucide="copy-plus"></i>Duplicate job</button><button class="btn" data-pn-act="quote" title="Opens a new quote request linked to this job, for a quote off the back of a reactive or for extra quoted works.">Raise a quote</button></div>';
   return h;
 }
 function panelDetailsMount(r,el){
@@ -8012,7 +8095,8 @@ function panelDetailsMount(r,el){
     var a=e.target.closest('[data-pn-act]');
     if(a){
       if(a.getAttribute('data-pn-act')==='edit'){ openJob(r.id); return; }
-      if(a.getAttribute('data-pn-act')==='raise'){ openJob(null,{raiseFrom:r.id}); return; }
+      if(a.getAttribute('data-pn-act')==='raise'){ openDuplicateJob(r); return; }
+      if(a.getAttribute('data-pn-act')==='quote'){ openJob(null,{raiseFrom:r.id}); return; }
       var act=jobAction(r); if(!act.to)return;
       setJobStatus(r,act.to,function(changed){ if(!changed)return; save(); render(); toast('Moved to '+statusLabel(r)); });
       return;
@@ -8074,7 +8158,7 @@ function panelFilesHtml(r){
   var bar='<div class="pn-fbar"><button type="button" class="btn sm" data-pn-addfile><i data-lucide="paperclip"></i>Add files</button><label class="pn-fas" style="display:inline-flex;align-items:center;gap:5px;font-size:0.78rem;color:var(--ink-3)">as <select id="pnFileTag" class="pn-ftag">'+fileTagOptions('photo')+'</select></label><span class="pn-fhint">or drag files here</span><input type="file" id="pnFileIn" multiple hidden></div>';
   if(!list.length) return bar+panelEmpty('paperclip','No files on this job yet','Add photos, worksheets and certificates here, or attach them to an update.');
   return bar+list.map(function(x){
-    return '<div class="pn-file">'+attHtml([x.a],true)+'<div class="pn-fmeta"><select class="pn-ftag" data-pn-tag="'+esc(x.a.id||'')+'" aria-label="What this file is">'+fileTagOptions(fileTagKey(x.a))+'</select> · '+esc(x.c.by||'You')+' · '+evTime(x.c.t)+' · <button type="button" data-pn-goto="updates">See the update</button> · <button type="button" class="pn-frm" data-pn-rmfile="'+esc(x.a.id||'')+'">Remove</button></div></div>';
+    return '<div class="pn-file">'+attHtml([x.a],true)+'<div class="pn-fmeta"><select class="pn-ftag" data-pn-tag="'+esc(x.a.id||'')+'" aria-label="What this file is">'+fileTagOptions(fileTagKey(x.a))+'</select> · '+esc(x.c.by||'You')+' · '+evTime(x.c.t)+(x.a.carried&&x.c.from?' · From '+esc(commentFromRef(x.c)):'')+' · <button type="button" data-pn-goto="updates">See the update</button> · <button type="button" class="pn-frm" data-pn-rmfile="'+esc(x.a.id||'')+'">Remove</button></div></div>';
   }).join('');
 }
 function panelFilesAdd(r,fileList){
@@ -8253,9 +8337,10 @@ function timelineHtml(r){
       var ty=c.type||'note';
       var body=c.html?cleanRichHtml(c.html):esc(c.txt||'');
       var tasked=c.taskId && taskById(c.taskId);
-      out.push('<div class="tl-item'+(c.pinned?' pin':'')+'" data-cid="'+c.id+'">'+
+      var fromRef=commentFromRef(c);
+      out.push('<div class="tl-item'+(c.pinned?' pin':'')+(c.from?' tl-from':'')+'" data-cid="'+c.id+'">'+
         '<div class="tl-ic" data-ty="'+ty+'"><i data-lucide="'+(TYPE_IC[ty]||'message-square')+'"></i></div>'+
-        '<div class="tl-main"><div class="tl-meta"><span class="mtxt"><span class="tl-type">'+esc(ty)+'</span> · '+esc(c.by||'You')+' · '+relTime(c.t)+(c.edited?'<span class="tl-edited">edited</span>':'')+'</span>'+
+        '<div class="tl-main"><div class="tl-meta"><span class="mtxt"><span class="tl-type">'+esc(ty)+'</span> · '+esc(c.by||'You')+' · '+relTime(c.t)+(c.edited?'<span class="tl-edited">edited</span>':'')+(c.from?'<button type="button" class="tl-fromtag" data-fromjob="'+esc(c.from.id)+'" title="Carried over from '+esc(fromRef)+'. Click to open that job.">From '+esc(fromRef)+'</button>':'')+'</span>'+
         '<span class="tl-acts">'+(jobTrack(r)==='reactive'?'<button class="icon-btn" data-mkquote="'+c.id+'" title="Raise a quote from this update" aria-label="Raise a quote from this update"><i data-lucide="file-plus"></i></button>':'')+'<button class="icon-btn'+(tasked?' tasked':'')+'" data-mktask="'+c.id+'" title="'+(tasked?'Task created from this update':'Create a task from this update')+'"><i data-lucide="list-plus"></i></button><button class="icon-btn'+(c.pinned?' pinned':'')+'" data-pin="'+c.id+'" title="'+(c.pinned?'Unpin':'Pin')+'"><i data-lucide="pin"></i></button><button class="icon-btn" data-cedit="'+c.id+'" title="Edit"><i data-lucide="pen-line"></i></button><button class="icon-btn del" data-cdel="'+c.id+'" title="Delete"><i data-lucide="trash-2"></i></button></span></div>'+
         '<div class="tl-txt" data-ctxt="'+c.id+'">'+body+'</div>'+attHtml(c.attachments)+(tasked?'<div class="tl-tasklink"><i data-lucide="circle-check-big"></i>Task created</div>':'')+'</div></div>');
       continue;
@@ -8285,6 +8370,7 @@ function raiseQuoteFromUpdate(r,c){
   openJob(null,{raiseFrom:r.id,scope:text});
 }
 function bindTimeline(r,tl,refreshAll){
+  $$('[data-fromjob]',tl).forEach(function(b){ b.addEventListener('click',function(){ var o=workById(b.getAttribute('data-fromjob')); if(!o){ toast('That job is no longer here.'); return; } var sc=document.getElementById('jobScrim'); if(sc&&sc.classList.contains('show'))return; openJobPanel(o.id,'updates'); }); });
   $$('[data-mkquote]',tl).forEach(function(b){ b.addEventListener('click',function(){ var c=findComment(r,b.getAttribute('data-mkquote')); if(c)raiseQuoteFromUpdate(r,c); }); });
   $$('[data-mktask]',tl).forEach(function(b){ b.addEventListener('click',function(){ var c=findComment(r,b.getAttribute('data-mktask')); if(!c)return; makeTaskFromComment(r,c); refreshAll(); refreshOverviewRow(r.id); }); });
   $$('[data-pin]',tl).forEach(function(b){ b.addEventListener('click',function(){ var c=findComment(r,b.getAttribute('data-pin')); if(!c)return; c.pinned=!c.pinned; save(); refreshAll(); refreshOverviewRow(r.id); toast(c.pinned?'Comment pinned':'Comment unpinned'); }); });
