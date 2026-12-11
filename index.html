@@ -1724,7 +1724,7 @@ button.life:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; 
         <div class="cog-wrap"><button class="cog" id="cogBtn" title="Settings" aria-label="Settings"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="settings" class="lucide lucide-settings"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 0-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg></button><span class="app-ver" id="appVer">v31.7.3</span></div>
       </div>
     </div>
-    <div id="content"><div style="max-width:720px"><div class="panel" style="margin-bottom:16px" id="storageMeterWrap"><div class="ph"><div><h3>Device storage</h3><p>Everything is kept on this device, with no practical size limit. A copy can also be backed up to Google Drive.</p></div></div><div class="storage-meter"><div class="storage-line"><span>Register &amp; jobs</span><span>8.4 KB</span></div><div class="storage-line"><span>Attachments</span><span>0 KB</span></div><div class="storage-note">The old 5 MB limit no longer applies. Jobs, with or without attached files, all live in the same roomy store on this device.</div></div></div><div class="panel" style="margin-bottom:16px" id="driveWrap"><div class="ph"><div><h3>Google Drive backup</h3><p>Back up your jobs to your own Google Drive. It uses a hidden folder, so nothing clutters your Drive. Attached files are copied there too, once each.</p></div></div><div class="field"><label>Google OAuth Client ID</label><input id="driveClientId" placeholder="xxxxxxxx.apps.googleusercontent.com" value="952577016031-fueaaj5n79bbnnsr7b4s2rsfcig6fmet.apps.googleusercontent.com"></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" id="driveSaveId"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="save" class="lucide lucide-save"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path><path d="M7 3v4a1 1 0 0 0 1 1h7"></path></svg>Save ID</button><button class="btn pri" id="driveConnect"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="cloud" class="lucide lucide-cloud"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>Connect</button></div><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft)"><label style="display:inline-flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:600;color:var(--ink-3);cursor:not-allowed"><input type="checkbox" id="driveAuto" disabled="">Automatic backup</label><select class="f" id="driveInterval" disabled=""><option value="0" selected="">On every change</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option></select><span id="driveNext" style="font-size:0.8rem;color:var(--ink-3);font-variant-numeric:tabular-nums"></span><span style="font-size:0.78rem;color:var(--ink-3)">Connect to enable automatic backups</span></div><div class="storage-line" style="margin-top:12px"><span id="driveStatus" style="color:var(--ink-3)">Not connected</span><span style="color:var(--ink-3)">Last backup: never</span></div><p style="font-size:0.76rem;color:var(--ink-3);margin-top:10px">First-time setup: in Google Cloud Console create an OAuth 2.0 Client ID (Web application), add this page URL to Authorised JavaScript origins, enable the Drive API, then paste the Client ID above. Back up writes your register and attached files to Drive; Restore replaces this device with the Drive copy and brings back any files that are missing here.</p></div><div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Appearance</h3><p>Light, dark, or follow your system setting. Saved on this device.</p></div></div><div class="theme-seg" id="themeSeg"><button data-theme-opt="system" class="">System</button><button data-theme-opt="light" class="">Light</button><button data-theme-opt="dark" class="on">Dark</button></div></div><div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Master trades</h3><p>Every supplier card gets its trades from this list.</p></div></div><div id="tradeChips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Electrical<button class="trm" data-rmmaster="Electrical" style="width:18px;height:18px" aria-label="Remove Electrical"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Mechanical<button class="trm" data-rmmaster="Mechanical" style="width:18px;height:18px" aria-label="Remove Mechanical"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Plumbing<button class="trm" data-rmmaster="Plumbing" style="width:18px;height:18px" aria-label="Remove Plumbing"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Fabric<button class="trm" data-rmmaster="Fabric" style="width:18px;height:18px" aria-label="Remove Fabric"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">HVAC<button class="trm" data-rmmaster="HVAC" style="width:18px;height:18px" aria-label="Remove HVAC"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Fire Safety<button class="trm" data-rmmaster="Fire Safety" style="width:18px;height:18px" aria-label="Remove Fire Safety"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Grounds<button class="trm" data-rmmaster="Grounds" style="width:18px;height:18px" aria-label="Remove Grounds"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Cleaning<button class="trm" data-rmmaster="Cleaning" style="width:18px;height:18px" aria-label="Remove Cleaning"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Roofing<button class="trm" data-rmmaster="Roofing" style="width:18px;height:18px" aria-label="Remove Roofing"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Drainage<button class="trm" data-rmmaster="Drainage" style="width:18px;height:18px" aria-label="Remove Drainage"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span></div><div style="display:flex;gap:8px"><input id="newTrade" placeholder="Add a trade…" style="flex:1 1 auto;padding:9px 11px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);outline:none"><button class="btn pri" id="addTradeBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Add</button></div></div><div class="panel"><div class="ph"><div><h3>Backup &amp; export</h3><p>Export a backup file you can load back in, or your jobs as a spreadsheet (CSV) that opens straight in Excel.</p></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" id="exportBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" class="lucide lucide-download"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>Export backup file</button><button class="btn" id="csvBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="table" class="lucide lucide-table"><path d="M12 3v18"></path><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M3 15h18"></path></svg>Export jobs (CSV)</button><label class="btn" style="cursor:pointer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="upload" class="lucide lucide-upload"><path d="M12 3v12"></path><path d="m17 8-5-5-5 5"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg>Import backup<input type="file" id="importFile" accept="application/json" style="display:none"></label><button class="btn danger" id="wipeBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" class="lucide lucide-trash-2"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Reset all data</button></div><p style="font-size:0.76rem;color:var(--ink-3);margin-top:12px">The backup file covers your jobs and their details. The attached files themselves stay in this browser, on this device.</p></div></div></div>
+    <div id="content"><div style="max-width:720px"><div class="panel" style="margin-bottom:16px" id="storageMeterWrap"><div class="ph"><div><h3>Device storage</h3><p>Everything is kept on this device, with no practical size limit. A copy can also be backed up to Google Drive.</p></div></div><div class="storage-meter"><div class="storage-line"><span>Register &amp; jobs</span><span>8.4 KB</span></div><div class="storage-line"><span>Attachments</span><span>0 KB</span></div><div class="storage-note">The old 5 MB limit no longer applies. Jobs, with or without attached files, all live in the same roomy store on this device.</div></div></div><div class="panel" style="margin-bottom:16px" id="driveWrap"><div class="ph"><div><h3>Google Drive backup</h3><p>Back up your jobs to your own Google Drive. It uses a hidden folder, so nothing clutters your Drive. Attached files are copied there too, once each.</p></div></div><div class="field"><label for="driveClientId">Google OAuth Client ID</label><input id="driveClientId" placeholder="xxxxxxxx.apps.googleusercontent.com" value="952577016031-fueaaj5n79bbnnsr7b4s2rsfcig6fmet.apps.googleusercontent.com"></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" id="driveSaveId"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="save" class="lucide lucide-save"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path><path d="M7 3v4a1 1 0 0 0 1 1h7"></path></svg>Save ID</button><button class="btn pri" id="driveConnect"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="cloud" class="lucide lucide-cloud"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>Connect</button></div><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft)"><label style="display:inline-flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:600;color:var(--ink-3);cursor:not-allowed"><input type="checkbox" id="driveAuto" disabled="">Automatic backup</label><select aria-label="Backup interval" class="f" id="driveInterval" disabled=""><option value="0" selected="">On every change</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option></select><span id="driveNext" style="font-size:0.8rem;color:var(--ink-3);font-variant-numeric:tabular-nums"></span><span style="font-size:0.78rem;color:var(--ink-3)">Connect to enable automatic backups</span></div><div class="storage-line" style="margin-top:12px"><span id="driveStatus" style="color:var(--ink-3)">Not connected</span><span style="color:var(--ink-3)">Last backup: never</span></div><p style="font-size:0.76rem;color:var(--ink-3);margin-top:10px">First-time setup: in Google Cloud Console create an OAuth 2.0 Client ID (Web application), add this page URL to Authorised JavaScript origins, enable the Drive API, then paste the Client ID above. Back up writes your register and attached files to Drive; Restore replaces this device with the Drive copy and brings back any files that are missing here.</p></div><div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Appearance</h3><p>Light, dark, or follow your system setting. Saved on this device.</p></div></div><div class="theme-seg" id="themeSeg"><button data-theme-opt="system" class="">System</button><button data-theme-opt="light" class="">Light</button><button data-theme-opt="dark" class="on">Dark</button></div></div><div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Master trades</h3><p>Every supplier card gets its trades from this list.</p></div></div><div id="tradeChips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Electrical<button class="trm" data-rmmaster="Electrical" style="width:18px;height:18px" aria-label="Remove Electrical"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Mechanical<button class="trm" data-rmmaster="Mechanical" style="width:18px;height:18px" aria-label="Remove Mechanical"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Plumbing<button class="trm" data-rmmaster="Plumbing" style="width:18px;height:18px" aria-label="Remove Plumbing"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Fabric<button class="trm" data-rmmaster="Fabric" style="width:18px;height:18px" aria-label="Remove Fabric"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">HVAC<button class="trm" data-rmmaster="HVAC" style="width:18px;height:18px" aria-label="Remove HVAC"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Fire Safety<button class="trm" data-rmmaster="Fire Safety" style="width:18px;height:18px" aria-label="Remove Fire Safety"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Grounds<button class="trm" data-rmmaster="Grounds" style="width:18px;height:18px" aria-label="Remove Grounds"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Cleaning<button class="trm" data-rmmaster="Cleaning" style="width:18px;height:18px" aria-label="Remove Cleaning"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Roofing<button class="trm" data-rmmaster="Roofing" style="width:18px;height:18px" aria-label="Remove Roofing"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Drainage<button class="trm" data-rmmaster="Drainage" style="width:18px;height:18px" aria-label="Remove Drainage"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span></div><div style="display:flex;gap:8px"><input aria-label="New trade name" id="newTrade" placeholder="Add a trade…" style="flex:1 1 auto;padding:9px 11px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);outline:none"><button class="btn pri" id="addTradeBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Add</button></div></div><div class="panel"><div class="ph"><div><h3>Backup &amp; export</h3><p>Export a backup file you can load back in, or your jobs as a spreadsheet (CSV) that opens straight in Excel.</p></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" id="exportBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" class="lucide lucide-download"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>Export backup file</button><button class="btn" id="csvBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="table" class="lucide lucide-table"><path d="M12 3v18"></path><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M3 15h18"></path></svg>Export jobs (CSV)</button><label class="btn" style="cursor:pointer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="upload" class="lucide lucide-upload"><path d="M12 3v12"></path><path d="m17 8-5-5-5 5"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg>Import backup<input type="file" id="importFile" accept="application/json" style="display:none"></label><button class="btn danger" id="wipeBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" class="lucide lucide-trash-2"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Reset all data</button></div><p style="font-size:0.76rem;color:var(--ink-3);margin-top:12px">The backup file covers your jobs and their details. The attached files themselves stay in this browser, on this device.</p></div></div></div>
   </main>
   <aside class="pshell" id="pShell" role="dialog" aria-modal="false" aria-labelledby="pShellTitle"></aside>
 </div>
@@ -2215,10 +2215,10 @@ function requestWorkException(w,onApproved){
   }
   openAdd('Approve one restricted job',
     '<p class="st-note">Choose the records for this job only. Their restrictions stay in place for every other job. Building access warnings still apply.</p>'+
-    '<div class="field"><label>Client</label><select id="exClient">'+options(eligibleClients,'name',w.clientId)+'</select></div>'+
-    '<div class="field"><label>Site</label><select id="exSite"></select></div>'+
-    '<div class="field"><label>Contractor</label><select id="exSupplier">'+options(DB.scps||[],'company',w.supplierId)+'</select></div>'+
-    '<div class="field"><label>Why is this job approved, and who approved it?</label><textarea id="exReason"></textarea></div>'+
+    '<div class="field"><label for="exClient">Client</label><select id="exClient">'+options(eligibleClients,'name',w.clientId)+'</select></div>'+
+    '<div class="field"><label for="exSite">Site</label><select id="exSite"></select></div>'+
+    '<div class="field"><label for="exSupplier">Contractor</label><select id="exSupplier">'+options(DB.scps||[],'company',w.supplierId)+'</select></div>'+
+    '<div class="field"><label for="exReason">Why is this job approved, and who approved it?</label><textarea id="exReason"></textarea></div>'+
     '<p class="st-note">Approval is only saved when you save the job.</p>',
     function(){
       var next={id:w.id,clientId:$('#exClient').value,siteId:$('#exSite').value,supplierId:$('#exSupplier').value};
@@ -3453,7 +3453,7 @@ function drivePanelHtml(){
   var cfg=driveCfg(); var connected=cfg.enabled;
   var intervals=[['0','On every change'],['15','Every 15 minutes'],['30','Every 30 minutes'],['60','Every hour']];
   return '<div class="ph"><div><h3>Google Drive backup</h3><p>Back up your jobs to your own Google Drive. It uses a hidden folder, so nothing clutters your Drive. Attached files are copied there too, once each.</p></div></div>'+
-    '<div class="field"><label>Google OAuth Client ID</label><input id="driveClientId" placeholder="xxxxxxxx.apps.googleusercontent.com" value="'+esc(cfg.clientId||'')+'"></div>'+
+    '<div class="field"><label for="driveClientId">Google OAuth Client ID</label><input id="driveClientId" placeholder="xxxxxxxx.apps.googleusercontent.com" value="'+esc(cfg.clientId||'')+'"></div>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">'+
       '<button class="btn" id="driveSaveId"><i data-lucide="save"></i>Save ID</button>'+
       (connected
@@ -3463,7 +3463,7 @@ function drivePanelHtml(){
     /* v31.4: auto-backup row ALWAYS shown; disabled until connected */
     '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft)">'+
       '<label style="display:inline-flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:600;color:'+(connected?'var(--ink-2)':'var(--ink-3)')+';cursor:'+(connected?'pointer':'not-allowed')+'"><input type="checkbox" id="driveAuto" '+(cfg.auto?'checked':'')+' '+(connected?'':'disabled')+'>Automatic backup</label>'+
-      '<select class="f" id="driveInterval" '+((connected&&cfg.auto)?'':'disabled')+'>'+intervals.map(function(o){return '<option value="'+o[0]+'" '+((''+(cfg.interval||0))===o[0]?'selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+
+      '<select aria-label="Backup interval" class="f" id="driveInterval" '+((connected&&cfg.auto)?'':'disabled')+'>'+intervals.map(function(o){return '<option value="'+o[0]+'" '+((''+(cfg.interval||0))===o[0]?'selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+
       '<span id="driveNext" style="font-size:0.8rem;color:var(--ink-3);font-variant-numeric:tabular-nums"></span>'+
       (connected?'':'<span style="font-size:0.78rem;color:var(--ink-3)">Connect to enable automatic backups</span>')+
     '</div>'+
@@ -3546,7 +3546,7 @@ function composerHtml(id){
       '<button type="button" class="tb-btn" data-cmd="insertUnorderedList" title="Bullet list" aria-label="Bullet list"><i data-lucide="list"></i></button>'+
       '<button type="button" class="tb-btn" data-cmd="insertOrderedList" title="Numbered list" aria-label="Numbered list"><i data-lucide="list-ordered"></i></button>'+
       '<button type="button" class="tb-btn" data-attach title="Attach files" aria-label="Attach files"><i data-lucide="paperclip"></i></button>'+
-       '<input type="file" multiple class="composer-file" style="display:none">'+
+       '<input aria-label="Attach files" type="file" multiple class="composer-file" style="display:none">'+
       '<span class="tb-sep"></span>'+
       '<button type="button" class="tb-btn'+(getPref('showEvents',true)!==false?' on':'')+'" data-evtoggle title="Show or hide activity" aria-label="Show or hide activity"><i data-lucide="'+(getPref('showEvents',true)!==false?'eye':'eye-off')+'"></i></button>'+
     '</div>'+
@@ -4059,7 +4059,7 @@ function bulkCancelDialog(ids){
   var recs=ids.map(workById).filter(function(w){return w&&w.statusKey!=='cancelled';});
   if(!recs.length){ toast('Those jobs are already cancelled.'); return; }
   openAdd('Cancel '+recs.length+(recs.length===1?' job':' jobs'),
-    '<div class="field"><label>Reason for cancellation (shared by all of them)</label><textarea id="statusReason" placeholder="Explain why these jobs are being cancelled"></textarea></div>'+
+    '<div class="field"><label for="statusReason">Reason for cancellation (shared by all of them)</label><textarea id="statusReason" placeholder="Explain why these jobs are being cancelled"></textarea></div>'+
     '<p id="statusReasonHelp" style="font-size:0.76rem;color:var(--ink-3)">At least 15 characters required.</p>'+
     '<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:0.86rem"><input type="checkbox" id="statusInError">Created in error</label>'+
     '<p style="font-size:0.76rem;color:var(--ink-3);margin-top:6px">Each can be reopened for '+REOPEN_DAYS+' days.</p>',
@@ -4140,8 +4140,8 @@ function openGroupDialog(ids){
   var warn='';
   if(clients.length>1)warn+='<div class="pj-warn">These jobs are for '+clients.length+' different clients ('+clients.map(function(c){return esc(c);}).join(', ')+'). They can still be grouped.</div>';
   if(moved.length)warn+='<div class="pj-warn">'+moved.map(function(w){return esc(w.wqRef||'A job')+' (now in '+esc(projectCodeOf(w))+')';}).join(', ')+(moved.length===1?' is':' are')+' already in a project and will be moved.</div>';
-  var body='<div class="field"><label>Project name</label><input id="pjName" maxlength="80" placeholder="e.g. Vega winter plant works"></div>'+
-    '<div class="field"><label>Project code</label><input id="pjCode" maxlength="20" value="'+esc(nextProjectCode())+'"><div class="pj-hint">Next free code, filled in for you. You can type your own.</div></div>'+
+  var body='<div class="field"><label for="pjName">Project name</label><input id="pjName" maxlength="80" placeholder="e.g. Vega winter plant works"></div>'+
+    '<div class="field"><label for="pjCode">Project code</label><input id="pjCode" maxlength="20" value="'+esc(nextProjectCode())+'"><div class="pj-hint">Next free code, filled in for you. You can type your own.</div></div>'+
     '<div class="pj-list">'+jobs.map(function(w){ return '<div class="pj-row"><b>'+esc(w.wqRef||'—')+'</b><span>'+esc(jobSite(w)||jobClient(w)||'')+'</span><em>'+money(w.value)+'</em></div>'; }).join('')+'</div>'+warn;
   openAdd('Group '+jobs.length+(jobs.length===1?' job':' jobs')+' into a project',body,function(){
     var code=$('#pjCode').value.trim(), name=$('#pjName').value.trim();
@@ -4179,8 +4179,8 @@ function addJobsToProject(ids,projectId){
 }
 function projectRenameDialog(p){
   openAdd('Rename or change the code',
-    '<div class="field"><label>Project name</label><input id="pjName" maxlength="80" value="'+esc(p.name||'')+'"></div>'+
-    '<div class="field"><label>Project code</label><input id="pjCode" maxlength="20" value="'+esc(p.code)+'"></div>',
+    '<div class="field"><label for="pjName">Project name</label><input id="pjName" maxlength="80" value="'+esc(p.name||'')+'"></div>'+
+    '<div class="field"><label for="pjCode">Project code</label><input id="pjCode" maxlength="20" value="'+esc(p.code)+'"></div>',
     function(){
       var code=$('#pjCode').value.trim(), name=$('#pjName').value.trim();
       if(!code){ toast('A project code is needed'); return false; }
@@ -4785,7 +4785,7 @@ function viewOverview(){
 
     '<div class="search">'+
       '<i data-lucide="search"></i>'+
-      '<input id="q" placeholder="Search works…" value="'+esc(q)+'">'+
+      '<input aria-label="Search works" id="q" placeholder="Search works…" value="'+esc(q)+'">'+
     '</div>'+
 
     '<button class="btn'+(boardFilters.pinnedOnly?' on':'')+'" id="togglePinned" aria-pressed="'+(boardFilters.pinnedOnly?'true':'false')+'" title="Show only the jobs you have pinned">'+PIN_SVG+'Pinned '+pinCountHtml()+'</button>'+
@@ -4969,9 +4969,9 @@ function ccDialog(id){
   var moneyCols=customCols().filter(function(x){return x.type==='money';});
   var sumNow=c?(c.sum||[]):['value'].concat(moneyCols.map(function(x){return x.id;}));
   openAdd(c?'Edit column':'Add a column',
-    '<div class="field"><label>Name</label><input id="ccName" maxlength="40" value="'+esc(c?c.label:'')+'" placeholder="For example Uplift £"></div>'+
-    '<div class="field"><label>Kind of column</label><select id="ccType"'+(c?' disabled':'')+'>'+CC_TYPES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===type?' selected':'')+'>'+esc(t[1])+'</option>';}).join('')+'</select>'+(c?'<p style="font-size:0.76rem;color:var(--ink-3);margin-top:6px">The kind cannot be changed once a column exists.</p>':'')+'</div>'+
-    '<div class="field" id="ccOptsWrap"><label>Choices, one per line</label><textarea id="ccOpts" rows="5" placeholder="Yes&#10;No&#10;Waiting">'+esc(c&&c.options?c.options.join('\n'):'')+'</textarea></div>'+
+    '<div class="field"><label for="ccName">Name</label><input id="ccName" maxlength="40" value="'+esc(c?c.label:'')+'" placeholder="For example Uplift £"></div>'+
+    '<div class="field"><label for="ccType">Kind of column</label><select id="ccType"'+(c?' disabled':'')+'>'+CC_TYPES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===type?' selected':'')+'>'+esc(t[1])+'</option>';}).join('')+'</select>'+(c?'<p style="font-size:0.76rem;color:var(--ink-3);margin-top:6px">The kind cannot be changed once a column exists.</p>':'')+'</div>'+
+    '<div class="field" id="ccOptsWrap"><label for="ccOpts">Choices, one per line</label><textarea id="ccOpts" rows="5" placeholder="Yes&#10;No&#10;Waiting">'+esc(c&&c.options?c.options.join('\n'):'')+'</textarea></div>'+
     '<div class="field" id="ccSumWrap"><label>Add up these £ columns on each job</label>'+
       '<label class="cc-pick"><input type="checkbox" data-ccsum="value"'+(sumNow.indexOf('value')>=0?' checked':'')+'>Value</label>'+
       moneyCols.map(function(x){ return '<label class="cc-pick"><input type="checkbox" data-ccsum="'+x.id+'"'+(sumNow.indexOf(x.id)>=0?' checked':'')+'>'+esc(x.label)+'</label>'; }).join('')+
@@ -5306,7 +5306,7 @@ function requestStatusReason(rec,kind,targetLabel,onConfirm){
 
   openAdd(
     cancelling?'Cancel job':'Reopen job',
-    '<div class="field"><label>'+
+    '<div class="field"><label for="statusReason">'+
       (cancelling?'Reason for cancellation':'Reason for reopening')+
     '</label><textarea id="statusReason" placeholder="'+
       (cancelling
@@ -5621,7 +5621,7 @@ function viewClients(){
     : '<div class="tbl-wrap"><div class="empty"><div class="ic"><i data-lucide="building-2"></i></div><h3>No clients yet</h3><p>New clients are set up in Settings. Once one exists, add its regional managers, sites and key people here.</p><button class="btn pri" id="goDirSetup"><i data-lucide="settings"></i>Set up a client</button></div></div>';
   return '<div class="dir-head">'+
     '<button class="btn" id="goDirSetup" title="New clients are created and removed in Settings"><i data-lucide="settings"></i>Client setup</button>'+
-    '<div class="search" style="max-width:380px"><i data-lucide="search"></i><input id="qClients" placeholder="Search clients, sites & people…" value="'+esc(qClients)+'"></div>'+
+    '<div class="search" style="max-width:380px"><i data-lucide="search"></i><input aria-label="Search clients, sites and people" id="qClients" placeholder="Search clients, sites & people…" value="'+esc(qClients)+'"></div>'+
     '<div class="spacer"></div>'+(DB.clients.length?(viClients==='g'?colSeg(clientCols,'colsClients'):'')+viewSeg(viClients,'segClients'):'')+'</div>'+body;
 }
 function clientCard(c){
@@ -5707,7 +5707,7 @@ function viewScps(){
     if(fTrade && !s.trades.some(function(x){return x.trade===fTrade;}))return false;
     return scpMatches(s);
   });
-  return '<div class="dir-head"><button class="btn pri" id="addScp"><i data-lucide="plus"></i>Add SCP</button><div class="search" style="max-width:340px"><i data-lucide="search"></i><input id="qScp" placeholder="Search company, trade, region…" value="'+esc(qScp)+'"></div><select class="f" id="fTrade"><option value="">All trades</option>'+DB.trades.map(function(t){return '<option '+(fTrade===t?'selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select><div class="spacer"></div>'+(DB.scps.length?(viScp==='g'?colSeg(scpCols,'colsScp'):'')+viewSeg(viScp,'segScp'):'')+'</div>'+
+  return '<div class="dir-head"><button class="btn pri" id="addScp"><i data-lucide="plus"></i>Add SCP</button><div class="search" style="max-width:340px"><i data-lucide="search"></i><input aria-label="Search contractors" id="qScp" placeholder="Search company, trade, region…" value="'+esc(qScp)+'"></div><select aria-label="Filter by trade" class="f" id="fTrade"><option value="">All trades</option>'+DB.trades.map(function(t){return '<option '+(fTrade===t?'selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select><div class="spacer"></div>'+(DB.scps.length?(viScp==='g'?colSeg(scpCols,'colsScp'):'')+viewSeg(viScp,'segScp'):'')+'</div>'+
     (list.length?'<div class="cards '+viScp+'" style="--cols:'+scpCols+'">'+list.map(scpCard).join('')+'</div>':emptyState('wrench','No supply chain partners','Add a company, rank their trades by how well they perform, and log the regions they cover and their people.','Add SCP','addScp'));
 }
 function scpCard(s){
@@ -5722,7 +5722,7 @@ function scpCard(s){
   var tradesOpen=!!openSet[s.id+':trades'];
   var peopleOpen=!!openSet[s.id+':people'];
   var tradesBody=(top.length?top.map(function(t){return '<div class="trade-rank"><span class="tname">'+esc(t.trade)+'</span><span class="stars">'+[1,2,3,4,5].map(function(n){return '<i data-lucide="star" class="'+(n<=t.rating?'on':'')+'" data-rate="'+s.id+'|'+encodeURIComponent(t.trade)+'|'+n+'" title="Set '+n+' star rating"></i>';}).join('')+'</span><button class="trm" data-rmtrade="'+s.id+'|'+esc(t.trade)+'" title="Remove trade" aria-label="Remove trade"><i data-lucide="x"></i></button></div>';}).join(''):'<span style="font-size:12px;color:var(--ink-3)">No trades ranked yet</span>')+
-    (avail.length?'<div class="trade-add-row"><select data-addtrade="'+s.id+'"><option value="">+ Add trade…</option>'+avail.map(function(t){return '<option>'+esc(t)+'</option>';}).join('')+'</select></div>':'<div style="font-size:11px;color:var(--ink-3);margin-top:8px">All master trades added. Manage the list in Settings.</div>');
+    (avail.length?'<div class="trade-add-row"><select aria-label="Add a trade" data-addtrade="'+s.id+'"><option value="">+ Add trade…</option>'+avail.map(function(t){return '<option>'+esc(t)+'</option>';}).join('')+'</select></div>':'<div style="font-size:11px;color:var(--ink-3);margin-top:8px">All master trades added. Manage the list in Settings.</div>');
   var peopleBody=(people.length?people.map(function(p){return '<div class="scp-person" data-pid="'+p.id+'"><div class="sp-main"><span class="sp-name">'+esc(p.name)+'</span>'+([p.role,p.email,p.phone].filter(Boolean).length?'<span class="sp-sub">'+[p.role,p.email,p.phone].filter(Boolean).map(esc).join(' · ')+'</span>':'')+'</div><span class="acts"><button class="icon-btn" data-editscpperson="'+s.id+'|'+p.id+'" title="Edit person" aria-label="Edit person"><i data-lucide="pen-line"></i></button><button class="trm" data-rmscpperson="'+s.id+'|'+p.id+'" title="Remove person" aria-label="Remove person"><i data-lucide="x"></i></button></span></div>';}).join(''):'<div style="font-size:12px;color:var(--ink-3);padding:4px 8px">No people yet.</div>')+
     '<button class="addrow" data-addscpperson="'+s.id+'"><i data-lucide="user-plus"></i>Add person</button>';
   return '<div class="pcard'+(!isOffered(s)?' dir-stopped':'')+'" data-id="'+s.id+'"><div class="card-act"><button class="icon-btn" data-editscp aria-label="Edit '+esc(s.company)+'"><i data-lucide="pen-line"></i></button><button class="icon-btn del" data-delscp aria-label="Delete '+esc(s.company)+'"><i data-lucide="trash-2"></i></button></div>'+
@@ -5976,7 +5976,7 @@ function openTrackRemovalResolver(key,track,jobs){
       count+' '+TRACK_LABELS[track]+' job'+(count===1?'':'s')+' '+(count===1?'is':'are')+
       ' on '+esc(s.label)+' right now. Pick where '+(count===1?'it goes':'they go')+'.'+
     '</p>'+
-    '<div class="field"><label>Move these jobs to</label><select id="trResolve">'+
+    '<div class="field"><label for="trResolve">Move these jobs to</label><select id="trResolve">'+
       '<option value="split">Their own '+esc(s.label)+', just for '+esc(TRACK_LABELS[track])+'</option>'+
       others.map(function(k){
         var o=statusByKey(k);
@@ -6120,8 +6120,8 @@ function statusPanelHtml(){
       '<div class="st-th"><span class="st-thn"></span><span class="st-cc">Quote request</span><span class="st-cc">Reactive</span><span class="st-acts"></span></div>'+
       rows+
       '<div class="st-add">'+
-        '<input id="stAdd" placeholder="New status name">'+
-        '<select id="stStage">'+STATUS_STAGES.map(function(p){
+        '<input aria-label="New status name" id="stAdd" placeholder="New status name">'+
+        '<select aria-label="Stage for the new status" id="stStage">'+STATUS_STAGES.map(function(p){
           return '<option value="'+esc(p.key)+'"'+(p.key==='delivery'?' selected':'')+'>'+esc(p.label)+'</option>';
         }).join('')+'</select>'+
         '<button class="btn pri sm" data-status-add="1"><i data-lucide="plus"></i>Add</button>'+
@@ -6205,7 +6205,7 @@ function viewSettings(){
     '<button class="btn pri" id="openStatusEditor"><i data-lucide="list-checks"></i>Edit job statuses</button></div>'+
     '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Master trades</h3><p>Every supplier card gets its trades from this list.</p></div></div>'+
     '<div id="tradeChips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">'+DB.trades.map(function(t){return '<span class="tag" style="display:inline-flex;align-items:center;gap:6px">'+esc(t)+'<button class="trm" data-rmmaster="'+esc(t)+'" style="width:18px;height:18px" aria-label="Remove '+esc(t)+'"><i data-lucide="x"></i></button></span>';}).join('')+'</div>'+
-    '<div style="display:flex;gap:8px"><input id="newTrade" placeholder="Add a trade…" style="flex:1 1 auto;padding:9px 11px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);outline:none"><button class="btn pri" id="addTradeBtn"><i data-lucide="plus"></i>Add</button></div>'+
+    '<div style="display:flex;gap:8px"><input aria-label="New trade name" id="newTrade" placeholder="Add a trade…" style="flex:1 1 auto;padding:9px 11px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);outline:none"><button class="btn pri" id="addTradeBtn"><i data-lucide="plus"></i>Add</button></div>'+
     '</div>'+
     chaseSettingsHtml()+
     templatesSettingsHtml()+
@@ -6521,8 +6521,8 @@ function openTemplateAdd(o){
   if(!tpls.length){ toast('Make a template in Settings first.'); return; }
   var dueFor=function(t){ return addDaysIso(today,t.days==null?0:t.days); };
   var body='<div class="qt-lab">Pick a template</div><div class="qt-tpls" id="tpChips">'+tpls.map(function(t,i){ return '<button type="button" class="qt-chip'+(i===0?' on':'')+'" data-tp="'+i+'" aria-pressed="'+(i===0)+'">'+esc(t.name)+(t.est?' <small>'+esc(fmtEst(t.est))+'</small>':'')+'</button>'; }).join('')+'</div>'+
-    '<div class="grid-2"><div class="field"><label>First due</label><input id="tpDue" type="date" value="'+dueFor(tpls[0])+'"></div><div class="field"><label>Repeats</label><select id="tpRep">'+tplRepeatOptions(tpls[0].repeat||'')+'</select></div></div>'+
-    (people.length>1?'<div class="field"><label>Who does it</label><select id="tpWho">'+people.map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===who?' selected':'')+'>'+esc(p.name+(p.team?' · '+p.team:''))+'</option>'; }).join('')+'</select></div>':'')+
+    '<div class="grid-2"><div class="field"><label for="tpDue">First due</label><input id="tpDue" type="date" value="'+dueFor(tpls[0])+'"></div><div class="field"><label for="tpRep">Repeats</label><select id="tpRep">'+tplRepeatOptions(tpls[0].repeat||'')+'</select></div></div>'+
+    (people.length>1?'<div class="field"><label for="tpWho">Who does it</label><select id="tpWho">'+people.map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===who?' selected':'')+'>'+esc(p.name+(p.team?' · '+p.team:''))+'</option>'; }).join('')+'</select></div>':'')+
     '<div class="tp-pre" id="tpPre"></div>';
   openAdd(job?'Add to '+(job.wqRef||'this job'):'Add a routine'+(person&&people.length>1?' for '+person.name:''),body,function(){
     var t=tpls[chosen], due=$('#tpDue').value;
@@ -6557,7 +6557,7 @@ function repeatGroupHtml(l){
   var cur=r?r.every:'', blocked=!l.due&&!r;
   var opts='<option value="">Does not repeat</option>'+Object.keys(REP_KINDS).map(function(k){ return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+REP_KINDS[k].label+'</option>'; }).join('');
   var next=null; if(r)next=repGhosts(addDaysIso(isoIn(0),1),addDaysIso(isoIn(0),400)).filter(function(x){return x.r.id===r.id;})[0]||null;
-  return '<div class="pm-g"><div class="pm-lab">Repeat</div><div class="field"><label>Repeats</label><select id="lnRep"'+(blocked?' disabled':'')+'>'+opts+'</select></div>'+
+  return '<div class="pm-g"><div class="pm-lab">Repeat</div><div class="field"><label for="lnRep">Repeats</label><select id="lnRep"'+(blocked?' disabled':'')+'>'+opts+'</select></div>'+
     (blocked?'<p class="pj-hint">Give it a due date first. The repeat counts from that day.</p>':'')+
     (r?'<p class="pj-hint">'+esc(next?'Next one: '+fmtDayLong(next.d)+'.':'No more are lined up.')+' It is added on its day when you open Jobbin. Days you miss are not made up.</p>'+
       (next?'<button type="button" class="pm-i" data-pa="rep-skip"><b>\u2192</b>Skip '+esc(fmtDayLong(next.d))+'</button>':'')+'<button type="button" class="pm-i" data-pa="rep-stop"><b>\u00d7</b>Stop repeating</button>':'')+'</div>';
@@ -6768,10 +6768,10 @@ function wlColAdd(){
 function openColDialog(c,area,parentId){
   var editing=!!c, kids=editing?colKids(c.id).length:0;
   var parentOpts='<option value="">Nothing (top level)</option>'+colsSorted().filter(function(x){return !colParent(x)&&(!editing||x.id!==c.id);}).map(function(x){ return '<option value="'+x.id+'"'+(x.id===(editing?(colParent(c)?c.parentId:''):parentId)?' selected':'')+'>'+esc(x.name)+' · '+esc(logAreaName(x.area))+'</option>'; }).join('');
-  var body='<div class="field"><label>Name</label><input id="cn" maxlength="60" placeholder="e.g. Books to read" value="'+(editing?esc(c.name):'')+'"></div>'+
-    '<div class="field"><label>Tag</label><p class="st-note" style="margin:0 0 6px">Type this after a task to file it here</p><input id="ct" maxlength="30" placeholder="books" value="'+(editing?esc(c.tag):'')+'"></div>'+
-    '<div class="field"><label>Area</label><select id="ca">'+logAreaOptions(editing?c.area:(area||defaultLogArea()))+'</select></div>'+
-    (kids?'<p class="st-note">It has collections inside it, so it stays at the top level.</p>':'<div class="field"><label>Inside</label><p class="st-note" style="margin:0 0 6px">Optional, one level only. Picks up that collection\'s area</p><select id="cp">'+parentOpts+'</select></div>');
+  var body='<div class="field"><label for="cn">Name</label><input id="cn" maxlength="60" placeholder="e.g. Books to read" value="'+(editing?esc(c.name):'')+'"></div>'+
+    '<div class="field"><label>Tag</label><p class="st-note" style="margin:0 0 6px">Type this after a task to file it here</p><input aria-label="Tag" id="ct" maxlength="30" placeholder="books" value="'+(editing?esc(c.tag):'')+'"></div>'+
+    '<div class="field"><label for="ca">Area</label><select id="ca">'+logAreaOptions(editing?c.area:(area||defaultLogArea()))+'</select></div>'+
+    (kids?'<p class="st-note">It has collections inside it, so it stays at the top level.</p>':'<div class="field"><label>Inside</label><p class="st-note" style="margin:0 0 6px">Optional, one level only. Picks up that collection\'s area</p><select aria-label="Inside" id="cp">'+parentOpts+'</select></div>');
   openAdd(editing?'Edit collection':'New collection',body,function(){
     var name=($('#cn').value||'').trim(); if(!name){ toast('Give it a name'); return false; }
     var pid=$('#cp')?($('#cp').value||''):(editing?c.parentId:''), par=pid?colById(pid):null;
@@ -6889,7 +6889,7 @@ function lineEditorHtml(l){
   if(job)h+=it('job-tasks','','←','Tasks on '+esc(job.wqRef||'this job'));
   if(par)h+='<p class="pj-hint" style="margin:0 0 8px">Subtask of <a href="#" data-pa="open-parent" data-v="'+par.id+'">'+esc(par.text)+'</a></p>';
   if(l.moves)h+='<p class="pj-hint" style="margin:0 0 8px">Moved '+l.moves+' time'+(l.moves===1?'':'s')+'</p>';
-  h+='<div class="field"><label>Words</label><input id="lnText" maxlength="540" value="'+esc(l.text)+'"></div>';
+  h+='<div class="field"><label for="lnText">Words</label><input id="lnText" maxlength="540" value="'+esc(l.text)+'"></div>';
   if(isTask){
     h+='<div class="pm-g">'+it('open','','•','Open',!l.done)+it('done','','×','Done',l.done&&!l.struck);
     if(!l.done)h+=it('migrate','','&gt;','Next week · '+esc(fmtDayLong(sameDayNextWeek(l.due||l.start))))+it('sched','','&lt;','Future log: pick a due month…')+
@@ -6913,22 +6913,22 @@ function lineEditorHtml(l){
   h+='<div class="pm-g">'+['task','event','note'].map(function(k){ return it('kind',k,k==='task'?'•':k==='event'?'○':'–',LINE_KINDS[k],l.kind===k); }).join('')+'</div>';
   if(isTask&&!par){
     h+='<div class="pm-g"><div class="pm-lab">Subtasks</div>'+kids.map(function(k){ return '<label class="pm-kid"><input type="checkbox" data-pa="subtoggle" data-v="'+k.id+'"'+(k.done?' checked':'')+'><span'+(k.done?' class="fin"':'')+'>'+esc(k.text)+'</span><a href="#" data-pa="open-parent" data-v="'+k.id+'" title="Open">open</a></label>'; }).join('')+
-      '<div class="pm-add"><span>↳</span><input id="lnSub" maxlength="500" placeholder="Add subtask, then Enter"></div>'+
+      '<div class="pm-add"><span>↳</span><input aria-label="Add subtask" id="lnSub" maxlength="500" placeholder="Add subtask, then Enter"></div>'+
       (col?'':it('tocol','','#',kids.length>=5?'Turn into a collection · suggested, '+kids.length+' subtasks':'Turn into a collection'))+'</div>';
   }
-  h+='<div class="pm-g"><div class="field"><label>Collection</label><select id="lnCol">'+colOptionsHtml(l.collectionId)+'</select></div>'+(col?it('unfile','','×','Take out of #'+esc(col.tag)):'')+'</div>';
-  h+='<div class="pm-g">'+((l.notes||l.pageOpen)?'<div class="field"><label>Page <button type="button" class="pm-link" data-pa="pagerm">Remove page</button></label><textarea id="lnNotes" placeholder="Write anything. It saves as you type.">'+esc(l.notes||'')+'</textarea></div>':it('pageadd','','¶','Add a page'))+
+  h+='<div class="pm-g"><div class="field"><label for="lnCol">Collection</label><select id="lnCol">'+colOptionsHtml(l.collectionId)+'</select></div>'+(col?it('unfile','','×','Take out of #'+esc(col.tag)):'')+'</div>';
+  h+='<div class="pm-g">'+((l.notes||l.pageOpen)?'<div class="field"><label>Page <button type="button" class="pm-link" data-pa="pagerm">Remove page</button></label><textarea aria-label="Notes" id="lnNotes" placeholder="Write anything. It saves as you type.">'+esc(l.notes||'')+'</textarea></div>':it('pageadd','','¶','Add a page'))+
     '<div class="pm-files">'+(l.files||[]).map(function(f){ return '<span class="pm-file"><a class="tl-file" href="#" data-file-id="'+esc(f.id)+'" download="'+esc(f.name)+'" target="_blank"><i data-lucide="paperclip"></i><span>'+esc(f.name)+'</span></a><button type="button" data-pa="filerm" data-v="'+esc(f.id)+'" aria-label="Remove '+esc(f.name)+'">×</button></span>'; }).join('')+'</div>'+
     it('attach','','📎','Attach a file…')+'<input type="file" id="lnFile" multiple hidden></div>';
   h+='<div class="pm-g"><div class="pm-lab">Details</div>'+
-    lineDateFieldsHtml(l)+'<div class="field"><label>Area</label><select id="lnArea"'+(col?' disabled':'')+'>'+logAreaOptions(l.area)+'</select></div></div>'+
-    (isTask?'<div class="pm-g"><div class="pm-lab">Time</div><div class="grid-2"><div class="field"><label>Time needed</label><input id="lnEst" value="'+esc(fmtEst(l.est))+'" placeholder="30m, 1h, 2.5h" autocomplete="off"><div class="pj-hint" id="lnEstEcho"></div></div>'+
-      (peopleList().length>1?'<div class="field"><label>Who does it</label><select id="lnWho">'+peopleList().map(function(p){return '<option value="'+esc(p.id)+'"'+((l.ownerId||LOCAL_USER.id)===p.id?' selected':'')+'>'+esc(p.name+(p.team?' · '+p.team:''))+'</option>';}).join('')+'</select></div>':'')+
+    lineDateFieldsHtml(l)+'<div class="field"><label for="lnArea">Area</label><select id="lnArea"'+(col?' disabled':'')+'>'+logAreaOptions(l.area)+'</select></div></div>'+
+    (isTask?'<div class="pm-g"><div class="pm-lab">Time</div><div class="grid-2"><div class="field"><label for="lnEst">Time needed</label><input id="lnEst" value="'+esc(fmtEst(l.est))+'" placeholder="30m, 1h, 2.5h" autocomplete="off"><div class="pj-hint" id="lnEstEcho"></div></div>'+
+      (peopleList().length>1?'<div class="field"><label for="lnWho">Who does it</label><select id="lnWho">'+peopleList().map(function(p){return '<option value="'+esc(p.id)+'"'+((l.ownerId||LOCAL_USER.id)===p.id?' selected':'')+'>'+esc(p.name+(p.team?' · '+p.team:''))+'</option>';}).join('')+'</select></div>':'')+
       '</div><p class="pj-hint">Counts towards Capacity when the Area is Work.</p></div>':'')+(isTask&&!par?repeatGroupHtml(l):'')+
     '<div id="lnWarn"></div>'+
-    '<div class="field"><label>Linked job</label><select id="lnJob"><option value="">None</option>'+DB.works.map(function(w){return '<option value="'+w.id+'" '+(l.linkedWorkId===w.id?'selected':'')+'>'+esc(workLabel(w))+'</option>';}).join('')+'</select></div>'+
-    (l.kind==='task'?'<div class="grid-2"><div class="field"><label>Waiting on (optional)</label><input id="lnWait" value="'+esc(l.waitingOn||'')+'" placeholder="Who owes you?"></div><div class="field"><label>Chase from</label><input id="lnDefer" type="date" value="'+esc(l.defer||'')+'" title="The day Chase now shows. Pick a day before the due date."></div></div>':'<input id="lnWait" value="'+esc(l.waitingOn||'')+'" hidden><input id="lnDefer" type="date" value="'+esc(l.defer||'')+'" hidden>')+
-    '<div class="field"><label>Context</label><input id="lnCtx" value="'+esc(l.context||'')+'" placeholder="calls, office, errands"></div></div>'+
+    '<div class="field"><label for="lnJob">Linked job</label><select id="lnJob"><option value="">None</option>'+DB.works.map(function(w){return '<option value="'+w.id+'" '+(l.linkedWorkId===w.id?'selected':'')+'>'+esc(workLabel(w))+'</option>';}).join('')+'</select></div>'+
+    (l.kind==='task'?'<div class="grid-2"><div class="field"><label for="lnWait">Waiting on (optional)</label><input id="lnWait" value="'+esc(l.waitingOn||'')+'" placeholder="Who owes you?"></div><div class="field"><label for="lnDefer">Chase from</label><input id="lnDefer" type="date" value="'+esc(l.defer||'')+'" title="The day Chase now shows. Pick a day before the due date."></div></div>':'<input id="lnWait" value="'+esc(l.waitingOn||'')+'" hidden><input id="lnDefer" type="date" value="'+esc(l.defer||'')+'" hidden>')+
+    '<div class="field"><label for="lnCtx">Context</label><input id="lnCtx" value="'+esc(l.context||'')+'" placeholder="calls, office, errands"></div></div>'+
     '<div style="display:flex;gap:10px;align-items:center;margin-top:8px"><button class="btn danger" id="lnDelete"><i data-lucide="trash-2"></i>Delete</button><span class="pj-hint" id="lnSaved" style="margin:0 0 0 auto">Saves as you go</span></div></div>';
   return h;
 }
@@ -7045,10 +7045,10 @@ function lineDateFieldsHtml(l){
   var hid=function(id,type,v){ return '<input id="'+id+'" type="'+type+'" value="'+esc(v||'')+'" hidden>'; };
   if(task){
     /* The due date is set in the section above. With no due date, a month can hold it instead. */
-    var mf=l.due?hid('lnMonth','month',l.month):'<div class="field"><label>Month (if no due date)</label><input id="lnMonth" type="month" value="'+esc(monthOnly?l.month:'')+'"></div>';
+    var mf=l.due?hid('lnMonth','month',l.month):'<div class="field"><label for="lnMonth">Month (if no due date)</label><input id="lnMonth" type="month" value="'+esc(monthOnly?l.month:'')+'"></div>';
     return hid('lnStart','date',l.start)+hid('lnDue','date',l.due)+'<div class="grid-2">'+(l.due?'':mf)+(l.due?mf:'');
   }
-  var first=monthOnly?'<div class="field"><label>Month</label><input id="lnMonth" type="month" value="'+esc(l.month||'')+'"></div>':'<div class="field"><label>Day</label><input id="lnStart" type="date" value="'+esc(l.start||'')+'"></div>';
+  var first=monthOnly?'<div class="field"><label for="lnMonth">Month</label><input id="lnMonth" type="month" value="'+esc(l.month||'')+'"></div>':'<div class="field"><label for="lnStart">Day</label><input id="lnStart" type="date" value="'+esc(l.start||'')+'"></div>';
   return hid('lnDue','date',l.due)+(monthOnly?hid('lnStart','date',l.start):hid('lnMonth','month',l.month))+'<div class="grid-2">'+first;
 }
 function lineOpenEditor(id){
@@ -7751,25 +7751,25 @@ function openJob(id,preset){
     '<div class="modal-body">'+
       (raiseSrc&&preset.dup?'<p class="st-note">A duplicate of '+esc(raiseSrc.wqRef||'the earlier job')+', with what you ticked carried over. It gets its own job reference, starts at its first status and stays linked to the earlier job. Nothing is saved until you press Save.</p>':raiseSrc?'<p class="st-note">Carries the client and site from '+esc(raiseSrc.wqRef||'the earlier job')+(preset.scope?', and the words of the update you picked as the description':' and its description')+'. It does not carry the value, contractor, dates or history. It gets its own job reference and stays linked to the earlier job.</p>':'')+
       '<div class="grid-2">'+
-        '<div class="field"><label>Job Ref</label><input id="jWq" value="'+esc(r.wqRef||'')+'" placeholder="Job-…"><div id="jWqMsg" class="ref-msg" hidden></div></div>'+
-        '<div class="field"><label>Value (£)</label><input id="jVal" type="number" step="0.01" value="'+(r.value===''||r.value==null?'':r.value)+'"></div>'+
+        '<div class="field"><label for="jWq">Job Ref</label><input id="jWq" value="'+esc(r.wqRef||'')+'" placeholder="Job-…"><div id="jWqMsg" class="ref-msg" hidden></div></div>'+
+        '<div class="field"><label for="jVal">Value (£)</label><input id="jVal" type="number" step="0.01" value="'+(r.value===''||r.value==null?'':r.value)+'"></div>'+
       '</div>'+
       '<div class="grid-2">'+
-        '<div class="field"><label>Client</label><select id="jClient"></select></div>'+
-        '<div class="field"><label>Site</label><select id="jSite"></select></div>'+
+        '<div class="field"><label for="jClient">Client</label><select id="jClient"></select></div>'+
+        '<div class="field"><label for="jSite">Site</label><select id="jSite"></select></div>'+
       '</div>'+
       '<div id="jProject"></div>'+
-      '<div class="field"><label>Trade</label><select id="jTrade"><option value="">Any trade</option>'+(DB.trades||[]).concat(r.trade&&(DB.trades||[]).indexOf(r.trade)<0?[r.trade]:[]).map(function(t){return '<option value="'+esc(t)+'"'+(t===r.trade?' selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select></div>'+
+      '<div class="field"><label for="jTrade">Trade</label><select id="jTrade"><option value="">Any trade</option>'+(DB.trades||[]).concat(r.trade&&(DB.trades||[]).indexOf(r.trade)<0?[r.trade]:[]).map(function(t){return '<option value="'+esc(t)+'"'+(t===r.trade?' selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select></div>'+
       '<div class="grid-2">'+
         '<div class="field">'+
-          '<label>Job track</label>'+
+          '<label for="jTrack">Job track</label>'+
           '<select id="jTrack" '+(!isNew&&r.supplierId?'disabled':'')+'>'+
             '<option value="quote-request" '+(track==='quote-request'?'selected':'')+'>Quote Request</option>'+
             '<option value="reactive" '+(track==='reactive'?'selected':'')+'>Reactive</option>'+
           '</select>'+
         '</div>'+
         '<div class="field">'+
-          '<label>Supplier / SCP</label>'+
+          '<label for="jSup">Supplier / SCP</label>'+
           '<select id="jSup">'+
             '<option value="">— Select supplier —</option>'+
             optList(offeredScps(r.supplierId),'id','company',r.supplierId||'')+
@@ -7780,19 +7780,19 @@ function openJob(id,preset){
       '<div id="jExceptionControls"></div>'+
       '<div id="jCutoffWarnings"></div>'+
       cancellationNoteHtml(r)+
-      '<div class="field"><label>Status</label><select id="jStatus"></select></div>'+
-      '<div class="field"><label>Description</label><input id="jDesc" value="'+esc(r.description||'')+'"></div>'+
+      '<div class="field"><label for="jStatus">Status</label><select id="jStatus"></select></div>'+
+      '<div class="field"><label for="jDesc">Description</label><input id="jDesc" value="'+esc(r.description||'')+'"></div>'+
       '<div class="grid-2">'+
-        '<div class="field"><label>Stage owner</label><input id="jStage" value="'+esc(r.stageOwner||'')+'"></div>'+
-        '<div class="field"><label>Action owner</label><input id="jAction" value="'+esc(r.actionOwner||'')+'"></div>'+
+        '<div class="field"><label for="jStage">Stage owner</label><input id="jStage" value="'+esc(r.stageOwner||'')+'"></div>'+
+        '<div class="field"><label for="jAction">Action owner</label><input id="jAction" value="'+esc(r.actionOwner||'')+'"></div>'+
       '</div>'+
-      '<div class="field"><label>Next action</label><input id="jNext" value="'+esc(r.nextAction||'')+'" placeholder="'+esc(nextActionAuto(r))+'"></div>'+
+      '<div class="field"><label for="jNext">Next action</label><input id="jNext" value="'+esc(r.nextAction||'')+'" placeholder="'+esc(nextActionAuto(r))+'"></div>'+
       '<div class="grid-2">'+
-        '<div class="field"><label>Start date</label><input id="jStart" type="date" value="'+esc(r.startDate||'')+'" title="The day the works are due to start on site"></div>'+
-        '<div class="field"><label>Due date</label><input id="jDue" type="date" value="'+esc(r.dueDate||'')+'" title="The day the job must be finished by"></div>'+
-        '<div class="field"><label>Date received</label><input id="jRec" type="date" value="'+esc(r.dateReceived||'')+'"></div>'+
+        '<div class="field"><label for="jStart">Start date</label><input id="jStart" type="date" value="'+esc(r.startDate||'')+'" title="The day the works are due to start on site"></div>'+
+        '<div class="field"><label for="jDue">Due date</label><input id="jDue" type="date" value="'+esc(r.dueDate||'')+'" title="The day the job must be finished by"></div>'+
+        '<div class="field"><label for="jRec">Date received</label><input id="jRec" type="date" value="'+esc(r.dateReceived||'')+'"></div>'+
       '</div>'+
-      '<div class="field"><label>Summary comments</label><textarea id="jSum">'+esc(r.summary||'')+'</textarea></div>'+
+      '<div class="field"><label for="jSum">Summary comments</label><textarea id="jSum">'+esc(r.summary||'')+'</textarea></div>'+
       (isNew
         ?''
         :'<div class="tl-head"><h4>Activity timeline</h4></div>'+
@@ -8176,10 +8176,10 @@ function templatesSettingsHtml(){
   return '<div class="panel" style="margin-bottom:16px" id="tplWrap"><div class="ph"><div><h3>Task templates</h3><p>Pick one when you log a task, or add one to a job or a person, and it fills in the words, a due date and any steps. It can also carry the time it takes and how often it repeats. Changing a template never changes tasks you have already made. Write {contractor} or {site} to use the names from the job you pick.</p></div></div>'+
     list.map(function(t,i){
       var open=!!TPL_OPEN[t.id];
-      return '<div class="tpl-row" data-tpl="'+i+'"><button type="button" class="tpl-head" data-tpl-head="'+i+'" aria-expanded="'+open+'"><span class="colp-chev'+(open?' open':'')+'">'+COLP_ICO.chev+'</span><span class="tpl-hname">'+esc(t.name)+'</span><span class="tpl-hsum">'+esc(tplSummary(t))+'</span></button><div class="tpl-body"'+(open?'':' hidden')+'><div class="grid-2"><div class="field"><label>Name</label><input data-tf="name" maxlength="40" value="'+esc(t.name)+'"></div><div class="field"><label>Due, days after today</label><input data-tf="days" type="number" min="0" max="365" placeholder="No due date" value="'+(t.days==null?'':esc(t.days))+'"></div></div>'+
-        '<div class="field"><label>Words it fills in</label><input data-tf="words" maxlength="200" value="'+esc(t.words)+'"></div>'+
-        '<div class="grid-2"><div class="field"><label>Time needed</label><input data-tf="est" maxlength="12" placeholder="30m, 1h, 2.5h" value="'+esc(fmtEst(t.est))+'"></div><div class="field"><label>Repeats</label><select data-tf="repeat">'+tplRepeatOptions(t.repeat||'')+'</select></div></div>'+
-        '<div class="field"><label>Steps, one per line</label><textarea data-tf="subs" rows="2">'+esc((t.subs||[]).join('\n'))+'</textarea></div>'+
+      return '<div class="tpl-row" data-tpl="'+i+'"><button type="button" class="tpl-head" data-tpl-head="'+i+'" aria-expanded="'+open+'"><span class="colp-chev'+(open?' open':'')+'">'+COLP_ICO.chev+'</span><span class="tpl-hname">'+esc(t.name)+'</span><span class="tpl-hsum">'+esc(tplSummary(t))+'</span></button><div class="tpl-body"'+(open?'':' hidden')+'><div class="grid-2"><div class="field"><label>Name</label><input aria-label="Name" data-tf="name" maxlength="40" value="'+esc(t.name)+'"></div><div class="field"><label>Due, days after today</label><input aria-label="Due, days after today" data-tf="days" type="number" min="0" max="365" placeholder="No due date" value="'+(t.days==null?'':esc(t.days))+'"></div></div>'+
+        '<div class="field"><label>Words it fills in</label><input aria-label="Words it fills in" data-tf="words" maxlength="200" value="'+esc(t.words)+'"></div>'+
+        '<div class="grid-2"><div class="field"><label>Time needed</label><input aria-label="Time needed" data-tf="est" maxlength="12" placeholder="30m, 1h, 2.5h" value="'+esc(fmtEst(t.est))+'"></div><div class="field"><label>Repeats</label><select aria-label="Repeats" data-tf="repeat">'+tplRepeatOptions(t.repeat||'')+'</select></div></div>'+
+        '<div class="field"><label>Steps, one per line</label><textarea aria-label="Steps, one per line" data-tf="subs" rows="2">'+esc((t.subs||[]).join('\n'))+'</textarea></div>'+
         '<button type="button" class="btn danger sm" data-tpl-del="'+i+'"><i data-lucide="trash-2"></i>Remove</button></div></div>';
     }).join('')+
     (list.length<TPL_MAX?'<button type="button" class="btn" id="tplAdd"><i data-lucide="plus"></i>Add a template</button>':'<p class="st-note">That is the most templates, thirty. Remove one to add another.</p>')+'</div>';
@@ -8211,9 +8211,9 @@ function openQuickTask(){
   var jobs='<option value="">None</option>'+DB.works.map(function(w){ return '<option value="'+w.id+'"'+(w.id===pre?' selected':'')+'>'+esc(workLabel(w))+'</option>'; }).join('');
   openAdd('Log a task',
     (tpls.length?'<div class="qt-lab">Templates</div><div class="qt-tpls" id="qtTpls">'+tpls.map(function(t,i){ return '<button type="button" class="qt-chip" data-qt="'+i+'" aria-pressed="false">'+esc(t.name)+'</button>'; }).join('')+'</div>':'')+
-    '<div class="field"><label>What needs doing</label><input id="qtText" maxlength="540" autocomplete="off" placeholder="Chase Altair for the quote #altair"></div>'+
-    '<div class="grid-2"><div class="field"><label>Job</label><select id="qtJob">'+jobs+'</select></div><div class="field"><label>Due date</label><input id="qtDue" type="date"></div></div>'+
-    '<div class="grid-2"><div class="field"><label>Waiting on</label><input id="qtWait" placeholder="nobody"></div><label class="qt-pri"><input type="checkbox" id="qtPri"> Priority *</label></div>'+
+    '<div class="field"><label for="qtText">What needs doing</label><input id="qtText" maxlength="540" autocomplete="off" placeholder="Chase Altair for the quote #altair"></div>'+
+    '<div class="grid-2"><div class="field"><label for="qtJob">Job</label><select id="qtJob">'+jobs+'</select></div><div class="field"><label for="qtDue">Due date</label><input id="qtDue" type="date"></div></div>'+
+    '<div class="grid-2"><div class="field"><label for="qtWait">Waiting on</label><input id="qtWait" placeholder="nobody"></div><label class="qt-pri"><input type="checkbox" id="qtPri"> Priority *</label></div>'+
     '<p class="st-note" id="qtSubs"></p><p class="st-note">Starts with . o - or * as in the Dot Log box. #collection files it. With a due date it shows on that day. Without one it goes on today.</p>',
     function(){
       var p=parseLineText($('#qtText').value,'task',$('#qtPri').checked?'priority':null);
@@ -8382,7 +8382,7 @@ function chasePanelHtml(r){
 function requestHoldDate(rec,next,apply){
   openAdd('Put on hold',
     '<p style="margin:0 0 12px;color:var(--ink-2)">A parked job stays out of Needs attention. Add a date and it comes back on its own.</p>'+
-    '<div class="field"><label>Bring it back on (optional)</label><input id="holdUntil" type="date" min="'+isoIn(0)+'"></div>'+
+    '<div class="field"><label for="holdUntil">Bring it back on (optional)</label><input id="holdUntil" type="date" min="'+isoIn(0)+'"></div>'+
     '<p style="font-size:0.76rem;color:var(--ink-3)">Leave it empty and the job stays parked until you change its status.</p>',
     function(){
       var v=$('#holdUntil').value;
@@ -8399,7 +8399,7 @@ function chaseSettingsHtml(){
     if(seen[st.key]||st.bucket==='done'||st.bucket==='closed'||st.bucket==='on-hold')return; seen[st.key]=1; rows.push(st);
   }); });
   return '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Chasing</h3><p>How long a job may sit in a status before it asks to be chased. Leave a status empty and it never asks. On Hold never asks.</p></div></div>'+
-    '<div class="field" style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><label style="margin:0">After you chase, ask again in</label><input id="chaseAgain" type="number" min="1" max="30" value="'+cfg.again+'" style="width:70px;padding:6px 8px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);color:var(--ink)"> <span>days</span></div>'+
+    '<div class="field" style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><label for="chaseAgain" style="margin:0">After you chase, ask again in</label><input id="chaseAgain" type="number" min="1" max="30" value="'+cfg.again+'" style="width:70px;padding:6px 8px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);color:var(--ink)"> <span>days</span></div>'+
     '<div class="chase-head"><span>Status</span><span>Chase after</span><span>Dot Log</span></div>'+
     rows.map(function(st){ var v=+cfg.limits[st.key]||0; return '<div class="chase-row"><span>'+esc(st.label)+'</span><input type="number" min="0" max="90" data-chase-days="'+esc(st.key)+'" value="'+(v?v:'')+'" placeholder="off" aria-label="Chase '+esc(st.label)+' after how many days"><label><input type="checkbox" data-chase-task="'+esc(st.key)+'"'+(cfg.tasks[st.key]?' checked':'')+'>also add a Dot Log task</label></div>'; }).join('')+
     '</div>';
@@ -8476,8 +8476,8 @@ function requestPaperworkOverride(rec,next,miss,onConfirm){
     '<p style="margin:0 0 8px;color:var(--ink-2)">'+esc(rec.wqRef||'This job')+' needs this before it moves to '+esc(next.label)+':</p>'+
     '<ul class="gate-list">'+miss.map(function(m){return '<li>'+esc(m.long)+'</li>';}).join('')+'</ul>'+
     '<p style="margin:0 0 10px;font-size:0.82rem;color:var(--ink-3)">Add the file on the Files tab and tag it Worksheet, then try again. Or move it anyway: your name and reason go in the job history.</p>'+
-    '<div class="field"><label>Your name</label><input id="gateName" value="'+esc(currentUser().name||'')+'"></div>'+
-    '<div class="field"><label>Why are you moving it anyway?</label><textarea id="gateWhy" placeholder="For example: worksheet is with the contractor, client needs it closed today"></textarea></div>'+
+    '<div class="field"><label for="gateName">Your name</label><input id="gateName" value="'+esc(currentUser().name||'')+'"></div>'+
+    '<div class="field"><label for="gateWhy">Why are you moving it anyway?</label><textarea id="gateWhy" placeholder="For example: worksheet is with the contractor, client needs it closed today"></textarea></div>'+
     '<p id="gateHelp" style="font-size:0.76rem;color:var(--ink-3)">At least 15 characters required.</p>',
     function(){
       var nm=$('#gateName').value.trim(), why=$('#gateWhy').value.trim();
@@ -8889,7 +8889,7 @@ function editInternal(id){
   var p=id?byId(DB.internal,id):{name:'',email:'',dept:'',role:'',client:''};
   openAdd(id?'Edit contact':'Add internal contact',
     field('Name','fName',p.name)+field('Role','fRole',p.role)+field('Email','fEmail',p.email)+field('Department','fDept',p.dept)+
-    '<div class="field"><label>Client covered</label><input id="fClientc" list="clientDL" value="'+esc(p.client||'')+'"><datalist id="clientDL">'+DB.clients.map(function(c){return '<option value="'+esc(c.name)+'">';}).join('')+'</datalist></div>',
+    '<div class="field"><label for="fClientc">Client covered</label><input id="fClientc" list="clientDL" value="'+esc(p.client||'')+'"><datalist id="clientDL">'+DB.clients.map(function(c){return '<option value="'+esc(c.name)+'">';}).join('')+'</datalist></div>',
     function(){ var nm=$('#fName').value.trim(); if(!nm){toast('Name is required');return false;} var rec={id:p.id||uid(),name:nm,role:$('#fRole').value.trim(),email:$('#fEmail').value.trim(),dept:$('#fDept').value.trim(),client:$('#fClientc').value.trim()}; if(id){ var i=DB.internal.findIndex(function(x){return x.id===id;}); DB.internal[i]=rec; } else DB.internal.push(rec); save(); toast(id?'Contact saved':'Contact added'); });
 }
 /* ---- Directory setup (V31.8). Creating and permanently removing a client lives in Settings.
@@ -9183,7 +9183,7 @@ function impBodyHtml(res){
   var label={new:'New',update:'Update',same:'No change',error:'Rejected'};
   var show=res.rows.filter(function(x){return x.state==='error';}).concat(res.rows.filter(function(x){return x.state!=='error';})).slice(0,300);
   return '<p class="imp-file">'+esc(impState.file)+' · '+impState.recs.length+(impState.recs.length===1?' row':' rows')+'</p>'+
-    '<div class="field"><label>If something is already in Jobbin</label><select id="impMode">'+IMP_MODES.map(function(m){ return '<option value="'+m[0]+'"'+(m[0]===impState.mode?' selected':'')+'>'+m[1]+'</option>'; }).join('')+'</select>'+
+    '<div class="field"><label for="impMode">If something is already in Jobbin</label><select id="impMode">'+IMP_MODES.map(function(m){ return '<option value="'+m[0]+'"'+(m[0]===impState.mode?' selected':'')+'>'+m[1]+'</option>'; }).join('')+'</select>'+
     '<p class="st-note">'+(impState.mode==='new'?'Anything already in Jobbin is left exactly as it is.':impState.mode==='over'?'Where the file has a value, it replaces what Jobbin has.':'Empty details in Jobbin are filled from the file. Anything already filled in is kept.')+' A blank cell in the file never wipes anything.</p></div>'+
     '<div class="imp-sum">'+
       '<div class="imp-stat new"><b>'+res.nNew+'</b><span>rows add something new</span></div>'+
@@ -9272,11 +9272,11 @@ function editSite(clientId,mgrId,siteId,presetArea){
   var m=byId(c.managers,mgrId); if(!m)return;
   var s=siteId?byId(m.sites,siteId):{name:'',code:'',email:'',areaId:presetArea||'',address:'',postcode:'',phone:'',note:'',buildingClosed:false,buildingClosedOn:''};
   if(!s)return;
-  var areaOptsFor=function(mm,cur){ var l=areasUnder(c,mm); return l.length?'<label>'+esc(levelNamesOf(c)[1])+'</label><select id="fsAreaMgr"><option value="">None</option>'+l.map(function(a){ return '<option value="'+a.id+'"'+(a.id===cur?' selected':'')+'>'+esc(a.name)+'</option>'; }).join('')+'</select>':''; };
+  var areaOptsFor=function(mm,cur){ var l=areasUnder(c,mm); return l.length?'<label for="fsAreaMgr">'+esc(levelNamesOf(c)[1])+'</label><select id="fsAreaMgr"><option value="">None</option>'+l.map(function(a){ return '<option value="'+a.id+'"'+(a.id===cur?' selected':'')+'>'+esc(a.name)+'</option>'; }).join('')+'</select>':''; };
   openAdd(siteId?'Edit site':'Add site',
     '<div class="grid-2">'+field('Site code (optional)','fsCode',s.code||'')+field('Site name','fsName',s.name)+'</div>'+
     field('Site email (shared by the whole site)','fsEmail',s.email||'')+
-    (c.managers.length>1?'<div class="field"><label>'+esc(levelNamesOf(c)[0])+'</label><select id="fsMgr">'+c.managers.map(function(mm){ return '<option value="'+mm.id+'"'+(mm.id===m.id?' selected':'')+'>'+esc(mm.name)+'</option>'; }).join('')+'</select></div>':'')+
+    (c.managers.length>1?'<div class="field"><label for="fsMgr">'+esc(levelNamesOf(c)[0])+'</label><select id="fsMgr">'+c.managers.map(function(mm){ return '<option value="'+mm.id+'"'+(mm.id===m.id?' selected':'')+'>'+esc(mm.name)+'</option>'; }).join('')+'</select></div>':'')+
     '<div class="field" id="fsAreaWrap">'+areaOptsFor(m,s.areaId)+'</div>'+
     '<div class="grid-2">'+field('Address','fsAddr',s.address)+field('Postcode','fsPost',s.postcode)+'</div><p class="st-note" id="fsArea"></p>'+field('Phone','fsPhone',s.phone)+noteField('Note for every job at this site','fsNote',s.note)+
     '<label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input type="checkbox" id="fsClosed" '+(s.buildingClosed?'checked':'')+'>This building is closed or scheduled to close</label>'+
@@ -9440,7 +9440,7 @@ function mountCoveragePicker(container,coverage,mapHeight){
     var available=Object.keys(BOUNDARY_SOURCES).filter(function(country){ return countries.indexOf(country)<0; });
     countryEl.innerHTML=countries.map(function(country){
       return '<span class="tchip" style="display:inline-flex;align-items:center;gap:5px">'+esc(COUNTRY_LABELS[country]||country)+'<button type="button" data-remove-country="'+esc(country)+'" title="Remove '+esc(COUNTRY_LABELS[country]||country)+'" '+(countries.length===1?'disabled':'')+'>×</button></span>';
-    }).join('')+'<select class="f" data-add-country style="width:auto;padding:6px 9px;font-size:0.78rem"><option value="">Add a country</option>'+available.map(function(country){ return '<option value="'+esc(country)+'">'+esc(COUNTRY_LABELS[country]||country)+'</option>'; }).join('')+'</select>';
+    }).join('')+'<select aria-label="Add a country" class="f" data-add-country style="width:auto;padding:6px 9px;font-size:0.78rem"><option value="">Add a country</option>'+available.map(function(country){ return '<option value="'+esc(country)+'">'+esc(COUNTRY_LABELS[country]||country)+'</option>'; }).join('')+'</select>';
     $$('[data-remove-country]',countryEl).forEach(function(button){ button.addEventListener('click',function(){
       var country=button.getAttribute('data-remove-country'),current=activeCountries();
       if(current.length<=1)return;
@@ -9475,14 +9475,14 @@ function editScp(id){
   var m=$('#addModal');
   m.classList.remove('sm'); m.style.width='520px';
   function tradeRowHtml(t){
-    return '<div class="trade-edit-row" data-rating="'+t.rating+'"><select class="tre-sel">'+DB.trades.map(function(tr){return '<option '+(tr===t.trade?'selected':'')+'>'+esc(tr)+'</option>';}).join('')+'</select><span class="stars-edit">'+[1,2,3,4,5].map(function(n){return '<i data-lucide="star" class="'+(n<=t.rating?'on':'')+'" data-star="'+n+'"></i>';}).join('')+'</span><button type="button" class="icon-btn del" data-rmtrade aria-label="Remove trade"><i data-lucide="x"></i></button></div>';
+    return '<div class="trade-edit-row" data-rating="'+t.rating+'"><select aria-label="Trade" class="tre-sel">'+DB.trades.map(function(tr){return '<option '+(tr===t.trade?'selected':'')+'>'+esc(tr)+'</option>';}).join('')+'</select><span class="stars-edit">'+[1,2,3,4,5].map(function(n){return '<i data-lucide="star" class="'+(n<=t.rating?'on':'')+'" data-star="'+n+'"></i>';}).join('')+'</span><button type="button" class="icon-btn del" data-rmtrade aria-label="Remove trade"><i data-lucide="x"></i></button></div>';
   }
   function peopleHtml(){
     return tmpPeople.length ? tmpPeople.map(function(p,i){return '<span class="tchip">'+esc(p.name)+(p.role?' · '+esc(p.role):'')+'<button type="button" data-rmperson="'+i+'" aria-label="Remove '+esc(p.name)+'"><i data-lucide="x" width="12" height="12"></i></button></span>';}).join('') : '<div style="font-size:12.5px;color:var(--ink-3)">No people yet</div>';
   }
   function body(){
-    return '<div class="field"><label>Company name</label><input id="sCompany" value="'+esc(s.company||'')+'"></div>'+
-'<div class="field"><label>Main number</label><input id="sPhone" value="'+esc(s.phone||'')+'"></div>'+
+    return '<div class="field"><label for="sCompany">Company name</label><input id="sCompany" value="'+esc(s.company||'')+'"></div>'+
+'<div class="field"><label for="sPhone">Main number</label><input id="sPhone" value="'+esc(s.phone||'')+'"></div>'+
 noteField('Note for every job with this contractor','sNote',s.note)+
             '<div class="sec-label">Coverage areas</div>'+
       '<div style="font-size:11.5px;color:var(--ink-3);margin-bottom:10px">Regions this contractor covers. Used by search and the coverage map.</div>'+
@@ -9539,7 +9539,7 @@ noteField('Note for every job with this contractor','sNote',s.note)+
   $('#addScpPerson').addEventListener('click',function(){
     if($('#scpPersonForm'))return;
     var wrap=document.createElement('div'); wrap.id='scpPersonForm'; wrap.className='person-form';
-    wrap.innerHTML='<input id="spName" placeholder="Name"><input id="spRole" placeholder="Role (optional)"><input id="spEmail" placeholder="Email (optional)"><input id="spPhone" placeholder="Phone (optional)"><button type="button" class="btn pri sm" id="spAdd">Add</button><button type="button" class="btn sm" id="spCancel">Cancel</button>';
+    wrap.innerHTML='<input aria-label="Name" id="spName" placeholder="Name"><input aria-label="Role (optional)" id="spRole" placeholder="Role (optional)"><input aria-label="Email (optional)" id="spEmail" placeholder="Email (optional)"><input aria-label="Phone (optional)" id="spPhone" placeholder="Phone (optional)"><button type="button" class="btn pri sm" id="spAdd">Add</button><button type="button" class="btn sm" id="spCancel">Cancel</button>';
     this.parentNode.insertBefore(wrap,this.nextSibling); $('#spName').focus();
     $('#spAdd').addEventListener('click',function(){ var nm=$('#spName').value.trim(); if(!nm){return;} tmpPeople.push({id:uid(),name:nm,role:$('#spRole').value.trim(),email:$('#spEmail').value.trim(),phone:$('#spPhone').value.trim()}); $('#scpPeople').innerHTML=peopleHtml(); icons(); bindPeople(); wrap.remove(); });
     $('#spCancel').addEventListener('click',function(){ wrap.remove(); });
