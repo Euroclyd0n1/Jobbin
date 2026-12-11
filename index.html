@@ -1682,6 +1682,14 @@ button.life:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; 
     scroll-behavior:auto !important;
   }
 }
+/* Closed pop-ups stay out of the Tab order and away from screen readers (they were only faded out) */
+.modal, .confirm{ visibility:hidden; transition:opacity .2s var(--ease), transform .24s var(--ease), visibility 0s linear .24s; }
+.modal.show, .confirm.show{ visibility:visible; transition:opacity .2s var(--ease), transform .24s var(--ease), visibility 0s; }
+/* Keyboard focus ring where the outline was switched off and nothing replaced it */
+.wl-extras select:focus-visible, .wl-extras input:focus-visible, .st-add input:focus-visible, .st-add select:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.cmdk-in input:focus-visible{ outline:2px solid var(--accent); outline-offset:4px; border-radius:6px; }
+#newTrade:focus-visible{ outline:2px solid var(--accent) !important; outline-offset:2px; }
+.leaflet-container:focus-visible, .leaflet-interactive:focus-visible{ outline:2px solid var(--accent) !important; outline-offset:-2px; }
 </style>
 
 <div class="app">
@@ -9618,6 +9626,79 @@ function boot(){
   }
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
+<script>
+/* Pop-up windows: keep Tab inside, give them a name, and return keyboard focus to where it was */
+(function(){
+  try{
+    var LAST=null, N=0, known=[];
+    var SEL='a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),[contenteditable="true"]';
+    function shown(el){ return !!(el.getClientRects&&el.getClientRects().length)&&getComputedStyle(el).visibility!=='hidden'; }
+    function focusables(root){ return Array.prototype.slice.call(root.querySelectorAll(SEL)).filter(shown); }
+    function openDialogs(){
+      var out=[], c;
+      c=document.getElementById('cmdk'); if(c&&!c.hidden){ var cb=c.querySelector('.cmdk-box'); if(cb)out.push(cb); }
+      c=document.getElementById('fileView'); if(c&&!c.hidden){ var fb=c.querySelector('.fv-box'); if(fb)out.push(fb); }
+      c=document.getElementById('confirmCard'); if(c&&c.classList.contains('show'))out.push(c);
+      ['addModal','jobModal'].forEach(function(id){ var m=document.getElementById(id); if(m&&m.classList.contains('show'))out.push(m); });
+      return out;
+    }
+    function nameIt(el){
+      var conf=el.id==='confirmCard';
+      if(!el.getAttribute('role'))el.setAttribute('role',conf?'alertdialog':'dialog');
+      if(el.getAttribute('aria-modal')!=='true')el.setAttribute('aria-modal','true');
+      if(el.getAttribute('aria-label'))return;
+      var h=el.querySelector('h1,h2,h3');
+      if(h){ if(!h.id)h.id='dlgTitle'+(++N); el.setAttribute('aria-labelledby',h.id); }
+      if(conf)el.setAttribute('aria-describedby','confMsg');
+    }
+    function firstFocus(el){
+      if(el.contains(document.activeElement)&&document.activeElement!==el)return;
+      var f=focusables(el);
+      if(!f.length){ el.setAttribute('tabindex','-1'); el.focus(); return; }
+      var pick=null;
+      if(el.id==='confirmCard')pick=el.querySelector('#confCancel');
+      else pick=el.querySelector('.modal-body input:not([type="hidden"]):not([type="file"]):not([disabled]),.modal-body select:not([disabled]),.modal-body textarea:not([disabled])');
+      if(!pick||f.indexOf(pick)<0)pick=f[0];
+      pick.focus();
+    }
+    function sync(){
+      var now=openDialogs();
+      now.forEach(function(el){
+        if(!known.some(function(k){ return k.el===el; })){
+          known.push({el:el,saved:LAST});
+          nameIt(el);
+          setTimeout(function(){ try{ firstFocus(el); }catch(e){} },60);
+        }
+      });
+      known=known.filter(function(k){
+        if(now.indexOf(k.el)>-1)return true;
+        var s=k.saved;
+        if(!(k.el.closest&&k.el.closest('#cmdk'))&&s&&s!==document.body&&document.body.contains(s)){
+          var top=openDialogs()[0];
+          if(!top||top.contains(s))setTimeout(function(){ try{ if(document.body.contains(s))s.focus({preventScroll:true}); }catch(e){} },0);
+        }
+        return false;
+      });
+    }
+    document.addEventListener('click',function(e){
+      try{ var t=e.target&&e.target.closest&&e.target.closest('button,a,[tabindex],input,select,textarea,[role="button"],label'); if(t)LAST=t; }catch(x){}
+    },true);
+    document.addEventListener('keydown',function(e){
+      try{
+        if(e.key!=='Tab'){ var a0=document.activeElement; if(a0&&a0!==document.body)LAST=a0; return; }
+        var d=openDialogs(); if(!d.length)return;
+        var el=d[0], f=focusables(el);
+        if(!f.length){ e.preventDefault(); return; }
+        var a=document.activeElement, first=f[0], last=f[f.length-1];
+        if(!el.contains(a)){ e.preventDefault(); (e.shiftKey?last:first).focus(); return; }
+        if(e.shiftKey&&a===first){ e.preventDefault(); last.focus(); }
+        else if(!e.shiftKey&&a===last){ e.preventDefault(); first.focus(); }
+      }catch(x){}
+    },true);
+    new MutationObserver(function(){ try{ sync(); }catch(x){} }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden']});
+  }catch(err){}
 })();
 </script>
 </body></html>
