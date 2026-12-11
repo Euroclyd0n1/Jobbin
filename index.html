@@ -743,6 +743,17 @@ button.pchip:hover{ background:var(--accent-line); }
 .qt-pri{ display:flex; align-items:center; gap:8px; font-size:0.86rem; padding-top:22px; }
 .tpl-row{ padding:14px 0; border-top:1px solid var(--line-soft); display:grid; gap:10px; justify-items:start; }
 .tpl-row .field, .tpl-row .grid-2{ width:100%; }
+.tpl-row{ padding:0; gap:0; }
+.tpl-head{ display:flex; align-items:center; gap:8px; width:100%; padding:11px 6px; border:0; border-radius:0; background:none; color:var(--ink); font:inherit; font-size:0.9rem; font-weight:600; text-align:left; cursor:pointer; }
+.tpl-head:hover{ background:var(--surface-2); }
+.tpl-head:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+.tpl-head .colp-chev{ flex:none; }
+.tpl-head .colp-chev svg{ width:13px; height:13px; display:block; }
+.tpl-hname{ flex:none; max-width:45%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tpl-hsum{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:0.8rem; font-weight:400; color:var(--ink-3); text-align:right; }
+.tpl-body{ display:grid; gap:10px; justify-items:start; width:100%; padding:2px 6px 14px; }
+.tpl-body[hidden]{ display:none; }
+.tpl-body .field, .tpl-body .grid-2{ width:100%; }
 /* ---- Job panel (V31.6): one slide-out for every way into a job. Tabs on
    top, an action first on Details, read-only facts underneath. ---- */
 .pshell-grip{ position:absolute; left:0; top:0; bottom:0; width:10px; z-index:5; cursor:col-resize; touch-action:none; background:transparent; }
@@ -1052,6 +1063,14 @@ tbody tr.pn-on, tbody tr.pn-on:hover{ background:var(--surface-2); box-shadow:in
 .wl-line.wl-ghost .wl-text{ font-style:italic; }
 .wl-line.wl-ghost .wl-gb{ width:24px; height:26px; display:grid; place-items:center; color:var(--ink-3); font-size:0.95rem; }
 .cap-t.ghost{ opacity:.65; font-style:italic; }
+.cap-bar .rt{ background:repeating-linear-gradient(135deg,var(--c2) 0 5px,color-mix(in srgb,var(--c2) 50%,transparent) 5px 10px); }
+.cap-leg{ display:flex; flex-wrap:wrap; gap:4px 16px; font-size:0.74rem; color:var(--ink-3); padding:0 16px 10px; }
+.cap-leg span{ display:inline-flex; align-items:center; gap:5px; }
+.cap-leg i{ display:inline-block; width:11px; height:11px; border-radius:3px; }
+.cap-leg i.d{ background:var(--c1); } .cap-leg i.t{ background:var(--c2); } .cap-leg i.rt{ background:repeating-linear-gradient(135deg,var(--c2) 0 3px,color-mix(in srgb,var(--c2) 50%,transparent) 3px 6px); }
+.cap-h{ margin:10px 0 4px; font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-3); }
+.tpl-row .grid-2 + .field, .tpl-row .tpl-two{ margin-top:0; }
+.tp-pre{ background:var(--accent-soft); border:1px solid var(--accent-line); border-radius:var(--r-sm); padding:8px 11px; font-size:0.84rem; color:var(--accent-deep); margin:6px 0 2px; }
 .cal-ev[data-fin]:hover{ text-decoration:line-through underline; }
 .wl-calnum{ font:inherit; font-weight:650; text-align:right; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
 .wl-calnum:hover, .wl-calnum:focus-visible{ color:var(--accent); text-decoration:underline; }
@@ -2417,7 +2436,7 @@ function setAppearanceAccent(accent){
   if(view==='settings')render();
 }
 function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],bin:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
-var APP_VERSION='32.14';
+var APP_VERSION='32.15';
 var CURRENT_SCHEMA_VERSION=30;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
@@ -5469,6 +5488,7 @@ function capOpenJobs(p){
 function capWeek(p,ws){
   var we=addDaysIso(ws,6), cur=(ws===weekStartIso(isoIn(0))), rows=[], noDate=0, done=0, todo=0, noEst=0;
   capTasksFor(p).forEach(function(l){
+    if(l.parentId&&!l.est)return;
     var d=l.due||l.start||'';
     if(!d){ if(!l.done)noDate++; return; }
     var late=(cur&&!l.done&&d<ws);
@@ -5482,27 +5502,36 @@ function capWeek(p,ws){
     var ge=+g.tp.est||0; if(!ge)noEst++; else todo+=ge;
   });
   rows.sort(function(a,b){ return a.d<b.d?-1:a.d>b.d?1:String(a.l.text).localeCompare(String(b.l.text)); });
+  var rDone=0, rTodo=0;
+  rows.forEach(function(x){ if(!(x.ghost||x.l.repeatId))return; var e=+x.l.est||0; if(x.l.done)rDone+=e; else rTodo+=e; });
   var booked=done+todo, cap=Math.round((+p.hours||0)*60), pct=cap?booked/cap:0;
   var state=!cap?'none':pct>1?'over':pct>=0.85?'near':'ok';
-  return {rows:rows,done:done,todo:todo,booked:booked,cap:cap,pct:pct,state:state,noDate:noDate,noEst:noEst,jobs:capOpenJobs(p)};
+  return {rows:rows,done:done,todo:todo,rDone:rDone,rTodo:rTodo,booked:booked,cap:cap,pct:pct,state:state,noDate:noDate,noEst:noEst,jobs:capOpenJobs(p)};
 }
 function capPeopleShown(){
   var all=peopleList(), teams=[]; all.forEach(function(p){ if(p.team&&teams.indexOf(p.team)<0)teams.push(p.team); });
   if(capTeam&&teams.indexOf(capTeam)<0)capTeam='';
   return {teams:teams,list:all.filter(function(p){ return !capTeam||p.team===capTeam; })};
 }
+function capRoutinesHtml(p){
+  var rs=repList().filter(function(r){ if(r.stopped)return false; var tp=repTpl(r); return tp.area==='work'&&(tp.ownerId||LOCAL_USER.id)===p.id; });
+  return '<h4 class="cap-h">Routines</h4>'+(rs.length?rs.map(function(r){ var tp=repTpl(r);
+    return '<button type="button" class="cap-t" data-cap-ghost="'+esc(r.id)+'"><span class="mk">\u21BB</span><span class="tx">'+esc(tp.text)+'</span><span></span><span class="dy">'+esc(repCadence(r))+'</span><span class="es'+(tp.est?'':' no')+'">'+(tp.est?esc(fmtEst(tp.est)):'no time')+'</span></button>'; }).join(''):'<div class="cap-note" style="margin-top:2px">No routines yet.</div>')+
+    '<div style="margin:8px 0 6px"><button type="button" class="btn sm pri" data-cap-addrout="'+esc(p.id)+'"><i data-lucide="plus"></i>Add a routine for '+esc(p.name||'this person')+'</button></div>';
+}
 function capRowHtml(p,d){
-  var scale=Math.max(d.cap,d.booked,1), dp=d.done/scale*100, tp=d.todo/scale*100, tick=d.cap/scale*100;
+  var scale=Math.max(d.cap,d.booked,1), rp=(d.rDone+d.rTodo)/scale*100, dp=(d.done-d.rDone)/scale*100, tp=(d.todo-d.rTodo)/scale*100, tick=d.cap/scale*100;
   var open=!!capOpen[p.id];
   var status=d.state==='none'?'No contracted hours set':d.state==='over'?fmtHrs(d.booked-d.cap)+' over':d.state==='near'?'Nearly full':d.booked?Math.round(d.pct*100)+'% booked':'Nothing booked';
   var h='<div class="cap-row '+d.state+(open?' open':'')+'" data-cap-person="'+esc(p.id)+'">'+
     '<button type="button" class="cap-main" data-cap-toggle="'+esc(p.id)+'" aria-expanded="'+open+'">'+
       '<span class="cap-who"><b>'+esc(p.name||'Unnamed')+(p.role==='lead'?'<span class="cap-lead">Lead</span>':'')+'</b><small>'+esc([p.team,d.jobs+(d.jobs===1?' open job':' open jobs')].filter(Boolean).join(' · '))+'</small></span>'+
-      '<span class="cap-bar-w"><span class="cap-bar" role="img" aria-label="'+esc(fmtHrs(d.booked)+' booked of '+fmtHrs(d.cap))+'"><i class="d" style="width:'+dp.toFixed(2)+'%"></i><i class="t" style="width:'+tp.toFixed(2)+'%"></i>'+(d.cap&&d.booked>d.cap?'<span class="tick" style="left:'+tick.toFixed(2)+'%"></span>':'')+'</span></span>'+
+      '<span class="cap-bar-w"><span class="cap-bar" role="img" aria-label="'+esc(fmtHrs(d.booked)+' booked of '+fmtHrs(d.cap))+'"><i class="rt" style="width:'+rp.toFixed(2)+'%"></i><i class="d" style="width:'+dp.toFixed(2)+'%"></i><i class="t" style="width:'+tp.toFixed(2)+'%"></i>'+(d.cap&&d.booked>d.cap?'<span class="tick" style="left:'+tick.toFixed(2)+'%"></span>':'')+'</span></span>'+
       '<span class="cap-fig"><b>'+esc(fmtHrs(d.booked))+' <span style="font-weight:400;color:var(--ink-3)">of '+esc(fmtHrs(d.cap))+'</span></b><small class="st">'+esc(status)+'</small></span>'+
-      '<i class="cap-chev" data-lucide="chevron-right"></i></button>';
+      '<i class="cap-chev" data-lucide="chevron-right"></i></button>'+
+    ((d.rDone+d.rTodo)?'<div class="cap-leg"><span><i class="rt"></i>Routines '+esc(fmtHrs(d.rDone+d.rTodo))+'</span><span><i class="d"></i>Tasks done '+esc(fmtHrs(d.done-d.rDone))+'</span><span><i class="t"></i>Tasks to do '+esc(fmtHrs(d.todo-d.rTodo))+'</span></div>':'');
   if(open){
-    h+='<div class="cap-det">';
+    h+='<div class="cap-det">'+capRoutinesHtml(p)+(d.rows.length?'<h4 class="cap-h">This week</h4>':'');
     if(!d.rows.length)h+='<div class="cap-note" style="margin-top:6px">No work tasks fall in this week.</div>';
     d.rows.forEach(function(r){
       if(r.ghost){ h+='<button type="button" class="cap-t ghost" data-cap-ghost="'+esc(r.ghost.r.id)+'" title="A repeat that is not added yet"><span class="mk">\u21BB</span><span class="tx">'+esc(r.l.text)+'</span><span></span><span class="dy">'+esc(fmtDayLong(r.d))+'</span><span class="es'+(r.l.est?'':' no')+'">'+(r.l.est?esc(fmtEst(r.l.est)):'no time')+'</span></button>'; return; }
@@ -6421,8 +6450,8 @@ function repSkipped(r,d){ return (r.skips||[]).indexOf(d)>=0; }
 function repLabel(r){ return (REP_KINDS[r.every]||REP_KINDS.week).label.toLowerCase(); }
 function repDay(l){ return l.due||l.start||''; }
 function repLive(r){ return DB.lines.filter(function(l){return l.repeatId===r.id;}).sort(function(a,b){ return repDay(a)<repDay(b)?1:repDay(a)>repDay(b)?-1:0; })[0]||null; }
-function repSnap(l){ return {text:l.text,est:l.est||0,area:l.area,ownerId:l.ownerId||LOCAL_USER.id,linkedWorkId:l.linkedWorkId||'',collectionId:l.collectionId||'',context:l.context||'',mark:l.mark||null,notes:l.notes||''}; }
-function repTpl(r){ var l=repLive(r); return l?repSnap(l):(r.tpl||{text:'Repeating task',est:0,area:defaultLogArea(),ownerId:LOCAL_USER.id,linkedWorkId:'',collectionId:'',context:'',mark:null,notes:''}); }
+function repSnap(l){ return {text:l.text,est:l.est||0,subs:lineKids(l.id).map(function(k){return k.text;}),area:l.area,ownerId:l.ownerId||LOCAL_USER.id,linkedWorkId:l.linkedWorkId||'',collectionId:l.collectionId||'',context:l.context||'',mark:l.mark||null,notes:l.notes||''}; }
+function repTpl(r){ var l=repLive(r); return l?repSnap(l):(r.tpl||{text:'Repeating task',est:0,subs:[],area:defaultLogArea(),ownerId:LOCAL_USER.id,linkedWorkId:'',collectionId:'',context:'',mark:null,notes:''}); }
 function repeatSync(){
   var today=isoIn(0), made=0;
   repList().forEach(function(r){
@@ -6432,7 +6461,9 @@ function repeatSync(){
     while(g++<8000){ var d=repOcc(r,k); if(d>today)break; r.made=d; if(!repSkipped(r,d))latest=d; k++; }
     if(!latest)return;
     var tp=repTpl(r); r.tpl=tp;
-    DB.lines.push(sampleLine(tp.text,{kind:'task',start:latest,due:latest,est:tp.est,area:tp.area,ownerId:tp.ownerId,linkedWorkId:tp.linkedWorkId,collectionId:tp.collectionId,context:tp.context,mark:tp.mark,notes:tp.notes,repeatId:r.id}));
+    var nl=sampleLine(tp.text,{kind:'task',start:latest,due:latest,est:tp.est,area:tp.area,ownerId:tp.ownerId,linkedWorkId:tp.linkedWorkId,collectionId:tp.collectionId,context:tp.context,mark:tp.mark,notes:tp.notes,repeatId:r.id});
+    DB.lines.push(nl);
+    (tp.subs||[]).forEach(function(st,i){ DB.lines.push(sampleLine(st,{kind:'task',start:latest,parentId:nl.id,area:tp.area,ownerId:tp.ownerId,linkedWorkId:tp.linkedWorkId,collectionId:tp.collectionId,created:Date.now()+i+1})); });
     made++;
   });
   if(made||repList().some(function(r){return r._dirty;}))save();
@@ -6453,9 +6484,56 @@ function ghostChipHtml(g){
   return '<button type="button" class="cal-ev ghost" data-wl-ghost="'+esc(g.r.id)+'" data-tip="'+esc(tip)+'" aria-label="'+esc(tip)+'">'+esc(g.tp.text)+'</button>';
 }
 function ghostRowHtml(g){
-  return '<li class="wl-line wl-ghost" data-wl-ghost="'+esc(g.r.id)+'" title="Not added yet. It appears on its day."><span class="wl-sig"></span><span class="wl-gb" aria-hidden="true">\u21BB</span><div class="wl-body"><div class="wl-text">'+esc(g.tp.text)+'</div><div class="wl-sub2"><span class="wl-chip">repeats '+esc(repLabel(g.r))+'</span>'+(g.tp.est?'<span class="wl-q">'+esc(fmtEst(g.tp.est))+'</span>':'')+'</div></div><span class="wl-right"></span></li>';
+  return '<li class="wl-line wl-ghost" data-wl-ghost="'+esc(g.r.id)+'" title="Not added yet. It appears on its day."><span class="wl-sig"></span><span class="wl-gb" aria-hidden="true">\u21BB</span><div class="wl-body"><div class="wl-text">'+esc(g.tp.text)+'</div><div class="wl-sub2"><span class="wl-chip">repeats '+esc(repLabel(g.r))+'</span>'+(g.tp.est?'<span class="wl-q">'+esc(fmtEst(g.tp.est))+'</span>':'')+((g.tp.subs&&g.tp.subs.length)?'<span class="wl-q">'+g.tp.subs.length+(g.tp.subs.length===1?' step':' steps')+'</span>':'')+'</div></div><span class="wl-right"></span></li>';
 }
 function repOpenSource(id){ var r=repById(id), l=r&&repLive(r); if(l)lineOpenEditor(l.id); else toast('The task this repeats from has been deleted.'); }
+function tplRepeatOptions(cur){ return '<option value="">Does not repeat</option>'+Object.keys(REP_KINDS).map(function(k){ return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+REP_KINDS[k].label+'</option>'; }).join(''); }
+function repCadence(r){
+  var wd=dateFromIso(r.anchor).toLocaleDateString('en-GB',{weekday:'short'});
+  return r.every==='month'?'Monthly, day '+(+r.anchor.slice(8)):r.every==='fortnight'?'Every 2 weeks, '+wd:'Every '+wd;
+}
+/* One task from a template: the words, time, steps, and a repeat when it has one. */
+function tplMake(t,o){
+  var job=o.job||null, l=addLine({text:templateWords(t,job)||t.name,kind:'task',start:o.due,due:o.due,linkedWorkId:job?job.id:'',area:logArea('work')?'work':defaultLogArea()});
+  if(!l)return null;
+  if(t.est)l.est=t.est;
+  if(o.who&&personById(o.who))l.ownerId=o.who;
+  var base=Date.now();
+  (t.subs||[]).forEach(function(sub,i){ var k=addLine({text:sub,kind:'task',start:l.start,linkedWorkId:l.linkedWorkId,area:l.area,parentId:l.id}); if(k){ k.created=base+i+1; k.ownerId=l.ownerId; } });
+  if(o.repeat)repApply(l,o.repeat);
+  save(); return l;
+}
+function tplPreview(t,due,rep,job){
+  var n=(t.subs||[]).length;
+  return 'Adds a task due <b>'+esc(fmtDayLong(due))+'</b>'+(rep?', then one '+esc(repLabel({every:rep}))+' after':'')+'. '+(t.est?'<b>'+esc(fmtEst(t.est))+'</b>'+(rep?' each':''):'No time set')+(n?', with '+n+(n===1?' step':' steps'):'')+'.'+(job?' Linked to '+esc(job.wqRef||'this job')+'.':'');
+}
+/* The dialog for adding a template to a job (from its Tasks tab) or to a person (from Capacity). */
+function openTemplateAdd(o){
+  o=o||{}; var tpls=taskTemplates(), job=o.job||null, who=o.personId||LOCAL_USER.id, person=personById(who), people=peopleList(), chosen=0, today=isoIn(0);
+  if(!tpls.length){ toast('Make a template in Settings first.'); return; }
+  var dueFor=function(t){ return addDaysIso(today,t.days==null?0:t.days); };
+  var body='<div class="qt-lab">Pick a template</div><div class="qt-tpls" id="tpChips">'+tpls.map(function(t,i){ return '<button type="button" class="qt-chip'+(i===0?' on':'')+'" data-tp="'+i+'" aria-pressed="'+(i===0)+'">'+esc(t.name)+(t.est?' <small>'+esc(fmtEst(t.est))+'</small>':'')+'</button>'; }).join('')+'</div>'+
+    '<div class="grid-2"><div class="field"><label>First due</label><input id="tpDue" type="date" value="'+dueFor(tpls[0])+'"></div><div class="field"><label>Repeats</label><select id="tpRep">'+tplRepeatOptions(tpls[0].repeat||'')+'</select></div></div>'+
+    (people.length>1?'<div class="field"><label>Who does it</label><select id="tpWho">'+people.map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===who?' selected':'')+'>'+esc(p.name+(p.team?' · '+p.team:''))+'</option>'; }).join('')+'</select></div>':'')+
+    '<div class="tp-pre" id="tpPre"></div>';
+  openAdd(job?'Add to '+(job.wqRef||'this job'):'Add a routine'+(person&&people.length>1?' for '+person.name:''),body,function(){
+    var t=tpls[chosen], due=$('#tpDue').value;
+    if(!validIsoDate(due)){ toast('Pick the first due day.'); return false; }
+    var rep=$('#tpRep').value, w=$('#tpWho')?$('#tpWho').value:who;
+    var l=tplMake(t,{due:due,repeat:rep,who:w,job:job}); if(!l)return false;
+    if(!rep)toast('Task added, due '+fmtDate(due));
+    if(job)openJobPanel(job.id,'tasks',true);
+    return true;
+  });
+  var sv=$('#addSave'); if(sv){ sv.innerHTML='<i data-lucide="check"></i>'+(job?'Add to job':'Add routine'); icons(); }
+  var upd=function(){ var t=tpls[chosen]; $('#tpPre').innerHTML=tplPreview(t,validIsoDate($('#tpDue').value)?$('#tpDue').value:dueFor(t),$('#tpRep').value,job); };
+  $('#tpChips').addEventListener('click',function(e){
+    var b=e.target.closest('[data-tp]'); if(!b)return; chosen=+b.getAttribute('data-tp'); var t=tpls[chosen];
+    $$('#tpChips .qt-chip').forEach(function(x){ var on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on)); });
+    $('#tpDue').value=dueFor(t); $('#tpRep').value=t.repeat||''; upd();
+  });
+  $('#tpDue').addEventListener('change',upd); $('#tpRep').addEventListener('change',upd); upd();
+}
 function repApply(l,val){
   var r=l.repeatId?repById(l.repeatId):null; if(r&&r.stopped)r=null;
   if((r?r.every:'')===val)return false;
@@ -7220,6 +7298,7 @@ if(sortButton){
       if(e.target.closest('#capNext')){ capWs=addDaysIso(capWs||weekStartIso(isoIn(0)),7); render(); return; }
       if(e.target.closest('#capToday')){ capWs=weekStartIso(isoIn(0)); render(); return; }
       if(e.target.closest('#capPeople')){ openPeopleManager(); return; }
+      var ar=e.target.closest('[data-cap-addrout]'); if(ar){ openTemplateAdd({personId:ar.getAttribute('data-cap-addrout')}); return; }
       var cg=e.target.closest('[data-cap-ghost]'); if(cg){ repOpenSource(cg.getAttribute('data-cap-ghost')); return; }
       var tk=e.target.closest('[data-cap-task]'); if(tk){ lineOpenEditor(tk.getAttribute('data-cap-task')); return; }
       var tg=e.target.closest('[data-cap-toggle]'); if(tg){ var id=tg.getAttribute('data-cap-toggle'); capOpen[id]=!capOpen[id]; render(); var again=$('[data-cap-toggle="'+id+'"]'); if(again)again.focus({preventScroll:true}); return; }
@@ -7306,6 +7385,7 @@ if((b=e.target.closest('[data-editscp]'))){
       var th=e.target.closest('[data-theme-opt]'); if(th){ DB.settings.theme=th.getAttribute('data-theme-opt'); save(); applyTheme(); render(); return; }
       if(e.target.closest('#openStatusEditor')){ openStatusPanel(); return; }
       if(e.target.closest('#tplAdd')){ addTemplate(); return; }
+      var thd=e.target.closest('[data-tpl-head]'); if(thd){ var trow=thd.closest('[data-tpl]'), tt=taskTemplates()[+trow.getAttribute('data-tpl')]; if(tt){ var op=thd.getAttribute('aria-expanded')!=='true'; TPL_OPEN[tt.id]=op; thd.setAttribute('aria-expanded',op); thd.querySelector('.colp-chev').classList.toggle('open',op); trow.querySelector('.tpl-body').hidden=!op; } return; }
       var tdel=e.target.closest('[data-tpl-del]'); if(tdel){ removeTemplate(+tdel.getAttribute('data-tpl-del')); return; }
       if(e.target.closest('#addTradeBtn')){ addMasterTrade(); return; }
       var rm=e.target.closest('[data-rmmaster]'); if(rm){ var t=rm.getAttribute('data-rmmaster'); DB.trades=DB.trades.filter(function(x){return x!==t;}); DB.scps.forEach(function(s){ s.trades=s.trades.filter(function(x){return x.trade!==t;}); }); save(); render(); toast('Trade removed from master list'); return; }
@@ -8061,6 +8141,14 @@ function cmdkRun(i){
 
 /* ---- Task templates: personal settings, read with built-in defaults, so there is
    nothing to upgrade. The first edit saves the whole list. ---- */
+var TPL_MAX=30;
+var TPL_OPEN={};
+function tplSummary(t){
+  var a=[]; if(t.days!=null&&t.days!=='')a.push(+t.days===0?'Due today':'Due in '+t.days+(+t.days===1?' day':' days'));
+  if(t.est)a.push(fmtEst(t.est)); if(t.repeat&&REP_KINDS[t.repeat])a.push(REP_KINDS[t.repeat].label);
+  var n=(t.subs||[]).length; if(n)a.push(n+(n===1?' step':' steps'));
+  return a.join(' · ');
+}
 var DEFAULT_TASK_TEMPLATES=[
   {id:'t-quote',name:'Chase a quote',words:'Chase {contractor} for the quote',days:3,subs:['Check the scope was sent','Ring if there is no reply']},
   {id:'t-visit',name:'Site visit',words:'Visit {site}',days:7,subs:['Book access','Take photos']},
@@ -8069,7 +8157,7 @@ var DEFAULT_TASK_TEMPLATES=[
 function taskTemplates(){
   var t=getPref('taskTemplates',null);
   if(Array.isArray(t))return t;
-  return DEFAULT_TASK_TEMPLATES.map(function(x){ return {id:x.id,name:x.name,words:x.words,days:x.days,subs:x.subs.slice()}; });
+  return DEFAULT_TASK_TEMPLATES.map(function(x){ return {id:x.id,name:x.name,words:x.words,days:x.days,est:0,repeat:'',subs:x.subs.slice()}; });
 }
 function templateWords(t,job){
   var contractor=(job&&jobSupplier(job))||'the contractor', site=(job&&jobSite(job))||'the site';
@@ -8077,14 +8165,16 @@ function templateWords(t,job){
 }
 function templatesSettingsHtml(){
   var list=taskTemplates();
-  return '<div class="panel" style="margin-bottom:16px" id="tplWrap"><div class="ph"><div><h3>Task templates</h3><p>Pick one when you log a task and it fills in the words, a due date and any subtasks. Changing a template never changes tasks you have already made. Write {contractor} or {site} to use the names from the job you pick.</p></div></div>'+
+  return '<div class="panel" style="margin-bottom:16px" id="tplWrap"><div class="ph"><div><h3>Task templates</h3><p>Pick one when you log a task, or add one to a job or a person, and it fills in the words, a due date and any steps. It can also carry the time it takes and how often it repeats. Changing a template never changes tasks you have already made. Write {contractor} or {site} to use the names from the job you pick.</p></div></div>'+
     list.map(function(t,i){
-      return '<div class="tpl-row" data-tpl="'+i+'"><div class="grid-2"><div class="field"><label>Name</label><input data-tf="name" maxlength="40" value="'+esc(t.name)+'"></div><div class="field"><label>Due, days after today</label><input data-tf="days" type="number" min="0" max="365" placeholder="No due date" value="'+(t.days==null?'':esc(t.days))+'"></div></div>'+
+      var open=!!TPL_OPEN[t.id];
+      return '<div class="tpl-row" data-tpl="'+i+'"><button type="button" class="tpl-head" data-tpl-head="'+i+'" aria-expanded="'+open+'"><span class="colp-chev'+(open?' open':'')+'">'+COLP_ICO.chev+'</span><span class="tpl-hname">'+esc(t.name)+'</span><span class="tpl-hsum">'+esc(tplSummary(t))+'</span></button><div class="tpl-body"'+(open?'':' hidden')+'><div class="grid-2"><div class="field"><label>Name</label><input data-tf="name" maxlength="40" value="'+esc(t.name)+'"></div><div class="field"><label>Due, days after today</label><input data-tf="days" type="number" min="0" max="365" placeholder="No due date" value="'+(t.days==null?'':esc(t.days))+'"></div></div>'+
         '<div class="field"><label>Words it fills in</label><input data-tf="words" maxlength="200" value="'+esc(t.words)+'"></div>'+
-        '<div class="field"><label>Subtasks, one per line</label><textarea data-tf="subs" rows="2">'+esc((t.subs||[]).join('\n'))+'</textarea></div>'+
-        '<button type="button" class="btn danger sm" data-tpl-del="'+i+'"><i data-lucide="trash-2"></i>Remove</button></div>';
+        '<div class="grid-2"><div class="field"><label>Time needed</label><input data-tf="est" maxlength="12" placeholder="30m, 1h, 2.5h" value="'+esc(fmtEst(t.est))+'"></div><div class="field"><label>Repeats</label><select data-tf="repeat">'+tplRepeatOptions(t.repeat||'')+'</select></div></div>'+
+        '<div class="field"><label>Steps, one per line</label><textarea data-tf="subs" rows="2">'+esc((t.subs||[]).join('\n'))+'</textarea></div>'+
+        '<button type="button" class="btn danger sm" data-tpl-del="'+i+'"><i data-lucide="trash-2"></i>Remove</button></div></div>';
     }).join('')+
-    (list.length<12?'<button type="button" class="btn" id="tplAdd"><i data-lucide="plus"></i>Add a template</button>':'<p class="st-note">That is the most templates, twelve. Remove one to add another.</p>')+'</div>';
+    (list.length<TPL_MAX?'<button type="button" class="btn" id="tplAdd"><i data-lucide="plus"></i>Add a template</button>':'<p class="st-note">That is the most templates, thirty. Remove one to add another.</p>')+'</div>';
 }
 function templateFieldChanged(el){
   var row=el.closest('[data-tpl]'); if(!row)return; var i=+row.getAttribute('data-tpl'), list=taskTemplates().map(function(t){ return Object.assign({},t,{subs:(t.subs||[]).slice()}); }), t=list[i]; if(!t)return;
@@ -8093,11 +8183,14 @@ function templateFieldChanged(el){
   else if(f==='words'){ t.words=v.trim().slice(0,200); }
   else if(f==='days'){ var n=parseInt(v,10); t.days=isFinite(n)&&n>=0?Math.min(n,365):null; el.value=t.days==null?'':t.days; }
   else if(f==='subs'){ t.subs=v.split('\n').map(function(x){ return x.trim().slice(0,200); }).filter(Boolean).slice(0,12); }
+  else if(f==='est'){ var em=parseEst(v); if(isNaN(em)){ toast('Time not understood. Try 30m, 1h or 2.5h.'); render(); return; } t.est=em; el.value=fmtEst(em); }
+  else if(f==='repeat'){ t.repeat=REP_KINDS[v]?v:''; }
   setPref('taskTemplates',list); toast('Template saved');
+  var hn=row.querySelector('.tpl-hname'), hs=row.querySelector('.tpl-hsum'); if(hn)hn.textContent=t.name; if(hs)hs.textContent=tplSummary(t);
 }
 function addTemplate(){
-  var list=taskTemplates().slice(); if(list.length>=12)return;
-  list.push({id:'t'+uid(),name:'New template',words:'',days:null,subs:[]}); setPref('taskTemplates',list); render(); toast('Template added');
+  var list=taskTemplates().slice(); if(list.length>=TPL_MAX)return;
+  var nt={id:'t'+uid(),name:'New template',words:'',days:null,est:0,repeat:'',subs:[]}; list.push(nt); TPL_OPEN[nt.id]=true; setPref('taskTemplates',list); render(); toast('Template added');
 }
 function removeTemplate(i){
   var list=taskTemplates().slice(), t=list[i]; if(!t)return;
@@ -8121,7 +8214,8 @@ function openQuickTask(){
       var l=addLine({text:p.text,kind:p.kind,mark:p.mark,start:isoIn(0),due:due,linkedWorkId:$('#qtJob').value,waitingOn:$('#qtWait').value,context:p.context,collectionId:p.collection?p.collection.id:'',area:defaultLogArea()});
       if(!l)return false;
       var t=chosen>=0?tpls[chosen]:null;
-      if(t)(t.subs||[]).forEach(function(sub){ addLine({text:sub,kind:'task',start:l.start,collectionId:l.collectionId,linkedWorkId:l.linkedWorkId,area:l.area,parentId:l.id}); });
+      if(t)(t.subs||[]).forEach(function(sub,i){ var k=addLine({text:sub,kind:'task',start:l.start,collectionId:l.collectionId,linkedWorkId:l.linkedWorkId,area:l.area,parentId:l.id}); if(k)k.created=Date.now()+i+1; });
+      if(t){ if(t.est)l.est=t.est; if(t.repeat&&l.due)repApply(l,t.repeat); save(); }
       toast(l.due?'Task added, due '+fmtDate(l.due):'Task added for today');
     });
   var sv=$('#addSave'); if(sv){ sv.innerHTML='<i data-lucide="check"></i>Log it'; icons(); }
@@ -8134,7 +8228,8 @@ function openQuickTask(){
     var t=tpls[i], job=workById($('#qtJob').value);
     $('#qtText').value=templateWords(t,job);
     $('#qtDue').value=(t.days==null)?'':addDaysIso(isoIn(0),t.days);
-    $('#qtSubs').textContent=(t.subs&&t.subs.length)?'Also adds '+t.subs.length+' subtask'+(t.subs.length===1?'':'s')+': '+t.subs.join(', ')+'.':'';
+    var extra=[]; if(t.subs&&t.subs.length)extra.push(t.subs.length+' step'+(t.subs.length===1?'':'s')+': '+t.subs.join(', ')); if(t.est)extra.push(fmtEst(t.est)+' of your time'); if(t.repeat)extra.push('repeats '+repLabel({every:t.repeat})+(t.days==null?', once it has a due date':''));
+    $('#qtSubs').textContent=extra.length?'Also adds '+extra.join('. ')+'.':'';
     $('#qtText').focus();
   });
   var tx=$('#qtText'); if(tx)tx.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); $('#addSave').click(); } });
@@ -8496,7 +8591,8 @@ function tasksLinkedToJob(r){
 }
 function panelTasksHtml(r){
   var items=tasksLinkedToJob(r), today=isoIn(0);
-  if(!items.length)return panelEmpty('list','No linked tasks yet','Choose this job in a Dot Log task’s Linked job field and it will show up here.');
+  var addBtn='<div style="margin:14px 0 4px"><button type="button" class="btn pri sm" data-pn-addtpl><i data-lucide="plus"></i>Add a template to this job</button></div>';
+  if(!items.length)return panelEmpty('list','No linked tasks yet','Choose this job in a Dot Log task’s Linked job field and it will show up here. Or add a template to it below.')+addBtn;
   function group(title,rows){
     if(!rows.length)return '';
     return '<h3 class="pn-h pn-task-group-title">'+title+' · '+rows.length+'</h3>'+rows.map(function(l){
@@ -8511,10 +8607,17 @@ function panelTasksHtml(r){
   }
   var open=items.filter(function(l){return !l.done;}).sort(function(a,b){return (a.due||'9999').localeCompare(b.due||'9999')||(b.created||0)-(a.created||0);});
   var closed=items.filter(function(l){return l.done;}).sort(function(a,b){return (b.doneAt||b.created||0)-(a.doneAt||a.created||0);});
-  return group('Open',open)+group('Done or struck',closed);
+  var coming='', seen={};
+  repGhosts(addDaysIso(today,1),addDaysIso(today,400)).forEach(function(g){
+    if(g.tp.linkedWorkId!==r.id||seen[g.r.id])return; seen[g.r.id]=1;
+    coming+='<button type="button" class="pn-task" data-pn-repsrc="'+esc(g.r.id)+'" style="opacity:.65;font-style:italic"><span class="pn-task-mark" aria-hidden="true">\u21BB</span><span><span class="pn-task-text">'+esc(g.tp.text)+'</span><span class="pn-task-meta">repeats '+esc(repLabel(g.r))+(g.tp.est?' \u00b7 '+esc(fmtEst(g.tp.est)):'')+' \u00b7 next '+esc(fmtDayLong(g.d))+'</span></span><span class="pn-task-arrow" aria-hidden="true">\u203a</span></button>';
+  });
+  return group('Open',open)+group('Done or struck',closed)+(coming?'<h3 class="pn-h pn-task-group-title">Repeating</h3>'+coming:'')+addBtn;
 }
 function panelTasksMount(r,el){
   el.onclick=function(e){
+    if(e.target.closest('[data-pn-addtpl]')){ openTemplateAdd({job:r}); return; }
+    var rs=e.target.closest('[data-pn-repsrc]'); if(rs){ repOpenSource(rs.getAttribute('data-pn-repsrc')); return; }
     var b=e.target.closest('[data-pn-task]'); if(!b)return;
     var l=lineById(b.getAttribute('data-pn-task'));
     if(l&&l.linkedWorkId===r.id)lineOpenEditor(l.id);
