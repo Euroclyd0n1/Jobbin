@@ -1046,6 +1046,12 @@ tbody tr.pn-on, tbody tr.pn-on:hover{ background:var(--surface-2); box-shadow:in
 .wl-grid .wl-calin{ margin:2px 0 0; font-size:0.8rem; padding:4px 6px; }
 .wl-gridside{ display:grid; grid-template-columns:1fr 1fr; gap:30px; }
 @media (max-width:900px){ .wl-gridside{ grid-template-columns:1fr; } }
+.cal-ev.ghost{ font-style:italic; opacity:.62; }
+.cal-ev.ghost::before{ content:'\21BB'; display:inline; width:auto; height:auto; background:none; border:0; border-radius:0; margin-right:5px; font-style:normal; vertical-align:baseline; color:var(--ink-3); }
+.wl-line.wl-ghost{ opacity:.62; cursor:pointer; }
+.wl-line.wl-ghost .wl-text{ font-style:italic; }
+.wl-line.wl-ghost .wl-gb{ width:24px; height:26px; display:grid; place-items:center; color:var(--ink-3); font-size:0.95rem; }
+.cap-t.ghost{ opacity:.65; font-style:italic; }
 .cal-ev[data-fin]:hover{ text-decoration:line-through underline; }
 .wl-calnum{ font:inherit; font-weight:650; text-align:right; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
 .wl-calnum:hover, .wl-calnum:focus-visible{ color:var(--accent); text-decoration:underline; }
@@ -1691,7 +1697,7 @@ button.life:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; 
         <div class="cog-wrap"><button class="cog" id="cogBtn" title="Settings"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="settings" class="lucide lucide-settings"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 0-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg></button><span class="app-ver" id="appVer">v31.7.3</span></div>
       </div>
     </div>
-    <div id="content"><div style="max-width:720px"><div class="panel" style="margin-bottom:16px" id="storageMeterWrap"><div class="ph"><div><h3>Device storage</h3><p>Everything is stored in IndexedDB on this device, with no practical size limit. A cloud copy syncs to Google Drive.</p></div></div><div class="storage-meter"><div class="storage-line"><span>Register &amp; jobs</span><span>8.4 KB</span></div><div class="storage-line"><span>Attachments</span><span>0 KB</span></div><div class="storage-note">In v31 the register moved from localStorage into IndexedDB, so the old ~5MB cap no longer applies. Jobs (with or without attachments) all live in the same expandable store.</div></div></div><div class="panel" style="margin-bottom:16px" id="driveWrap"><div class="ph"><div><h3>Google Drive backup</h3><p>Back up and sync your register to your own Google Drive. Uses a hidden app-data folder, so nothing clutters your Drive. Attached files are copied there too, once each.</p></div></div><div class="field"><label>Google OAuth Client ID</label><input id="driveClientId" placeholder="xxxxxxxx.apps.googleusercontent.com" value="952577016031-fueaaj5n79bbnnsr7b4s2rsfcig6fmet.apps.googleusercontent.com"></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" id="driveSaveId"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="save" class="lucide lucide-save"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path><path d="M7 3v4a1 1 0 0 0 1 1h7"></path></svg>Save ID</button><button class="btn pri" id="driveConnect"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="cloud" class="lucide lucide-cloud"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>Connect</button></div><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft)"><label style="display:inline-flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:600;color:var(--ink-3);cursor:not-allowed"><input type="checkbox" id="driveAuto" disabled="">Automatic backup</label><select class="f" id="driveInterval" disabled=""><option value="0" selected="">On every change</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option></select><span id="driveNext" style="font-size:0.8rem;color:var(--ink-3);font-variant-numeric:tabular-nums"></span><span style="font-size:0.78rem;color:var(--ink-3)">Connect to enable automatic backups</span></div><div class="storage-line" style="margin-top:12px"><span id="driveStatus" style="color:var(--ink-3)">Not connected</span><span style="color:var(--ink-3)">Last backup: never</span></div><p style="font-size:0.76rem;color:var(--ink-3);margin-top:10px">First-time setup: in Google Cloud Console create an OAuth 2.0 Client ID (Web application), add this page URL to Authorised JavaScript origins, enable the Drive API, then paste the Client ID above. Back up writes your register and attached files to Drive; Restore replaces this device with the Drive copy and brings back any files that are missing here.</p></div><div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Appearance</h3><p>Light, dark, or follow your system setting. Saved on this device.</p></div></div><div class="theme-seg" id="themeSeg"><button data-theme-opt="system" class="">System</button><button data-theme-opt="light" class="">Light</button><button data-theme-opt="dark" class="on">Dark</button></div></div><div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Master trades</h3><p>Every SCP card pulls its available trades from this list.</p></div></div><div id="tradeChips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Electrical<button class="trm" data-rmmaster="Electrical" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Mechanical<button class="trm" data-rmmaster="Mechanical" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Plumbing<button class="trm" data-rmmaster="Plumbing" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Fabric<button class="trm" data-rmmaster="Fabric" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">HVAC<button class="trm" data-rmmaster="HVAC" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Fire Safety<button class="trm" data-rmmaster="Fire Safety" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Grounds<button class="trm" data-rmmaster="Grounds" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Cleaning<button class="trm" data-rmmaster="Cleaning" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Roofing<button class="trm" data-rmmaster="Roofing" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Drainage<button class="trm" data-rmmaster="Drainage" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span></div><div style="display:flex;gap:8px"><input id="newTrade" placeholder="Add a trade…" style="flex:1 1 auto;padding:9px 11px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);outline:none"><button class="btn pri" id="addTradeBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Add</button></div></div><div class="panel"><div class="ph"><div><h3>Backup &amp; export</h3><p>Export a JSON snapshot to re-import, or a CSV of your register that opens straight in Excel.</p></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" id="exportBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" class="lucide lucide-download"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>Export JSON backup</button><button class="btn" id="csvBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="table" class="lucide lucide-table"><path d="M12 3v18"></path><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M3 15h18"></path></svg>Export Overview to CSV</button><label class="btn" style="cursor:pointer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="upload" class="lucide lucide-upload"><path d="M12 3v12"></path><path d="m17 8-5-5-5 5"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg>Import backup<input type="file" id="importFile" accept="application/json" style="display:none"></label><button class="btn danger" id="wipeBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" class="lucide lucide-trash-2"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Reset all data</button></div><p style="font-size:0.76rem;color:var(--ink-3);margin-top:12px">JSON backup covers register data and attachment references. Attachment blobs remain in this browser IndexedDB.</p></div></div></div>
+    <div id="content"><div style="max-width:720px"><div class="panel" style="margin-bottom:16px" id="storageMeterWrap"><div class="ph"><div><h3>Device storage</h3><p>Everything is kept on this device, with no practical size limit. A copy can also be backed up to Google Drive.</p></div></div><div class="storage-meter"><div class="storage-line"><span>Register &amp; jobs</span><span>8.4 KB</span></div><div class="storage-line"><span>Attachments</span><span>0 KB</span></div><div class="storage-note">The old 5 MB limit no longer applies. Jobs, with or without attached files, all live in the same roomy store on this device.</div></div></div><div class="panel" style="margin-bottom:16px" id="driveWrap"><div class="ph"><div><h3>Google Drive backup</h3><p>Back up your jobs to your own Google Drive. It uses a hidden folder, so nothing clutters your Drive. Attached files are copied there too, once each.</p></div></div><div class="field"><label>Google OAuth Client ID</label><input id="driveClientId" placeholder="xxxxxxxx.apps.googleusercontent.com" value="952577016031-fueaaj5n79bbnnsr7b4s2rsfcig6fmet.apps.googleusercontent.com"></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" id="driveSaveId"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="save" class="lucide lucide-save"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path><path d="M7 3v4a1 1 0 0 0 1 1h7"></path></svg>Save ID</button><button class="btn pri" id="driveConnect"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="cloud" class="lucide lucide-cloud"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>Connect</button></div><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft)"><label style="display:inline-flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:600;color:var(--ink-3);cursor:not-allowed"><input type="checkbox" id="driveAuto" disabled="">Automatic backup</label><select class="f" id="driveInterval" disabled=""><option value="0" selected="">On every change</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option></select><span id="driveNext" style="font-size:0.8rem;color:var(--ink-3);font-variant-numeric:tabular-nums"></span><span style="font-size:0.78rem;color:var(--ink-3)">Connect to enable automatic backups</span></div><div class="storage-line" style="margin-top:12px"><span id="driveStatus" style="color:var(--ink-3)">Not connected</span><span style="color:var(--ink-3)">Last backup: never</span></div><p style="font-size:0.76rem;color:var(--ink-3);margin-top:10px">First-time setup: in Google Cloud Console create an OAuth 2.0 Client ID (Web application), add this page URL to Authorised JavaScript origins, enable the Drive API, then paste the Client ID above. Back up writes your register and attached files to Drive; Restore replaces this device with the Drive copy and brings back any files that are missing here.</p></div><div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Appearance</h3><p>Light, dark, or follow your system setting. Saved on this device.</p></div></div><div class="theme-seg" id="themeSeg"><button data-theme-opt="system" class="">System</button><button data-theme-opt="light" class="">Light</button><button data-theme-opt="dark" class="on">Dark</button></div></div><div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Master trades</h3><p>Every supplier card gets its trades from this list.</p></div></div><div id="tradeChips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Electrical<button class="trm" data-rmmaster="Electrical" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Mechanical<button class="trm" data-rmmaster="Mechanical" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Plumbing<button class="trm" data-rmmaster="Plumbing" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Fabric<button class="trm" data-rmmaster="Fabric" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">HVAC<button class="trm" data-rmmaster="HVAC" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Fire Safety<button class="trm" data-rmmaster="Fire Safety" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Grounds<button class="trm" data-rmmaster="Grounds" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Cleaning<button class="trm" data-rmmaster="Cleaning" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Roofing<button class="trm" data-rmmaster="Roofing" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span><span class="tag" style="display:inline-flex;align-items:center;gap:6px">Drainage<button class="trm" data-rmmaster="Drainage" style="width:18px;height:18px"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span></div><div style="display:flex;gap:8px"><input id="newTrade" placeholder="Add a trade…" style="flex:1 1 auto;padding:9px 11px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);outline:none"><button class="btn pri" id="addTradeBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Add</button></div></div><div class="panel"><div class="ph"><div><h3>Backup &amp; export</h3><p>Export a backup file you can load back in, or your jobs as a spreadsheet (CSV) that opens straight in Excel.</p></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" id="exportBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" class="lucide lucide-download"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>Export backup file</button><button class="btn" id="csvBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="table" class="lucide lucide-table"><path d="M12 3v18"></path><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M3 15h18"></path></svg>Export jobs (CSV)</button><label class="btn" style="cursor:pointer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="upload" class="lucide lucide-upload"><path d="M12 3v12"></path><path d="m17 8-5-5-5 5"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg>Import backup<input type="file" id="importFile" accept="application/json" style="display:none"></label><button class="btn danger" id="wipeBtn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" class="lucide lucide-trash-2"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Reset all data</button></div><p style="font-size:0.76rem;color:var(--ink-3);margin-top:12px">The backup file covers your jobs and their details. The attached files themselves stay in this browser, on this device.</p></div></div></div>
   </main>
   <aside class="pshell" id="pShell" role="dialog" aria-modal="false" aria-labelledby="pShellTitle"></aside>
 </div>
@@ -2094,7 +2100,7 @@ function openLifeMenu(anchor,key){
   openAdd('Availability: '+name,
     '<p class="st-note">BAU allows new jobs. Set a date to stop new work from that day. Existing jobs can still be finished.</p>'+
     (kind==='client'?'<p class="st-note">This also applies to all sites under this client.</p>':'')+
-    (parentDate?'<p class="st-note">Client rule: '+esc(parent.name)+' accepts no new work from '+esc(fmtDate(parentDate))+'. This site cannot override that date; the earlier date applies.</p>':'')+
+    (parentDate?'<p class="st-note">Client rule: '+esc(parent.name)+' accepts no new work from '+esc(fmtDate(parentDate))+'. This site cannot change that date; the earlier date applies.</p>':'')+
     '<label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input type="checkbox" id="availabilityStop" '+(date?'checked':'')+'>Stop new work from</label>'+
     field('First day with no new work','availabilityDate',date||localDateKey(),'date'),
     function(){
@@ -2411,8 +2417,8 @@ function setAppearanceAccent(accent){
   if(view==='settings')render();
 }
 function blank(){ return {works:[],internal:[],clients:[],scps:[],lines:[],bin:[],collections:[],projects:[],trades:['Electrical','Mechanical','Plumbing','Fabric','HVAC','Fire Safety','Grounds','Cleaning','Roofing','Drainage'],settings:{},companySettings:{},userPrefs:{},schemaVersion:1}; }
-var APP_VERSION='32.13';
-var CURRENT_SCHEMA_VERSION=29;
+var APP_VERSION='32.14';
+var CURRENT_SCHEMA_VERSION=30;
 var MIGRATIONS=[
   // v1 -> v2: give every supply-chain partner an empty structured coverage list
   function(data){
@@ -2780,6 +2786,11 @@ var MIGRATIONS=[
     if(!Array.isArray(data.people))data.people=[];
     if(!data.people.some(function(p){return p&&p.id==='local';}))data.people.unshift({id:'local',name:'L. Smith',team:'',role:'member',hours:37.5});
     return data;
+  },
+  // v29 -> v30: a list of repeating tasks. None exist yet.
+  function(data){
+    if(!Array.isArray(data.repeats))data.repeats=[];
+    return data;
   }
 ];
 
@@ -2838,7 +2849,7 @@ function runMigrations(data){
   var v=data.schemaVersion||1;
   if(v>CURRENT_SCHEMA_VERSION) throw new Error('Backup was created by a newer Jobbin version');
   while(v<CURRENT_SCHEMA_VERSION){
-    if(typeof MIGRATIONS[v-1]!=='function') throw new Error('Missing data upgrade from schema '+v);
+    if(typeof MIGRATIONS[v-1]!=='function') throw new Error('This backup is from a version too old to open (version '+v+')');
     data=MIGRATIONS[v-1](data); v++;
   }
   data.schemaVersion=CURRENT_SCHEMA_VERSION;
@@ -2846,7 +2857,7 @@ function runMigrations(data){
 }
 function prepareRegister(raw){
   var data=(raw&&raw.data)?raw.data:raw;
-  if(!data||typeof data!=='object'||Array.isArray(data)) throw new Error('Backup is not a Jobbin register');
+  if(!data||typeof data!=='object'||Array.isArray(data)) throw new Error('That file is not a Jobbin backup');
   ['works','internal','clients','scps','tasks','trades'].forEach(function(k){
     if(k in data&&!Array.isArray(data[k])) throw new Error('Backup field '+k+' is invalid');
   });
@@ -3414,7 +3425,7 @@ function driveFmt(ts){ return ts?new Date(ts).toLocaleString('en-GB',{day:'numer
 function drivePanelHtml(){
   var cfg=driveCfg(); var connected=cfg.enabled;
   var intervals=[['0','On every change'],['15','Every 15 minutes'],['30','Every 30 minutes'],['60','Every hour']];
-  return '<div class="ph"><div><h3>Google Drive backup</h3><p>Back up and sync your register to your own Google Drive. Uses a hidden app-data folder, so nothing clutters your Drive. Attached files are copied there too, once each.</p></div></div>'+
+  return '<div class="ph"><div><h3>Google Drive backup</h3><p>Back up your jobs to your own Google Drive. It uses a hidden folder, so nothing clutters your Drive. Attached files are copied there too, once each.</p></div></div>'+
     '<div class="field"><label>Google OAuth Client ID</label><input id="driveClientId" placeholder="xxxxxxxx.apps.googleusercontent.com" value="'+esc(cfg.clientId||'')+'"></div>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">'+
       '<button class="btn" id="driveSaveId"><i data-lucide="save"></i>Save ID</button>'+
@@ -3699,7 +3710,7 @@ function refreshOverviewRow(id){
   icons(); markPanelRow();
 }
 var view='dashboard';
-var TITLES={dashboard:['Overview','Overview of your job register'],overview:['Job Board','Job register — click the Job ref to open a job and its updates'],tasks:['Dot Log','One dated log for everything: tasks, events and notes'],capacity:['Capacity','Booked hours against each person\'s contracted week'],clients:['Clients','Client › regional manager › site › people'],internal:['Internal','Your internal colleagues'],scps:['Supply Chain','Partners, trades & performance'],settings:['Settings','Appearance, storage, Drive backup, trades, export']};
+var TITLES={dashboard:['Overview','Overview of your jobs'],overview:['Job Board','All your jobs. Click the job reference to open it and its updates'],tasks:['Dot Log','One dated log for everything: tasks, events and notes'],capacity:['Capacity','Booked hours against each person\'s contracted week'],clients:['Clients','Client › regional manager › site › people'],internal:['Internal','Your internal colleagues'],scps:['Supply Chain','Partners, trades & performance'],settings:['Settings','Appearance, storage, Drive backup, trades, export']};
 function go(v){ view=v; $$('#nav button').forEach(function(b){ b.classList.toggle('on',b.dataset.view===v); }); var t=TITLES[v]||TITLES.dashboard; $('#ttl').textContent=t[0]; $('#sub').textContent=t[1]; render(); closeSide(); }
 /* ---- File viewer. One viewer for every file link in the app. Nothing is saved or copied:
    it reads the file already kept on this device. ---- */
@@ -3811,6 +3822,7 @@ function render(){
   var _sw=document.querySelector('#boardBody .tbl-wrap'), _sl=_sw?_sw.scrollLeft:0, _st=_sw?_sw.scrollTop:0;
   closeCellMenu();
   try{ chaseSync(); }catch(e){}
+  try{ repeatSync(); }catch(e){}
   updateNavCounts();
   try{ renderSubnav(); }catch(e){}
   var c=$('#content'); if(!c)return;
@@ -4298,7 +4310,7 @@ var  overdue=items.filter(function(it){return  it.over;}).length;
     '<div class="stat"><div class="k"><i data-lucide="alarm-clock"></i>Overdue</div><div class="v" style="'+(overdue?'color:var(--red)':'')+'">'+overdue+'</div><div class="d">need attention</div></div>'+
     '<div class="stat"><div class="k"><i data-lucide="building-2"></i>Clients</div><div class="v">'+clientList.length+'</div><div class="d">'+DB.scps.length+' suppliers</div></div>'+
     '</div><div class="dash-grid">'+
-    '<div class="panel"><div class="ph"><div><h3>Jobs per status</h3><p>Live count across the register</p></div></div><div>'+brk+'</div></div>'+
+    '<div class="panel"><div class="ph"><div><h3>Jobs per status</h3><p>Live count across all your jobs</p></div></div><div>'+brk+'</div></div>'+
     '<div class="panel"><div class="ph"><div><h3>Top 5 clients</h3><p>By job volume and combined value</p></div></div>'+
     '<div class="split">'+
     '<div><h4><i data-lucide="hash"></i>By job volume</h4>'+rankList(topCount,maxCount,function(v){return v+(v===1?' job':' jobs');})+'</div>'+
@@ -4763,7 +4775,7 @@ function viewOverview(){
     '<div style="flex:1"></div>'+
 
     '<button class="btn btn-ico" id="colPickBtn" title="Edit columns" aria-label="Edit columns"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/></svg></button>'+
-    '<button class="btn btn-ico" id="csvBtn2" title="Export CSV: the jobs shown here, in this order" aria-label="Export CSV">'+
+    '<button class="btn btn-ico" id="csvBtn2" title="Export jobs (CSV): the jobs shown here, in this order" aria-label="Export CSV">'+
       '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>'+
     '</button>'+
 
@@ -5464,6 +5476,11 @@ function capWeek(p,ws){
     rows.push({l:l,d:d,late:late});
     var e=+l.est||0; if(!e)noEst++; else if(l.done)done+=e; else todo+=e;
   });
+  repGhosts(ws,we).forEach(function(g){
+    if(g.tp.area!=='work'||(g.tp.ownerId||LOCAL_USER.id)!==p.id)return;
+    rows.push({l:{id:'',text:g.tp.text,est:g.tp.est,done:false},d:g.d,late:false,ghost:g});
+    var ge=+g.tp.est||0; if(!ge)noEst++; else todo+=ge;
+  });
   rows.sort(function(a,b){ return a.d<b.d?-1:a.d>b.d?1:String(a.l.text).localeCompare(String(b.l.text)); });
   var booked=done+todo, cap=Math.round((+p.hours||0)*60), pct=cap?booked/cap:0;
   var state=!cap?'none':pct>1?'over':pct>=0.85?'near':'ok';
@@ -5488,6 +5505,7 @@ function capRowHtml(p,d){
     h+='<div class="cap-det">';
     if(!d.rows.length)h+='<div class="cap-note" style="margin-top:6px">No work tasks fall in this week.</div>';
     d.rows.forEach(function(r){
+      if(r.ghost){ h+='<button type="button" class="cap-t ghost" data-cap-ghost="'+esc(r.ghost.r.id)+'" title="A repeat that is not added yet"><span class="mk">\u21BB</span><span class="tx">'+esc(r.l.text)+'</span><span></span><span class="dy">'+esc(fmtDayLong(r.d))+'</span><span class="es'+(r.l.est?'':' no')+'">'+(r.l.est?esc(fmtEst(r.l.est)):'no time')+'</span></button>'; return; }
       var l=r.l, job=l.linkedWorkId?workById(l.linkedWorkId):null;
       h+='<button type="button" class="cap-t'+(l.done?' fin':'')+'" data-cap-task="'+esc(l.id)+'"><span class="mk">'+(l.done?'×':'•')+'</span><span class="tx">'+esc(l.text)+'</span>'+(job?'<span class="jb">'+esc(job.wqRef||'Job')+'</span>':'<span></span>')+
         '<span class="dy'+(r.late?' late':'')+'">'+(r.late?'Overdue':esc(fmtDayLong(r.d)))+'</span><span class="es'+(l.est?'':' no')+'">'+(l.est?esc(fmtEst(l.est)):'no time')+'</span></button>';
@@ -5512,7 +5530,7 @@ function viewCapacity(){
     '<button class="btn" id="capPeople"><i data-lucide="users"></i>People and hours</button></div>';
   var sum='<div class="cap-sum"><div><b>'+esc(fmtHrs(booked))+'</b>booked this week</div><div><b>'+esc(fmtHrs(cap))+'</b>contracted</div><div><b'+(over?' class="bad"':'')+'>'+over+'</b>'+(over===1?'person over':'people over')+'</div>'+(noEst?'<div><b>'+noEst+'</b>'+(noEst===1?'task':'tasks')+' with no estimate</div>':'')+'</div>';
   var body=data.map(function(x){ return capRowHtml(x.p,x.d); }).join('');
-  return head+sum+body+'<p class="cap-foot">Only tasks in the Work area count here, by due date. Personal tasks never count and are never listed. An overdue open task counts in the current week. Add a time estimate to a task in the Dot Log. Leave and bank holidays are not taken off the contracted hours.</p>';
+  return head+sum+body+'<p class="cap-foot">Only tasks in the Work area count here, by due date. Personal tasks never count and are never listed. An overdue open task counts in the current week. Faded rows with \u21BB are repeats that are not added yet, and they count too. Add a time estimate to a task in the Dot Log. Leave and bank holidays are not taken off the contracted hours.</p>';
 }
 function peopleRowHtml(p){
   var me=p.id===LOCAL_USER.id;
@@ -6138,17 +6156,17 @@ function viewSettings(){
     '<div id="driveWrap">'+drivePanelHtml()+'</div>'+
     '<div class="bk-sub"><h4>Export and import</h4>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
-    '<button class="btn pri" id="exportBtn"><i data-lucide="download"></i>Export JSON backup</button>'+
+    '<button class="btn pri" id="exportBtn"><i data-lucide="download"></i>Export backup file</button>'+
     '<label class="btn" style="cursor:pointer"><i data-lucide="upload"></i>Import backup<input type="file" id="importFile" accept="application/json" style="display:none"></label>'+
     '</div>'+
-    '<p style="font-size:0.76rem;color:var(--ink-3);margin-top:12px">JSON backup covers register data and attachment references. Attachment blobs remain in this browser IndexedDB.</p></div>'+
+    '<p style="font-size:0.76rem;color:var(--ink-3);margin-top:12px">The backup file covers your jobs and their details. The attached files themselves stay in this browser, on this device.</p></div>'+
     '</div>'+
     '<div class="bk-danger"><span>Wipe everything on this device and start fresh.</span><button class="btn danger" id="wipeBtn"><i data-lucide="trash-2"></i>Reset all data</button></div>'
 ;
   var jobs=''+
       '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Job statuses</h3><p>Rename, reorder, add and remove the statuses on each job track. Jobs keep their place because every status has a permanent key.</p></div></div>'+
     '<button class="btn pri" id="openStatusEditor"><i data-lucide="list-checks"></i>Edit job statuses</button></div>'+
-    '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Master trades</h3><p>Every SCP card pulls its available trades from this list.</p></div></div>'+
+    '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Master trades</h3><p>Every supplier card gets its trades from this list.</p></div></div>'+
     '<div id="tradeChips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">'+DB.trades.map(function(t){return '<span class="tag" style="display:inline-flex;align-items:center;gap:6px">'+esc(t)+'<button class="trm" data-rmmaster="'+esc(t)+'" style="width:18px;height:18px"><i data-lucide="x"></i></button></span>';}).join('')+'</div>'+
     '<div style="display:flex;gap:8px"><input id="newTrade" placeholder="Add a trade…" style="flex:1 1 auto;padding:9px 11px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);outline:none"><button class="btn pri" id="addTradeBtn"><i data-lucide="plus"></i>Add</button></div>'+
     '</div>'+
@@ -6265,7 +6283,7 @@ function lineWarnings(l){
   var out=[], w=l.linkedWorkId?workById(l.linkedWorkId):null;
   if(l.due&&l.start&&l.start>l.due)out.push('The due date is before the day this was logged. Pick a later due date.');
   else if(l.due&&l.month&&l.month>l.due.slice(0,7))out.push('The planned month is after the due date. Adjust the due date, or move the task to an earlier month.');
-  if(l.due&&l.defer&&l.defer>l.due)out.push('The defer date is after the due date. Chase before it is due.');
+  if(l.due&&l.defer&&l.defer>l.due)out.push('The chase-from date is after the due date. Chase before it is due.');
   if(l.due&&w&&w.dueDate&&l.due>w.dueDate)out.push('This is due after the job itself ('+fmtDate(w.dueDate)+'). That is allowed. It is only a heads-up.');
   return out;
 }
@@ -6389,13 +6407,83 @@ function lineRowHtml(l,o){
     '<div class="wl-body" data-wl="edit"><div class="wl-text">'+esc(l.text)+'</div>'+sub+'</div>'+
     '<span class="wl-right">'+right+'</span>'+nest+'</li>';
 }
+/* ---- Repeating tasks (V32.14) ----
+   A repeat is a rule: every week, every 2 weeks or every month, counted from the first due date.
+   Jobbin only runs while it is open, so when it opens the copy for the latest day that has arrived is made, with the
+   same words, time estimate, job, area and owner. Days that were missed are not made up. Copies still to come are
+   drawn faded from the rule (never saved) and turn into real tasks on their own day. Skipping or stopping is kept
+   on the rule, so deleting a copy never brings it back. ---- */
+var REP_KINDS={week:{label:'Every week',days:7},fortnight:{label:'Every 2 weeks',days:14},month:{label:'Every month',days:0}};
+function repList(){ if(!DB)return []; if(!Array.isArray(DB.repeats))DB.repeats=[]; return DB.repeats; }
+function repById(id){ return repList().filter(function(r){return r.id===id;})[0]||null; }
+function repOcc(r,k){ var K=REP_KINDS[r.every]||REP_KINDS.week; return K.days?addDaysIso(r.anchor,K.days*k):sameDayInMonth(r.anchor,addMonthsIso(mOf(r.anchor),k)); }
+function repSkipped(r,d){ return (r.skips||[]).indexOf(d)>=0; }
+function repLabel(r){ return (REP_KINDS[r.every]||REP_KINDS.week).label.toLowerCase(); }
+function repDay(l){ return l.due||l.start||''; }
+function repLive(r){ return DB.lines.filter(function(l){return l.repeatId===r.id;}).sort(function(a,b){ return repDay(a)<repDay(b)?1:repDay(a)>repDay(b)?-1:0; })[0]||null; }
+function repSnap(l){ return {text:l.text,est:l.est||0,area:l.area,ownerId:l.ownerId||LOCAL_USER.id,linkedWorkId:l.linkedWorkId||'',collectionId:l.collectionId||'',context:l.context||'',mark:l.mark||null,notes:l.notes||''}; }
+function repTpl(r){ var l=repLive(r); return l?repSnap(l):(r.tpl||{text:'Repeating task',est:0,area:defaultLogArea(),ownerId:LOCAL_USER.id,linkedWorkId:'',collectionId:'',context:'',mark:null,notes:''}); }
+function repeatSync(){
+  var today=isoIn(0), made=0;
+  repList().forEach(function(r){
+    if(r.stopped||!r.anchor)return;
+    var latest='', k=0, g=0;
+    while(repOcc(r,k)<=r.made&&g++<4000)k++;
+    while(g++<8000){ var d=repOcc(r,k); if(d>today)break; r.made=d; if(!repSkipped(r,d))latest=d; k++; }
+    if(!latest)return;
+    var tp=repTpl(r); r.tpl=tp;
+    DB.lines.push(sampleLine(tp.text,{kind:'task',start:latest,due:latest,est:tp.est,area:tp.area,ownerId:tp.ownerId,linkedWorkId:tp.linkedWorkId,collectionId:tp.collectionId,context:tp.context,mark:tp.mark,notes:tp.notes,repeatId:r.id}));
+    made++;
+  });
+  if(made||repList().some(function(r){return r._dirty;}))save();
+}
+/* Copies still to come, from tomorrow on, between two days (inclusive). */
+function repGhosts(from,to){
+  var today=isoIn(0), out=[];
+  repList().forEach(function(r){
+    if(r.stopped||!r.anchor)return;
+    var tp=null, k=0, g=0;
+    while(g++<6000){ var d=repOcc(r,k++); if(d>to)break; if(d<from||d<=today||d<=r.made||repSkipped(r,d))continue; if(!tp)tp=repTpl(r); out.push({r:r,d:d,tp:tp}); }
+  });
+  return out;
+}
+function repGhostsOn(d){ return repGhosts(d,d).filter(function(g){ return wl.area==='all'||g.tp.area===wl.area; }); }
+function ghostChipHtml(g){
+  var tip='Repeats '+repLabel(g.r)+': '+g.tp.text;
+  return '<button type="button" class="cal-ev ghost" data-wl-ghost="'+esc(g.r.id)+'" data-tip="'+esc(tip)+'" aria-label="'+esc(tip)+'">'+esc(g.tp.text)+'</button>';
+}
+function ghostRowHtml(g){
+  return '<li class="wl-line wl-ghost" data-wl-ghost="'+esc(g.r.id)+'" title="Not added yet. It appears on its day."><span class="wl-sig"></span><span class="wl-gb" aria-hidden="true">\u21BB</span><div class="wl-body"><div class="wl-text">'+esc(g.tp.text)+'</div><div class="wl-sub2"><span class="wl-chip">repeats '+esc(repLabel(g.r))+'</span>'+(g.tp.est?'<span class="wl-q">'+esc(fmtEst(g.tp.est))+'</span>':'')+'</div></div><span class="wl-right"></span></li>';
+}
+function repOpenSource(id){ var r=repById(id), l=r&&repLive(r); if(l)lineOpenEditor(l.id); else toast('The task this repeats from has been deleted.'); }
+function repApply(l,val){
+  var r=l.repeatId?repById(l.repeatId):null; if(r&&r.stopped)r=null;
+  if((r?r.every:'')===val)return false;
+  if(r)r.stopped=true;
+  if(val&&REP_KINDS[val]&&l.due){
+    var nr={id:'r'+uid(),every:val,anchor:l.due,made:l.due,skips:[],stopped:false,tpl:repSnap(l)};
+    repList().push(nr); l.repeatId=nr.id; toast('Repeats '+repLabel(nr));
+  } else toast('Repeat stopped');
+  return true;
+}
+function repeatGroupHtml(l){
+  var r=l.repeatId?repById(l.repeatId):null; if(r&&r.stopped)r=null;
+  var cur=r?r.every:'', blocked=!l.due&&!r;
+  var opts='<option value="">Does not repeat</option>'+Object.keys(REP_KINDS).map(function(k){ return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+REP_KINDS[k].label+'</option>'; }).join('');
+  var next=null; if(r)next=repGhosts(addDaysIso(isoIn(0),1),addDaysIso(isoIn(0),400)).filter(function(x){return x.r.id===r.id;})[0]||null;
+  return '<div class="pm-g"><div class="pm-lab">Repeat</div><div class="field"><label>Repeats</label><select id="lnRep"'+(blocked?' disabled':'')+'>'+opts+'</select></div>'+
+    (blocked?'<p class="pj-hint">Give it a due date first. The repeat counts from that day.</p>':'')+
+    (r?'<p class="pj-hint">'+esc(next?'Next one: '+fmtDayLong(next.d)+'.':'No more are lined up.')+' It is added on its day when you open Jobbin. Days you miss are not made up.</p>'+
+      (next?'<button type="button" class="pm-i" data-pa="rep-skip"><b>\u2192</b>Skip '+esc(fmtDayLong(next.d))+'</button>':'')+'<button type="button" class="pm-i" data-pa="rep-stop"><b>\u00d7</b>Stop repeating</button>':'')+'</div>';
+}
 function lineDayHtml(d,force){
   var today=isoIn(0), ls=DB.lines.filter(function(l){return lineDay(l)===d&&lineVisible(l);}).sort(function(a,b){return (a.created||0)-(b.created||0);});
-  if(!ls.length&&d!==today&&!force)return '';
+  var gh=(d>today)?repGhostsOn(d):[];
+  if(!ls.length&&!gh.length&&d!==today&&!force)return '';
   var tops=ls.filter(function(l){return !(l.parentId&&ls.some(function(p){return p.id===l.parentId;}));});
   return '<section class="wl-day'+(d===today?' today':'')+'"><div class="wl-dayhead"><h3>'+esc(fmtDayLong(d))+'</h3>'+
     '<button type="button" class="wl-plus" data-wl-addday="'+d+'" title="Add a task on this day"><i data-lucide="plus"></i></button>'+(d===today?'<span class="now">Today</span>':'')+'</div>'+
-    (ls.length?'<ul class="wl-list">'+tops.map(function(l){return lineRowHtml(l,{kids:ls.filter(function(k){return k.parentId===l.id;})});}).join('')+'</ul>':'<p class="wl-none">Nothing logged yet.</p>')+'</section>';
+    ((ls.length||gh.length)?'<ul class="wl-list">'+tops.map(function(l){return lineRowHtml(l,{kids:ls.filter(function(k){return k.parentId===l.id;})});}).join('')+gh.map(ghostRowHtml).join('')+'</ul>':'<p class="wl-none">Nothing logged yet.</p>')+'</section>';
 }
 function wlCaptureHtml(logDate,placeholder){
   var tg=function(v,g,l){ return '<button type="button" class="wl-cb'+(wl.kind===v?' on':'')+'" data-wl-kind="'+v+'">'+g+' '+l+'</button>'; };
@@ -6422,9 +6510,11 @@ function wlComingUpHtml(){
   var t=isoIn(0), end=addDaysIso(t,7);
   var up=DB.lines.filter(function(l){return !l.done&&lineDay(l)&&lineDay(l)>t&&lineDay(l)<=end&&lineVisible(l);}).sort(function(a,b){return lineDay(a)<lineDay(b)?-1:(lineDay(a)>lineDay(b)?1:(a.created||0)-(b.created||0));});
   var days=[]; up.forEach(function(l){ if(days.indexOf(lineDay(l))<0)days.push(lineDay(l)); });
+  var ghs=repGhosts(addDaysIso(t,1),end).filter(function(g){ return wl.area==='all'||g.tp.area===wl.area; });
+  ghs.forEach(function(g){ if(days.indexOf(g.d)<0)days.push(g.d); }); days.sort();
   return '<h2 class="wl-h2">Coming up</h2><p class="wl-sub">Planned for the next 7 days.</p>'+
     (days.length?days.map(function(d){ var ls=up.filter(function(l){return lineDay(l)===d;}); var tops=ls.filter(function(l){return !(l.parentId&&ls.some(function(p){return p.id===l.parentId;}));});
-      return '<section class="wl-day"><div class="wl-dayhead"><h3>'+esc(fmtDayLong(d))+'</h3></div><ul class="wl-list">'+tops.map(function(l){return lineRowHtml(l,{kids:ls.filter(function(k){return k.parentId===l.id;})});}).join('')+'</ul></section>'; }).join(''):'<p class="wl-none">Nothing else planned in the next 7 days.</p>');
+      return '<section class="wl-day"><div class="wl-dayhead"><h3>'+esc(fmtDayLong(d))+'</h3></div><ul class="wl-list">'+tops.map(function(l){return lineRowHtml(l,{kids:ls.filter(function(k){return k.parentId===l.id;})});}).join('')+ghs.filter(function(g){return g.d===d;}).map(ghostRowHtml).join('')+'</ul></section>'; }).join(''):'<p class="wl-none">Nothing else planned in the next 7 days.</p>');
 }
 function wlShell(top,main,side,after){ return '<div><div class="wl">'+top+'<section class="wl-paper wl-spread"><div class="wl-leaf">'+main+'</div><div class="wl-leaf">'+side+'</div></section>'+(after||'')+'</div></div>'; }
 function viewTasks(){
@@ -6486,7 +6576,7 @@ function viewMonth(){
   for(i=1;i<=n;i++){
     var d=m+'-'+(i<10?'0'+i:i), w=dateFromIso(d).getDay();
     var list=dated.filter(function(l){return lineDay(l)===d;}).sort(function(a,b){return (a.created||0)-(b.created||0);});
-    var body=list.map(function(l){ return '<button type="button" class="cal-ev" data-wl-calline="'+l.id+'" data-k="'+l.kind+'"'+(l.done?' data-fin="1"':'')+' title="Edit">'+esc(l.text)+'</button>'; }).join('');
+    var body=list.map(function(l){ return '<button type="button" class="cal-ev" data-wl-calline="'+l.id+'" data-k="'+l.kind+'"'+(l.done?' data-fin="1"':'')+' title="Edit">'+esc(l.text)+'</button>'; }).join('')+(d>t?repGhostsOn(d).map(ghostChipHtml).join(''):'');
     /* Click a day to write on it right here. The day number opens its week. */
     if(wl.calAdd===d)body+='<input class="wl-calin" data-wl-calin="'+d+'" maxlength="540" placeholder="'+esc(fmtDate(d))+': task, or o event, - note" aria-label="Add on '+esc(fmtDate(d))+'">';
     cal+='<li class="'+((w===0||w===6)?'wk ':'')+(d===t?'today ':'')+(wl.calAdd===d?'adding':'')+'" data-wl-calday="'+d+'"><button type="button" class="wl-calnum" data-wl-goday="'+d+'" title="Open this week">'+i+'</button><span>'+'SMTWTFS'.charAt(w)+'</span><div>'+body+'</div></li>';
@@ -6512,13 +6602,16 @@ var WL_DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 function monthGridHtml(m,t){
   var last=m+'-'+String(daysInMonthIso(m)).padStart(2,'0'), start=weekStartIso(m+'-01'), end=addDaysIso(weekStartIso(last),6), by={}, cells='', d=start;
   DB.lines.forEach(function(l){ var ld=lineDay(l); if(ld&&ld>=start&&ld<=end&&lineVisible(l))(by[ld]=by[ld]||[]).push(l); });
+  var ghs={}; repGhosts(start,end).forEach(function(g){ if(wl.area==='all'||g.tp.area===wl.area)(ghs[g.d]=ghs[g.d]||[]).push(g); });
   while(d<=end){
-    var list=(by[d]||[]).sort(function(a,b){ return (a.created||0)-(b.created||0); }), dow=dateFromIso(d).getDay(), expanded=(wl.calMore===d), shown=expanded?list:list.slice(0,3), dayNo=+d.slice(8);
-    cells+='<div class="gc'+(mOf(d)!==m?' out':'')+((dow===0||dow===6)?' wk':'')+(d===t?' today':'')+(wl.calAdd===d?' adding':'')+'" role="gridcell" data-wl-calday="'+d+'" aria-label="'+esc(fmtDayLong(d)+', '+list.length+(list.length===1?' item':' items'))+'">'+
+    var list=(by[d]||[]).sort(function(a,b){ return (a.created||0)-(b.created||0); }), dow=dateFromIso(d).getDay(), expanded=(wl.calMore===d), dayNo=+d.slice(8);
+    var chips=list.map(function(l){ return '<button type="button" class="cal-ev" data-wl-calline="'+l.id+'" data-k="'+l.kind+'"'+(l.done?' data-fin="1"':'')+' data-tip="'+esc(l.text)+'" aria-label="'+esc(l.text)+'">'+esc(l.text)+'</button>'; }).concat((ghs[d]||[]).map(ghostChipHtml));
+    var shown=expanded?chips:chips.slice(0,3);
+    cells+='<div class="gc'+(mOf(d)!==m?' out':'')+((dow===0||dow===6)?' wk':'')+(d===t?' today':'')+(wl.calAdd===d?' adding':'')+'" role="gridcell" data-wl-calday="'+d+'" aria-label="'+esc(fmtDayLong(d)+', '+chips.length+(chips.length===1?' item':' items'))+'">'+
       '<div class="gh"><button type="button" class="wl-calnum" data-wl-goday="'+d+'" title="Open this week">'+dayNo+'</button>'+(dayNo===1?'<span class="gn">'+esc(dateFromIso(d).toLocaleDateString('en-GB',{month:'short'}))+'</span>':'')+'</div>'+
-      shown.map(function(l){ return '<button type="button" class="cal-ev" data-wl-calline="'+l.id+'" data-k="'+l.kind+'"'+(l.done?' data-fin="1"':'')+' data-tip="'+esc(l.text)+'" aria-label="'+esc(l.text)+'">'+esc(l.text)+'</button>'; }).join('')+
-      (list.length>3?'<button type="button" class="gmore" data-wl-calmore="'+(expanded?'':d)+'">'+(expanded?'Show less':'+'+(list.length-3)+' more')+'</button>':'')+
-      (wl.calAdd===d?'<input class="wl-calin" data-wl-calin="'+d+'" maxlength="540" placeholder="Add…" aria-label="Add on '+esc(fmtDate(d))+'. Type words for a task, o then words for an event, - then words for a note."><div class="gkey" aria-hidden="true"><span>words = task</span><span>o words = event</span><span>- words = note</span></div>':'')+'</div>';
+      shown.join('')+
+      (chips.length>3?'<button type="button" class="gmore" data-wl-calmore="'+(expanded?'':d)+'">'+(expanded?'Show less':'+'+(chips.length-3)+' more')+'</button>':'')+
+      (wl.calAdd===d?'<input class="wl-calin" data-wl-calin="'+d+'" maxlength="540" placeholder="Add\u2026" aria-label="Add on '+esc(fmtDate(d))+'. Type words for a task, o then words for an event, - then words for a note."><div class="gkey" aria-hidden="true"><span>words = task</span><span>o words = event</span><span>- words = note</span></div>':'')+'</div>';
     d=addDaysIso(d,1);
   }
   return '<div class="wl-grid" role="grid"><div class="gdow" role="row">'+WL_DOW.map(function(x){return '<span role="columnheader">'+x+'</span>';}).join('')+'</div><div class="gbody">'+cells+'</div></div>';
@@ -6717,7 +6810,7 @@ function lineEditorHtml(l){
       '<div class="pm-sub" id="lnFutRow" hidden><select id="lnFut" aria-label="Due month"><option value="">Pick a due month…</option>'+[1,2,3,4,5,6,7,8,9,10,11,12].map(function(i){var m=addMonthsIso(t.slice(0,7),i); return '<option value="'+m+'">'+esc(monthYear(m))+'</option>';}).join('')+'</select></div>';
     h+='<button type="button" class="pm-i'+(l.struck?' cur':'')+'" data-pa="struck"><b style="text-decoration:line-through">•</b>Strike: not worth it'+(l.struck?' ✓':'')+'</button></div>';
   }
-  h+='<div class="pm-g"><div class="pm-lab">Signifier</div><div class="pm-sig"><button type="button" data-pa="mark" data-v="" class="'+(!l.mark?'on':'')+'">none</button><button type="button" data-pa="mark" data-v="priority" class="'+(l.mark==='priority'?'on':'')+'" title="Priority">*</button></div></div>';
+  h+='<div class="pm-g"><div class="pm-lab">Marker</div><div class="pm-sig"><button type="button" data-pa="mark" data-v="" class="'+(!l.mark?'on':'')+'">none</button><button type="button" data-pa="mark" data-v="priority" class="'+(l.mark==='priority'?'on':'')+'" title="Priority">*</button></div></div>';
   if(!l.done){
     h+='<div class="pm-g">';
     if(isTask){
@@ -6745,10 +6838,10 @@ function lineEditorHtml(l){
     lineDateFieldsHtml(l)+'<div class="field"><label>Area</label><select id="lnArea"'+(col?' disabled':'')+'>'+logAreaOptions(l.area)+'</select></div></div>'+
     (isTask?'<div class="pm-g"><div class="pm-lab">Time</div><div class="grid-2"><div class="field"><label>Time needed</label><input id="lnEst" value="'+esc(fmtEst(l.est))+'" placeholder="30m, 1h, 2.5h" autocomplete="off"><div class="pj-hint" id="lnEstEcho"></div></div>'+
       (peopleList().length>1?'<div class="field"><label>Who does it</label><select id="lnWho">'+peopleList().map(function(p){return '<option value="'+esc(p.id)+'"'+((l.ownerId||LOCAL_USER.id)===p.id?' selected':'')+'>'+esc(p.name+(p.team?' · '+p.team:''))+'</option>';}).join('')+'</select></div>':'')+
-      '</div><p class="pj-hint">Counts towards Capacity when the Area is Work.</p></div>':'')+
+      '</div><p class="pj-hint">Counts towards Capacity when the Area is Work.</p></div>':'')+(isTask&&!par?repeatGroupHtml(l):'')+
     '<div id="lnWarn"></div>'+
     '<div class="field"><label>Linked job</label><select id="lnJob"><option value="">None</option>'+DB.works.map(function(w){return '<option value="'+w.id+'" '+(l.linkedWorkId===w.id?'selected':'')+'>'+esc(workLabel(w))+'</option>';}).join('')+'</select></div>'+
-    (l.kind==='task'?'<div class="grid-2"><div class="field"><label>Waiting on (optional)</label><input id="lnWait" value="'+esc(l.waitingOn||'')+'" placeholder="Who owes you?"></div><div class="field"><label>Defer until (chase on)</label><input id="lnDefer" type="date" value="'+esc(l.defer||'')+'" title="The day Chase now shows. Pick a day before the due date."></div></div>':'<input id="lnWait" value="'+esc(l.waitingOn||'')+'" hidden><input id="lnDefer" type="date" value="'+esc(l.defer||'')+'" hidden>')+
+    (l.kind==='task'?'<div class="grid-2"><div class="field"><label>Waiting on (optional)</label><input id="lnWait" value="'+esc(l.waitingOn||'')+'" placeholder="Who owes you?"></div><div class="field"><label>Chase from</label><input id="lnDefer" type="date" value="'+esc(l.defer||'')+'" title="The day Chase now shows. Pick a day before the due date."></div></div>':'<input id="lnWait" value="'+esc(l.waitingOn||'')+'" hidden><input id="lnDefer" type="date" value="'+esc(l.defer||'')+'" hidden>')+
     '<div class="field"><label>Context</label><input id="lnCtx" value="'+esc(l.context||'')+'" placeholder="calls, office, errands"></div></div>'+
     '<div style="display:flex;gap:10px;align-items:center;margin-top:8px"><button class="btn danger" id="lnDelete"><i data-lucide="trash-2"></i>Delete</button><span class="pj-hint" id="lnSaved" style="margin:0 0 0 auto">Saves as you go</span></div></div>';
   return h;
@@ -6821,6 +6914,8 @@ function linePanelAction(a,v){
   else if(a==='pagerm'){ var rm=function(){ var lx=lineById(wl.editingId); if(!lx)return; lx.notes=''; lx.pageOpen=false; save(); render(); lineRepaint(); }; if(l.notes){ confirmDel('Remove this page?','The writing on it goes. The task itself stays where it is.',rm,'Remove page'); return; } rm(); return; }
   else if(a==='attach'){ var fi=$('#lnFile'); if(fi)fi.click(); return; }
   else if(a==='filerm'){ l.files=(l.files||[]).filter(function(f){return f.id!==v;}); idbDeleteFile(v).catch(function(){}); }
+  else if(a==='rep-skip'){ var r2=l.repeatId&&repById(l.repeatId); if(r2){ var g2=repGhosts(addDaysIso(t,1),addDaysIso(t,400)).filter(function(x){return x.r.id===r2.id;})[0]; if(g2){ r2.skips.push(g2.d); toast('Skipped '+fmtDayLong(g2.d)); } } }
+  else if(a==='rep-stop'){ var r3=l.repeatId&&repById(l.repeatId); if(r3){ r3.stopped=true; toast('Repeat stopped'); } }
   else return;
   save(); render(); lineRepaint();
 }
@@ -6897,9 +6992,10 @@ function lineCommit(){
   l.context=$('#lnCtx').value.trim().replace(/^@/,'');
   var estEl=$('#lnEst'); if(estEl){ var pm=parseEst(estEl.value); if(!isNaN(pm))l.est=pm; capEstEcho(); }
   var whoEl=$('#lnWho'); if(whoEl&&whoEl.value&&personById(whoEl.value))l.ownerId=whoEl.value;
+  var repEl=$('#lnRep'), repChanged=false; if(repEl&&!repEl.disabled)repChanged=repApply(l,repEl.value);
   if($('#lnNotes'))l.notes=$('#lnNotes').value;
   save(); render(); lineWarn();
-  if(had!==l.collectionId)lineRepaint();
+  if(had!==l.collectionId||repChanged)lineRepaint();
   var sv=$('#lnSaved'); if(sv)sv.textContent='Saved';
 }
 function emptyState(ic,h,p,btn,id){ return '<div class="tbl-wrap"><div class="empty"><div class="ic"><i data-lucide="'+ic+'"></i></div><h3>'+h+'</h3><p>'+p+'</p><button class="btn pri" id="'+id+'"><i data-lucide="plus"></i>'+btn+'</button></div></div>'; }
@@ -7075,6 +7171,7 @@ if(sortButton){
       if(e.target.closest('#wlLog')){ wlLog(); return; }
       var mab=e.target.closest('[data-wl-monthaddbtn]'); if(mab){ var mi=$('[data-wl-monthadd="'+mab.getAttribute('data-wl-monthaddbtn')+'"]',c); if(mi)wlAddToMonth(mi,mab.getAttribute('data-wl-monthaddbtn')); return; }
       var ad=e.target.closest('[data-wl-addday]'); if(ad){ wlGoToDay(ad.getAttribute('data-wl-addday'),true); return; }
+      var gz=e.target.closest('[data-wl-ghost]'); if(gz){ repOpenSource(gz.getAttribute('data-wl-ghost')); return; }
       var wm=e.target.closest('[data-wl-mode]'); if(wm){
         var to=wm.getAttribute('data-wl-mode'), tdy=isoIn(0), anchor;
         if(to==='month'&&wl.view==='week'){ anchor=addDaysIso(addDaysIso(weekStartIso(tdy),7*wl.week),3); wl.month=(mOf(anchor)===mOf(tdy))?null:mOf(anchor); }
@@ -7123,6 +7220,7 @@ if(sortButton){
       if(e.target.closest('#capNext')){ capWs=addDaysIso(capWs||weekStartIso(isoIn(0)),7); render(); return; }
       if(e.target.closest('#capToday')){ capWs=weekStartIso(isoIn(0)); render(); return; }
       if(e.target.closest('#capPeople')){ openPeopleManager(); return; }
+      var cg=e.target.closest('[data-cap-ghost]'); if(cg){ repOpenSource(cg.getAttribute('data-cap-ghost')); return; }
       var tk=e.target.closest('[data-cap-task]'); if(tk){ lineOpenEditor(tk.getAttribute('data-cap-task')); return; }
       var tg=e.target.closest('[data-cap-toggle]'); if(tg){ var id=tg.getAttribute('data-cap-toggle'); capOpen[id]=!capOpen[id]; render(); var again=$('[data-cap-toggle="'+id+'"]'); if(again)again.focus({preventScroll:true}); return; }
     };
@@ -7484,7 +7582,7 @@ function exportCSV(){
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(url);},1000);
     var all=(DB.works||[]).length;
     toast('Exported '+rows.length+(rows.length===1?' job':' jobs')+(rows.length<all?' of '+all+', matching what is on screen':''));
-  }catch(e){ toast('CSV export failed in this preview'); }
+  }catch(e){ toast('The jobs export (CSV) failed in this preview'); }
 }
 function importBackup(e){
   var f=e.target.files&&e.target.files[0]; if(!f)return;
@@ -8281,7 +8379,7 @@ function requestPaperworkOverride(rec,next,miss,onConfirm){
     function(){
       var nm=$('#gateName').value.trim(), why=$('#gateWhy').value.trim();
       if(!nm||why.length<15)return false;
-      logEventNow(rec,'Paperwork override',nm+': '+why+' (moved to '+next.label+' without '+paperworkShort(miss)+')');
+      logEventNow(rec,'Moved without paperwork',nm+': '+why+' (moved to '+next.label+' without '+paperworkShort(miss)+')');
       setTimeout(onConfirm,40);
       return true;
     });
@@ -8695,13 +8793,13 @@ function directoryHtml(){
   return '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Clients</h3><p>Create a new client here, or permanently remove one that has no jobs. Everyday work (managers, sites and people) stays on the Clients page. A deleted client goes to the recycle bin.</p></div></div>'+
     '<button class="btn pri" id="dirAddClient"><i data-lucide="plus"></i>Add client</button>'+
     '<div class="dir-list">'+(rows||'<p style="font-size:0.86rem;color:var(--ink-3);margin-top:12px">No clients yet.</p>')+'</div></div>'+
-    '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Import clients from a spreadsheet</h3><p>Load clients, their three levels of managers, sites and the people at each site from one CSV file, instead of typing them in one by one. You see exactly what will happen before anything is saved, and a restore point is made first.</p></div></div>'+
+    '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Import clients from a spreadsheet</h3><p>Load clients, their three levels of managers, sites and the people at each site from one spreadsheet file (CSV), instead of typing them in one by one. You see exactly what will happen before anything is saved, and a restore point is made first.</p></div></div>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
     '<button class="btn" id="impTemplateBtn"><i data-lucide="download"></i>Download the template</button>'+
     '<label class="btn pri" style="cursor:pointer"><i data-lucide="upload"></i>Choose a CSV file<input type="file" id="impFile" accept=".csv,text/csv,text/plain" style="display:none"></label>'+
     '</div>'+
     '<p class="st-note" style="margin-top:12px">One row per site. Each site needs a name and at least one level filled in (level 1, level 2 or a level 3 person). The site code is optional, and phone numbers can repeat. Save from Excel as CSV, and format the code column as text so leading zeros survive. Contractors are not imported. They are built up over time, so add them on the Supply Chain page.</p></div>'+
-    '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Import internal contacts from a spreadsheet</h3><p>Load your colleagues from one CSV file: name, role, email, department and the client they cover. The same preview, the same rules, and a restore point is made first.</p></div></div>'+
+    '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Import internal contacts from a spreadsheet</h3><p>Load your colleagues from one spreadsheet file (CSV): name, role, email, department and the client they cover. The same preview, the same rules, and a restore point is made first.</p></div></div>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
     '<button class="btn" id="impTemplateIntBtn"><i data-lucide="download"></i>Download the template</button>'+
     '<label class="btn pri" style="cursor:pointer"><i data-lucide="upload"></i>Choose a CSV file<input type="file" id="impFileInt" accept=".csv,text/csv,text/plain" style="display:none"></label>'+
