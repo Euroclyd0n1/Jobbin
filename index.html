@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-US" dir="ltr" data-theme="night"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Jobbin</title><link rel="icon" type="image/svg+xml" href="./jobbit-favicon.svg">
+<html lang="en-US" dir="ltr" data-theme="night"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jobbin</title><link rel="icon" type="image/svg+xml" href="./jobbit-favicon.svg">
 <script
   src="https://js-de.sentry-cdn.com/afa28017d281cfe83766e32db2aaa45a.min.js"
   crossorigin="anonymous"
@@ -1673,6 +1673,14 @@ button.life:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; 
   .hide-sm{ display:none; }
   .attn-row{ grid-template-columns:auto 1fr auto; }
   .attn-row .attn-status{ display:none; }
+}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration:0.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:0.01ms !important;
+    scroll-behavior:auto !important;
+  }
 }
 </style>
 
