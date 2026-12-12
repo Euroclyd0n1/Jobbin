@@ -1690,6 +1690,15 @@ button.life:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; 
 .cmdk-in input:focus-visible{ outline:2px solid var(--accent); outline-offset:4px; border-radius:6px; }
 #newTrade:focus-visible{ outline:2px solid var(--accent) !important; outline-offset:2px; }
 .leaflet-container:focus-visible, .leaflet-interactive:focus-visible{ outline:2px solid var(--accent) !important; outline-offset:-2px; }
+/* Quick hover captions for every title (same look as the calendar captions) */
+#capTip{ position:fixed; z-index:10000; display:none; max-width:min(340px,90vw); padding:6px 10px; border-radius:8px; background:var(--ink); color:var(--surface); font-size:0.8rem; line-height:1.35; box-shadow:0 6px 18px rgba(0,0,0,.28); white-space:normal; overflow-wrap:anywhere; }
+.cap-sw-row{ display:flex; align-items:center; gap:10px; padding:4px 0 2px; }
+.cap-switch{ position:relative; width:44px; height:26px; flex:none; padding:0; border-radius:999px; border:1px solid var(--line); background:var(--surface-2); cursor:pointer; transition:background .15s var(--ease), border-color .15s var(--ease); }
+.cap-switch .cap-knob{ position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:var(--ink-3); transition:transform .15s var(--ease), background .15s var(--ease); }
+.cap-switch.on{ background:var(--accent-soft); border-color:var(--accent); }
+.cap-switch.on .cap-knob{ transform:translateX(18px); background:var(--accent); }
+.cap-switch:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.cap-state{ font-size:0.85rem; font-weight:600; color:var(--ink-2); }
 </style>
 
 <div class="app">
@@ -2443,6 +2452,7 @@ function appearanceAccent(){
 
 function applyAccent(){
   document.documentElement.setAttribute('data-accent',appearanceAccent());
+  document.documentElement.setAttribute('data-captions',getPref('captionsOn',true)===false?'off':'on');
 }
 
 function setAppearanceAccent(accent){
@@ -6223,6 +6233,7 @@ function viewSettings(){
     '<div class="accent-picker" id="accentPicker">'+
     [['green','Green'],['blue','Blue'],['red','Red'],['orange','Orange']].map(function(a){return '<button type="button" class="accent-choice '+(appearanceAccent()===a[0]?'on':'')+'" data-accent-opt="'+a[0]+'"><span class="accent-swatch '+a[0]+'"></span>'+a[1]+'</button>';}).join('')+
     '</div></div>'+
+    (function(){ var on=getPref('captionsOn',true)!==false; return '<div class="panel" style="margin-bottom:16px"><div class="ph"><div><h3>Quick hover captions</h3><p>Shows the name of an icon or button in about a third of a second when you point at it, and straight away when you reach it with the Tab key. Turn this off to use your browser\'s own slower captions instead. The task captions on the calendar are not affected.</p></div></div><div class="cap-sw-row"><button type="button" role="switch" id="capSwitch" data-cap-toggle aria-label="Quick hover captions" aria-checked="'+(on?'true':'false')+'" class="cap-switch'+(on?' on':'')+'"><span class="cap-knob"></span></button><span class="cap-state">'+(on?'On':'Off')+'</span></div></div>'; })()+
 ''+'';
   return '<div style="max-width:'+(tab==='backup'?'1040':'720')+'px">'+bar+(tab==='jobs'?jobs:tab==='directory'?directoryHtml():tab==='look'?look:backup)+'</div>';
 }
@@ -9581,6 +9592,7 @@ function wireChrome(){
   $('#cogBtn').addEventListener('click',function(){ go('settings'); });
   $('#themeQuick').addEventListener('click',function(e){ var b=e.target.closest('[data-mode]'); if(b)setAppearanceMode(b.dataset.mode); });
   document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-accent-opt]'); if(b)setAppearanceAccent(b.dataset.accentOpt); });
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-cap-toggle]'); if(!b)return; var on=getPref('captionsOn',true)===false; setPref('captionsOn',on); applyAccent(); b.setAttribute('aria-checked',on?'true':'false'); b.classList.toggle('on',on); var st=b.parentNode&&b.parentNode.querySelector('.cap-state'); if(st)st.textContent=on?'On':'Off'; });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&panelCurrent()&&!(CMDK&&CMDK.open)) closePanel(); });
   document.addEventListener('keydown',function(e){ if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&String(e.key).toLowerCase()==='k'){ e.preventDefault(); cmdkToggle(); } });
   var cmdkB=$('#cmdkBtn'); if(cmdkB){ cmdkB.addEventListener('click',function(){ cmdkOpen(); }); var ck=$('.cmdk-key',cmdkB); if(ck)ck.textContent=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent||'')?'\u2318 K':'Ctrl K'; }
@@ -9698,6 +9710,75 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
       }catch(x){}
     },true);
     new MutationObserver(function(){ try{ sync(); }catch(x){} }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden']});
+  }catch(err){}
+})();
+</script>
+<script>
+/* Hover captions: every title, and every icon-only button's hidden name, shows as a quick caption (about a third of a second), and straight away when reached with the Tab key. */
+(function(){
+  try{
+    var tip=null, cur=null, saved='', timer=null, hideT=null;
+    var canHover=!!(window.matchMedia&&window.matchMedia('(hover: hover)').matches);
+    function off(){ return document.documentElement.getAttribute('data-captions')==='off'; }
+    var CAPSEL='[title],button[aria-label],[role="button"][aria-label]';
+    function iconName(el){
+      if(!el.matches||!el.matches('button,[role="button"]'))return '';
+      var a=el.getAttribute('aria-label'); if(!a)return '';
+      return (el.textContent||'').replace(/\s+/g,'')?'':a;
+    }
+    function ensure(){
+      if(!tip){
+        tip=document.createElement('div'); tip.id='capTip'; tip.setAttribute('role','tooltip'); document.body.appendChild(tip);
+        tip.addEventListener('mouseenter',function(){ clearTimeout(hideT); });
+        tip.addEventListener('mouseleave',function(){ leave(); });
+      }
+      return tip;
+    }
+    function restore(){ if(cur&&saved&&!cur.getAttribute('title'))cur.setAttribute('title',saved); cur=null; saved=''; }
+    function hideTip(){ clearTimeout(timer); if(tip)tip.style.display='none'; }
+    function leave(){ clearTimeout(hideT); hideTip(); restore(); }
+    function leaveSoon(){ clearTimeout(hideT); hideT=setTimeout(leave,150); }
+    function display(el,text){
+      if(cur!==el||!document.body.contains(el))return;
+      var t=ensure(); t.textContent=text; t.style.display='block';
+      var r=el.getBoundingClientRect(), w=t.offsetWidth, h=t.offsetHeight;
+      var x=Math.max(8,Math.min(r.left+(r.width-w)/2,window.innerWidth-w-8)), y=r.top-h-6;
+      if(y<8)y=r.bottom+6;
+      t.style.left=Math.round(x)+'px'; t.style.top=Math.round(y)+'px';
+    }
+    function start(el,delay){
+      if(cur===el)return;
+      leave();
+      var text=el.getAttribute('title'), fromTitle=!!(text&&text.trim());
+      if(!fromTitle){ text=iconName(el); if(!text)return; }
+      cur=el; saved=fromTitle?text:''; if(fromTitle)el.removeAttribute('title');
+      if(delay)timer=setTimeout(function(){ display(el,text); },delay); else display(el,text);
+    }
+    document.addEventListener('mouseover',function(e){
+      try{
+        if(!canHover)return;
+        if(off()){ if(cur)leave(); return; }
+        var tg=e.target; if(!tg||!tg.closest)return;
+        if(cur&&cur.contains(tg))return;
+        if(tip&&tip.contains(tg))return;
+        var el=tg.closest(CAPSEL);
+        if(el)start(el,330); else if(cur)leaveSoon();
+      }catch(x){}
+    });
+    document.addEventListener('mouseout',function(e){ try{ if(!e.relatedTarget&&cur)leave(); }catch(x){} });
+    document.addEventListener('focusin',function(e){
+      try{
+        var tg=e.target; if(!tg||!tg.closest)return;
+        if(off()){ if(cur)leave(); return; }
+        var el=tg.closest(CAPSEL);
+        if(el&&tg.matches&&tg.matches(':focus-visible'))start(el,0); else if(cur&&!cur.contains(tg))leave();
+      }catch(x){}
+    });
+    document.addEventListener('focusout',function(){ try{ if(cur)leave(); }catch(x){} });
+    document.addEventListener('keydown',function(e){ try{ if(e.key==='Escape'&&cur)leave(); }catch(x){} },true);
+    document.addEventListener('mousedown',function(){ try{ if(cur)leave(); }catch(x){} },true);
+    document.addEventListener('touchstart',function(){ try{ if(cur)leave(); }catch(x){} },{capture:true,passive:true});
+    window.addEventListener('scroll',function(){ try{ hideTip(); }catch(x){} },true);
   }catch(err){}
 })();
 </script>
